@@ -52,7 +52,6 @@ export const en = {
   "settings.garmin.expires.name": "Key expiry date",
   "settings.garmin.expires.desc":
     "When the key expires, as YYYY-MM-DD. ClearPace reminds you a week before.",
-  "settings.garmin.expires.invalid": "Use the format YYYY-MM-DD.",
   "settings.garmin.startup.name": "Sync when Obsidian starts",
   "command.import-plan": "Import plan from this note's table",
   "plan-import.title": "Import plan",
@@ -85,4 +84,25 @@ export const en = {
   "settings.keep-original.name": "Keep original files",
   "settings.keep-original.desc":
     "Store each imported FIT or GPX file next to its workout note. Turn off to save space.",
+  "settings.profile.heading": "Runner profile",
+  "settings.profile.hr-rest.name": "Resting heart rate",
+  "settings.profile.hr-rest.desc":
+    "Beats per minute, measured on waking. Used with threshold heart rate to work out training load.",
+  "settings.profile.hr-threshold.name": "Threshold heart rate",
+  "settings.profile.hr-threshold.desc":
+    "Beats per minute you can hold for about an hour of hard running, such as the average of the last 20 minutes of a 30-minute time trial.",
+  "settings.profile.hr-max.name": "Maximum heart rate",
+  "settings.profile.hr-max.desc": "Highest beats per minute you have seen. Leave empty if unknown.",
+  "settings.profile.race.none": "None",
+  "settings.profile.race.distance.name": "Recent race",
+  "settings.profile.race.distance.desc":
+    "A race or time trial from the last few months sets your training paces.",
+  "settings.profile.race.time.name": "Race time",
+  "settings.profile.race.time.desc": "As mm:ss or h:mm:ss.",
+  "settings.profile.race.time.placeholder": "40:00",
+  "settings.profile.race.time.invalid": "Use the format mm:ss or h:mm:ss, longer than zero.",
+  "settings.profile.hr.invalid": "Use a whole number from 30 to 230, or leave it empty.",
+  "settings.date.placeholder": "YYYY-MM-DD",
+  "settings.date.invalid": "Use a real date in the format YYYY-MM-DD.",
+  "settings.profile.race.date.name": "Race date",
 } as const;

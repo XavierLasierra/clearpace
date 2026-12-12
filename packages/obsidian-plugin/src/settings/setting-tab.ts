@@ -1,39 +1,105 @@
-import { DEFAULT_ROOT } from "@clearpace/core";
+import { DEFAULT_ROOT, type MessageKey, RACE_DISTANCES } from "@clearpace/core";
 import {
   type App,
+  type Debouncer,
   debounce,
   normalizePath,
   PluginSettingTab,
   SecretComponent,
   Setting,
+  type SettingDefinition,
   type SettingDefinitionItem,
 } from "obsidian";
 import type ClearPacePlugin from "@/main";
-import { type ClearPaceSettings, DEFAULT_SETTINGS } from "./settings";
+import {
+  type ClearPaceSettings,
+  DEFAULT_SETTINGS,
+  HR_MAX_BPM,
+  HR_MIN_BPM,
+  isHeartRate,
+  isIsoDate,
+  isRaceTime,
+} from "./settings";
 
 const SAVE_DELAY_MS = 800;
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+type Key = keyof ClearPaceSettings;
+
+/** A free-text field: what it saves, and the message shown while its input is invalid. */
+interface TextField {
+  readonly key: Key;
+  readonly name: MessageKey;
+  readonly desc?: MessageKey;
+  readonly placeholder: MessageKey;
+  readonly invalid: MessageKey;
+  readonly valid: (text: string) => boolean;
+}
+
+const TEXT_FIELDS = {
+  expires: {
+    key: "garminKeyExpires",
+    name: "settings.garmin.expires.name",
+    desc: "settings.garmin.expires.desc",
+    placeholder: "settings.date.placeholder",
+    invalid: "settings.date.invalid",
+    valid: isIsoDate,
+  },
+  raceTime: {
+    key: "raceTime",
+    name: "settings.profile.race.time.name",
+    desc: "settings.profile.race.time.desc",
+    placeholder: "settings.profile.race.time.placeholder",
+    invalid: "settings.profile.race.time.invalid",
+    valid: isRaceTime,
+  },
+  raceDate: {
+    key: "raceDate",
+    name: "settings.profile.race.date.name",
+    placeholder: "settings.date.placeholder",
+    invalid: "settings.date.invalid",
+    valid: isIsoDate,
+  },
+} as const satisfies Record<string, TextField>;
+
+const HEART_RATES = [
+  {
+    key: "hrRestBpm",
+    name: "settings.profile.hr-rest.name",
+    desc: "settings.profile.hr-rest.desc",
+  },
+  {
+    key: "hrThresholdBpm",
+    name: "settings.profile.hr-threshold.name",
+    desc: "settings.profile.hr-threshold.desc",
+  },
+  { key: "hrMaxBpm", name: "settings.profile.hr-max.name", desc: "settings.profile.hr-max.desc" },
+] as const satisfies ReadonlyArray<{ key: Key; name: MessageKey; desc: MessageKey }>;
 
 export class ClearPaceSettingTab extends PluginSettingTab {
-  private readonly saveRoot: (value: string) => void;
-  private readonly saveExpiry: (value: string) => void;
+  /** One debouncer per key, so typing in one field never drops a pending edit of another. */
+  private readonly pending = new Map<string, Debouncer<[unknown], void>>();
 
   constructor(
     app: App,
     private readonly plugin: ClearPacePlugin
   ) {
     super(app, plugin);
-    this.saveRoot = debounce((value: string) => void this.save("root", value), SAVE_DELAY_MS, true);
-    this.saveExpiry = debounce(
-      (value: string) => void this.save("garminKeyExpires", value),
-      SAVE_DELAY_MS,
-      true
-    );
   }
 
   /** Obsidian 1.13+: declarative settings, which also appear in settings search. */
   getSettingDefinitions(): SettingDefinitionItem[] {
     const { t } = this.plugin;
+    const text = (field: TextField): SettingDefinition => ({
+      name: t(field.name),
+      ...(field.desc ? { desc: t(field.desc) } : {}),
+      control: {
+        type: "text",
+        key: field.key,
+        placeholder: t(field.placeholder),
+        validate: (value: string) =>
+          value === "" || field.valid(value) ? undefined : t(field.invalid),
+      },
+    });
     return [
       {
         name: t("settings.root.name"),
@@ -58,19 +124,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
             desc: t("settings.garmin.key.desc"),
             control: { type: "secret", key: "garminKeySecret" },
           },
-          {
-            name: t("settings.garmin.expires.name"),
-            desc: t("settings.garmin.expires.desc"),
-            control: {
-              type: "text",
-              key: "garminKeyExpires",
-              placeholder: "YYYY-MM-DD",
-              validate: (value: string) =>
-                value === "" || ISO_DATE.test(value)
-                  ? undefined
-                  : t("settings.garmin.expires.invalid"),
-            },
-          },
+          text(TEXT_FIELDS.expires),
           {
             name: t("settings.garmin.startup.name"),
             control: {
@@ -81,11 +135,37 @@ export class ClearPaceSettingTab extends PluginSettingTab {
           },
         ],
       },
+      {
+        type: "group",
+        heading: t("settings.profile.heading"),
+        items: [
+          ...HEART_RATES.map(({ key, name, desc }) => ({
+            name: t(name),
+            desc: t(desc),
+            control: {
+              type: "number" as const,
+              key,
+              min: 0,
+              max: HR_MAX_BPM,
+              step: 1,
+              validate: (value: number) =>
+                isHeartRate(value) ? undefined : t("settings.profile.hr.invalid"),
+            },
+          })),
+          {
+            name: t("settings.profile.race.distance.name"),
+            desc: t("settings.profile.race.distance.desc"),
+            control: { type: "dropdown", key: "raceDistance", options: this.distanceOptions() },
+          },
+          text(TEXT_FIELDS.raceTime),
+          text(TEXT_FIELDS.raceDate),
+        ],
+      },
     ];
   }
 
   getControlValue(key: string): unknown {
-    return this.plugin.settings[key as keyof ClearPaceSettings];
+    return this.plugin.settings[key as Key];
   }
 
   async setControlValue(key: string, value: unknown): Promise<void> {
@@ -101,9 +181,13 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName(t("settings.root.name"))
       .setDesc(t("settings.root.desc"))
-      .addText((text) =>
-        text.setPlaceholder(DEFAULT_ROOT).setValue(settings.root).onChange(this.saveRoot)
-      );
+      .addText((text) => {
+        text.inputEl.setAttribute("aria-label", t("settings.root.name"));
+        text
+          .setPlaceholder(DEFAULT_ROOT)
+          .setValue(settings.root)
+          .onChange((value) => this.saveLater("root", value));
+      });
     new Setting(containerEl)
       .setName(t("settings.keep-original.name"))
       .setDesc(t("settings.keep-original.desc"))
@@ -122,15 +206,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
           .setValue(settings.garminKeySecret)
           .onChange((value) => void this.save("garminKeySecret", value ?? ""))
       );
-    new Setting(containerEl)
-      .setName(t("settings.garmin.expires.name"))
-      .setDesc(t("settings.garmin.expires.desc"))
-      .addText((text) =>
-        text
-          .setPlaceholder("YYYY-MM-DD")
-          .setValue(settings.garminKeyExpires)
-          .onChange(this.saveExpiry)
-      );
+    this.addTextField(TEXT_FIELDS.expires);
     new Setting(containerEl)
       .setName(t("settings.garmin.startup.name"))
       .addToggle((toggle) =>
@@ -138,6 +214,87 @@ export class ClearPaceSettingTab extends PluginSettingTab {
           .setValue(settings.garminSyncOnStartup)
           .onChange((value) => void this.save("garminSyncOnStartup", value))
       );
+
+    new Setting(containerEl).setName(t("settings.profile.heading")).setHeading();
+    for (const { key, name, desc } of HEART_RATES) {
+      const setting = new Setting(containerEl).setName(t(name)).setDesc(t(desc));
+      setting.addText((text) => {
+        const input = text.inputEl;
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.min = String(HR_MIN_BPM);
+        input.max = String(HR_MAX_BPM);
+        input.setAttribute("aria-label", t(name));
+        const stored = settings[key];
+        text.setValue(stored > 0 ? String(stored) : "").onChange((value) => {
+          const bpm = value.trim() === "" ? 0 : Number(value);
+          const ok = isHeartRate(bpm);
+          this.showValidity(setting, input, ok ? t(desc) : t("settings.profile.hr.invalid"), ok);
+          if (ok) this.saveLater(key, bpm);
+        });
+      });
+    }
+    new Setting(containerEl)
+      .setName(t("settings.profile.race.distance.name"))
+      .setDesc(t("settings.profile.race.distance.desc"))
+      .addDropdown((dropdown) => {
+        dropdown.selectEl.setAttribute("aria-label", t("settings.profile.race.distance.name"));
+        dropdown
+          .addOptions(this.distanceOptions())
+          .setValue(settings.raceDistance)
+          .onChange((value) => void this.save("raceDistance", value));
+      });
+    this.addTextField(TEXT_FIELDS.raceTime);
+    this.addTextField(TEXT_FIELDS.raceDate);
+  }
+
+  /** Writes edits still waiting on their debounce, so closing the tab loses nothing. */
+  hide(): void {
+    for (const save of this.pending.values()) save.run();
+    super.hide();
+  }
+
+  private distanceOptions(): Record<string, string> {
+    const { t } = this.plugin;
+    return {
+      "": t("settings.profile.race.none"),
+      ...Object.fromEntries(RACE_DISTANCES.map((d) => [d, t(`distance.${d}`)])),
+    };
+  }
+
+  /** A text input that saves only empty or valid input, and says why it is invalid. */
+  private addTextField(field: TextField): void {
+    const { t, settings } = this.plugin;
+    const desc = field.desc ? t(field.desc) : "";
+    const setting = new Setting(this.containerEl).setName(t(field.name)).setDesc(desc);
+    setting.addText((text) => {
+      text.inputEl.setAttribute("aria-label", t(field.name));
+      const stored = settings[field.key];
+      text
+        .setPlaceholder(t(field.placeholder))
+        .setValue(typeof stored === "string" ? stored : "")
+        .onChange((value) => {
+          const input = value.trim();
+          const ok = input === "" || field.valid(input);
+          this.showValidity(setting, text.inputEl, ok ? desc : t(field.invalid), ok);
+          if (ok) this.saveLater(field.key, input);
+        });
+    });
+  }
+
+  private showValidity(setting: Setting, input: HTMLElement, message: string, ok: boolean): void {
+    setting.setDesc(message);
+    setting.descEl.toggleClass("clearpace-setting-error", !ok);
+    input.setAttribute("aria-invalid", String(!ok));
+  }
+
+  private saveLater(key: string, value: unknown): void {
+    let save = this.pending.get(key);
+    if (!save) {
+      save = debounce((next: unknown) => void this.save(key, next), SAVE_DELAY_MS, true);
+      this.pending.set(key, save);
+    }
+    save(value);
   }
 
   /** Every write goes through readSettings, which drops values of the wrong type or shape. */

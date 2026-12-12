@@ -127,3 +127,7 @@
 .clearpace-status--skipped {
   color: var(--text-error);
 }
+
+.clearpace-setting-error {
+  color: var(--text-error);
+}

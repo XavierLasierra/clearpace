@@ -43,6 +43,7 @@ export class GarminService {
       );
       await plugin.updateSettings({ garminSyncedThrough: result.syncedThrough });
       plugin.importer.report(result.outcomes);
+      if (result.outcomes.some((o) => o.status === "imported")) plugin.matcher.schedule();
     } catch (error) {
       new Notice(this.explain(error), NOTICE_MS);
     } finally {

@@ -102,6 +102,7 @@ export class ImportService {
       files
     );
     this.report(outcomes);
+    if (outcomes.some((o) => o.status === "imported")) plugin.matcher.schedule();
     return outcomes;
   }
 

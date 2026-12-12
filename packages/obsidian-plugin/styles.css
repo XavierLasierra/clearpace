@@ -44,3 +44,86 @@
 .clearpace-modal__error:empty {
   display: none;
 }
+
+.clearpace-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.clearpace-week__title {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+
+.clearpace-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--input-height);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+  height: auto;
+  color: var(--text-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.clearpace-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.clearpace-week__sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clearpace-week__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2-3) var(--size-4-2);
+  width: 100%;
+  height: auto;
+  min-height: var(--input-height);
+  padding: var(--size-2-3) var(--size-4-2);
+  text-align: start;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-week__day {
+  min-width: 4.5em;
+  color: var(--text-muted);
+}
+
+.clearpace-week__name {
+  flex: 1 1 8em;
+  color: var(--text-normal);
+}
+
+.clearpace-week__km {
+  color: var(--text-muted);
+}
+
+.clearpace-status {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.clearpace-status--done {
+  color: var(--text-success);
+}
+
+.clearpace-status--partial {
+  color: var(--text-warning);
+}
+
+.clearpace-status--skipped {
+  color: var(--text-error);
+}

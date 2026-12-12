@@ -42,6 +42,7 @@ export class TrainingView extends ItemView {
           state={this.plugin.indexState}
           root={this.plugin.settings.root}
           t={this.plugin.t}
+          onOpen={(path) => void this.app.workspace.openLinkText(path, "", false)}
         />
       </StrictMode>
     );

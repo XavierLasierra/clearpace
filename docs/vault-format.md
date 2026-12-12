@@ -34,6 +34,17 @@ Open a note that holds the plan as a Markdown table (or a `.csv` file) and run *
 
 The imported plan and its sessions are marked `authored: user`. Importing the same table again only adds sessions whose date and title are new.
 
+## Planned versus done
+
+After an import, a Garmin sync or a plan import, and whenever you run **Match workouts to plan**, ClearPace links workouts to the sessions of active plans. A plan is active until a week after its race date.
+
+- A workout is linked to a session on the same date. When a day has several sessions or runs, the closest match to the target distance (or, without one, the target duration) wins.
+- Both notes get a link: `workout: "[[…]]"` on the session, `session: "[[…]]"` on the workout. ClearPace only adds a link where there is none, and never rewrites one that points at an existing note, so a link you write by hand always wins. To rematch, change the link.
+- A link whose note ClearPace cannot pick out (two notes with the same name, say) is left alone, and so is its session.
+- The session's `status` becomes `done`, or `partial` when the run covered less than 80% of the target distance (or duration). When a run is newly linked, the status is worked out from it; once the link is in the note, a `done` or `partial` status stays as it is, so you can correct it by hand. A past session with no workout becomes `skipped`. A status you set by hand on a session without a workout is kept, so you can mark a run you did without a watch as `done`.
+- If a linked note is deleted, its link is removed. A session that was `done` or `partial` through that workout goes back to `planned` (or `skipped` once its date has passed).
+- The training view shows this week of the plan whose race comes next: each session with its status, and the distance run against the distance planned.
+
 ## Frontmatter
 
 Every ClearPace note has `clearpace: 1` (the schema version) and a `kind`. The keys are in snake_case, and each unit is a suffix of its key (`_m` for metres, `_s` for seconds, `_s_per_km` for pace, `_bpm` for heart rate). Dates are `YYYY-MM-DD`.

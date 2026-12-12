@@ -3,18 +3,23 @@ import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from 
 import { VaultStore } from "@/adapters/vault-store";
 import { GarminService } from "@/garmin/garmin-service";
 import { ImportService } from "@/import/import-service";
+import { localToday } from "@/local-date";
 import { PlanImportService } from "@/plans/plan-import-service";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { type ClearPaceSettings, readSettings } from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
+import { MatchService } from "@/tracking/match-service";
 import { TrainingView, VIEW_ICON, VIEW_TYPE_TRAINING } from "@/views/training-view";
+
+const DAY_CHECK_MS = 60_000;
 
 export default class ClearPacePlugin extends Plugin {
   settings: ClearPaceSettings = readSettings(undefined);
   t: Translate = createTranslator();
-  readonly indexState = new IndexState();
+  readonly indexState = new IndexState(localToday);
   readonly importer = new ImportService(this);
   readonly garmin = new GarminService(this);
+  readonly matcher = new MatchService(this);
   private readonly planImport = new PlanImportService(this);
   private index: NoteIndex | null = null;
   private indexBuild: Promise<NoteIndex> | null = null;
@@ -53,11 +58,17 @@ export default class ClearPacePlugin extends Plugin {
       },
     });
     this.addCommand({
+      id: "match-workouts",
+      name: this.t("command.match-workouts"),
+      callback: () => void this.matcher.run(true),
+    });
+    this.addCommand({
       id: "sync-garmin",
       name: this.t("command.sync-garmin"),
       callback: () => void this.garmin.sync(),
     });
     this.addSettingTab(new ClearPaceSettingTab(this.app, this));
+    this.registerInterval(window.setInterval(() => this.indexState.checkDay(), DAY_CHECK_MS));
 
     // Indexing waits for the layout so it never slows down Obsidian's start.
     this.app.workspace.onLayoutReady(() => {
@@ -68,6 +79,10 @@ export default class ClearPacePlugin extends Plugin {
         if (this.settings.garminSyncOnStartup) void this.garmin.sync();
       });
     });
+  }
+
+  onunload(): void {
+    this.matcher.stop();
   }
 
   async updateSettings(changes: Partial<ClearPaceSettings>): Promise<void> {

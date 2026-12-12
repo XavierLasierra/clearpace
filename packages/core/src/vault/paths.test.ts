@@ -22,6 +22,8 @@ describe("paths", () => {
 
   it("strips characters that break file names or links", () => {
     expect(safeFileName('5x1000m @ 3:50 / 90s "jog" #1')).toBe("5x1000m @ 3 50 90s jog 1");
+    expect(safeFileName("..hidden")).toBe("hidden");
+    expect(safeFileName("///")).toBe("Untitled");
   });
 
   it("lays out plans, sessions and workouts under the root", () => {

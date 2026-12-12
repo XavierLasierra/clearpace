@@ -4,7 +4,9 @@ export const en = {
   "view.loading": "Reading your training notes…",
   "view.empty": "No ClearPace notes yet in {root}.",
   "view.summary": "Plans: {plans} · Sessions: {sessions} · Workouts: {workouts}",
-  "view.skipped": "{count} notes could not be read: {paths}",
+  "view.problem.invalid": "{path}: {issues}",
+  "view.problem.unsupported-version":
+    "{path}: written by a newer ClearPace (schema {version}). Update the plugin.",
   "command.open-view": "Open training view",
   "command.rebuild-index": "Rebuild training index",
   "notice.index-rebuilt": "Training index rebuilt: {count} notes.",

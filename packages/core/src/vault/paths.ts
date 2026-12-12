@@ -8,6 +8,7 @@ export const DEFAULT_ROOT = "ClearPace";
 const PLANS = "Plans";
 const WORKOUTS = "Workouts";
 const MARKDOWN = ".md";
+const UNTITLED = "Untitled";
 
 /** Joins segments with "/" and drops empty ones and stray slashes. */
 export function joinPath(...segments: string[]): string {
@@ -30,10 +31,12 @@ export function slugify(text: string): string {
 
 /** File-name-safe text that keeps case and spaces: strips characters Obsidian or OSes reject. */
 export function safeFileName(text: string): string {
-  return text
+  const name = text
     .replace(/[\\/:*?"<>|#^[\]]/g, " ")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .replace(/^\.+/, "");
+  return name === "" ? UNTITLED : name;
 }
 
 export const plansFolder = (layout: VaultLayout): string => joinPath(layout.root, PLANS);

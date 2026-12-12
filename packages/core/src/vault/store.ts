@@ -1,6 +1,6 @@
-import { applyFrontmatter, type Frontmatter } from "./frontmatter";
+import { applyFrontmatter, type Frontmatter, parseFrontmatter } from "./frontmatter";
 import { uniquePath } from "./paths";
-import type { ClearPaceNote } from "./schema";
+import { type ClearPaceNote, type NoteKind, OWNED_KEYS } from "./schema";
 
 /**
  * Storage port: the core never touches files. The Obsidian plugin implements it with the
@@ -34,4 +34,46 @@ export async function createNote(
 /** Rewrites ClearPace's fields of an existing note; user keys and the body survive. */
 export async function updateNote(store: Store, path: string, note: ClearPaceNote): Promise<void> {
   await store.updateFrontmatter(path, (frontmatter) => applyFrontmatter(frontmatter, note));
+}
+
+type NoteOf<K extends NoteKind> = Extract<ClearPaceNote, { kind: K }>;
+
+/** Fields to change; `undefined` removes an optional field. */
+export type NotePatch<K extends NoteKind> = {
+  [P in Exclude<keyof NoteOf<K>, "clearpace" | "kind">]?: NoteOf<K>[P] | undefined;
+};
+
+/**
+ * Changes only the given fields, so hand edits to every other field survive. The result is
+ * validated before anything is written; a note that is not a valid `kind` note is refused.
+ */
+export async function patchNote<K extends NoteKind>(
+  store: Store,
+  path: string,
+  kind: K,
+  changes: NotePatch<K>
+): Promise<NoteOf<K>> {
+  let patched: NoteOf<K> | undefined;
+  let failure = "";
+  await store.updateFrontmatter(path, (frontmatter) => {
+    const current = parseFrontmatter(frontmatter);
+    if (!current.ok || current.note.kind !== kind) {
+      failure = current.ok ? `is a ${current.note.kind} note` : `is not valid (${current.reason})`;
+      return;
+    }
+    const next = parseFrontmatter({ ...current.note, ...changes });
+    if (!next.ok) {
+      failure = next.reason === "invalid" ? `would become invalid: ${next.issues.join("; ")}` : "";
+      return;
+    }
+    const values = changes as Readonly<Record<string, unknown>>;
+    for (const key of Object.keys(values).filter((k) => OWNED_KEYS[kind].includes(k))) {
+      const value = values[key];
+      if (value === undefined) delete frontmatter[key];
+      else frontmatter[key] = value;
+    }
+    patched = next.note as NoteOf<K>;
+  });
+  if (!patched) throw new Error(`Cannot update ${path}: it ${failure || "could not be read"}.`);
+  return patched;
 }

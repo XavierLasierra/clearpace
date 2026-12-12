@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import { plan, session, workout } from "../testing/fixtures";
+import { MemoryStore } from "../testing/memory-store";
+import { NoteIndex } from "./note-index";
+
+const ROOT = "CP";
+
+function seeded(): MemoryStore {
+  return new MemoryStore()
+    .seed("CP/Plans/half/Half.md", plan)
+    .seed("CP/Plans/half/2026-12-15 Intervals.md", session)
+    .seed("CP/Plans/half/2026-12-14 Easy.md", { ...session, date: "2026-12-14", type: "easy" })
+    .seed("CP/Workouts/2026/2026-12-15 Run.md", workout)
+    .seed("CP/Readme.md", { type: "note" })
+    .seed("CP/Broken.md", { ...workout, distance_m: "ten" })
+    .seed("Elsewhere/Run.md", workout);
+}
+
+describe("NoteIndex", () => {
+  it("indexes valid notes under the root and reports broken ones", async () => {
+    const index = new NoteIndex(seeded(), ROOT);
+    await index.rebuild();
+
+    expect(index.size).toBe(4);
+    expect(index.plans().map(([, p]) => p.id)).toEqual(["half-marathon-2027"]);
+    expect(index.sessions("half-marathon-2027").map(([, s]) => s.date)).toEqual([
+      "2026-12-14",
+      "2026-12-15",
+    ]);
+    expect(index.workouts()).toHaveLength(1);
+    const problems = index.problems();
+    expect(problems.map((p) => [p.path, p.failure.reason])).toEqual([["CP/Broken.md", "invalid"]]);
+  });
+
+  it("refreshes, renames and removes single notes", async () => {
+    const store = seeded();
+    const index = new NoteIndex(store, ROOT);
+    await index.rebuild();
+
+    await store.updateFrontmatter("CP/Broken.md", (fm) => {
+      fm.distance_m = 10000;
+    });
+    await index.refresh("CP/Broken.md");
+    expect(index.problems()).toEqual([]);
+    expect(index.workouts()).toHaveLength(2);
+
+    store.notes.set("CP/Moved.md", store.notes.get("CP/Broken.md")!);
+    store.notes.delete("CP/Broken.md");
+    await index.rename("CP/Broken.md", "CP/Moved.md");
+    expect(index.get("CP/Moved.md")?.kind).toBe("workout");
+    expect(index.get("CP/Broken.md")).toBeUndefined();
+
+    index.remove("CP/Moved.md");
+    expect(index.workouts()).toHaveLength(1);
+  });
+
+  it("ignores paths outside the root, including a similar prefix", async () => {
+    const store = seeded().seed("CPX/Run.md", workout);
+    const index = new NoteIndex(store, ROOT);
+    await index.refresh("CPX/Run.md");
+    await index.refresh("Elsewhere/Run.md");
+    expect(index.size).toBe(0);
+  });
+
+  it("loses nothing when rebuilt from scratch", async () => {
+    const store = seeded();
+    const first = new NoteIndex(store, ROOT);
+    await first.rebuild();
+    const second = new NoteIndex(store, ROOT);
+    await second.rebuild();
+    expect(second.workouts()).toEqual(first.workouts());
+    expect(second.sessions()).toEqual(first.sessions());
+  });
+});

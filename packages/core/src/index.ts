@@ -16,3 +16,6 @@ export * from "./garmin/client";
 export * from "./garmin/sync";
 export * from "./plans/plan-table";
 export * from "./plans/import-plan";
+export * from "./tracking/match";
+export * from "./tracking/weekly";
+export * from "./tracking/current-week";

@@ -32,7 +32,9 @@ jobs:
             || { echo "versions.json has no entry for $version"; exit 1; }
       - run: pnpm typecheck && pnpm lint && pnpm test
       - run: pnpm build
+      # Attestations need a public repo on GitHub's free plan; the repo goes public at release.
       - uses: actions/attest@v4
+        if: ${{ !github.event.repository.private }}
         with:
           subject-path: |
             packages/obsidian-plugin/dist/main.js

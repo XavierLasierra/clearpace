@@ -37,8 +37,12 @@ export function TrainingPanel({ state, root, t }: TrainingPanelProps) {
             <ul className="clearpace-panel__problems">
               {snapshot.problems.slice(0, MAX_PROBLEMS_SHOWN).map(({ path, failure }) => (
                 <li key={path}>
-                  {path}:{" "}
-                  {failure.reason === "invalid" ? failure.issues.join("; ") : failure.reason}
+                  {failure.reason === "invalid"
+                    ? t("view.problem.invalid", { path, issues: failure.issues.join("; ") })
+                    : t("view.problem.unsupported-version", {
+                        path,
+                        version: String(failure.version),
+                      })}
                 </li>
               ))}
             </ul>

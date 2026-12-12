@@ -1,6 +1,7 @@
 import { createTranslator, dictionaryFor, NoteIndex, type Translate } from "@clearpace/core";
 import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from "obsidian";
 import { VaultStore } from "@/adapters/vault-store";
+import { GarminService } from "@/garmin/garmin-service";
 import { ImportService } from "@/import/import-service";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { type ClearPaceSettings, readSettings } from "@/settings/settings";
@@ -12,6 +13,7 @@ export default class ClearPacePlugin extends Plugin {
   t: Translate = createTranslator();
   readonly indexState = new IndexState();
   readonly importer = new ImportService(this);
+  readonly garmin = new GarminService(this);
   private index: NoteIndex | null = null;
   private indexBuild: Promise<NoteIndex> | null = null;
   /** False while a rebuild runs, so single-note updates do not publish a half-built index. */
@@ -38,12 +40,21 @@ export default class ClearPacePlugin extends Plugin {
       name: this.t("command.import-activities"),
       callback: () => this.importer.pickFiles(),
     });
+    this.addCommand({
+      id: "sync-garmin",
+      name: this.t("command.sync-garmin"),
+      callback: () => void this.garmin.sync(),
+    });
     this.addSettingTab(new ClearPaceSettingTab(this.app, this));
 
     // Indexing waits for the layout so it never slows down Obsidian's start.
     this.app.workspace.onLayoutReady(() => {
       this.registerVaultEvents();
-      void this.rebuildIndex(false).then(() => this.importer.scanWatchedFolder());
+      this.garmin.remindExpiry();
+      void this.rebuildIndex(false).then(() => {
+        this.importer.scanWatchedFolder();
+        if (this.settings.garminSyncOnStartup) void this.garmin.sync();
+      });
     });
   }
 

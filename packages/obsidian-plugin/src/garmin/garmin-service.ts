@@ -3,6 +3,7 @@ import { Notice } from "obsidian";
 import { requestHttp } from "@/adapters/request-http";
 import { VaultStore } from "@/adapters/vault-store";
 import type ClearPacePlugin from "@/main";
+import { profileFrom } from "@/settings/settings";
 
 const NOTICE_MS = 10_000;
 const MS_PER_DAY = 86_400_000;
@@ -38,6 +39,7 @@ export class GarminService {
           index,
           t,
           keepOriginal: settings.keepOriginal,
+          profile: profileFrom(settings),
         },
         settings.garminSyncedThrough
       );

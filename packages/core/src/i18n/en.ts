@@ -23,6 +23,10 @@ export const en = {
   "pace.explain.riegel": "Riegel: {time} × ({to} ÷ {from})^1.06.",
   "pace.explain.paces":
     "Paces at a share of VDOT {vdot}: easy 63–73%, threshold 88%, interval 97.5%, repetition 107%; marathon pace is the predicted marathon time.",
+  "load.explain.hr":
+    "Load: hours × intensity² × 100, with intensity {intensity} from heart-rate reserve ({hr} bpm between resting {rest} and threshold {threshold}).",
+  "load.explain.pace":
+    "Load: hours × intensity² × 100, with intensity {intensity} from the oxygen cost of your pace against threshold pace at VDOT {vdot}.",
   "command.open-view": "Open training view",
   "command.rebuild-index": "Rebuild training index",
   "notice.index-rebuilt": "Training index rebuilt: {count} notes.",

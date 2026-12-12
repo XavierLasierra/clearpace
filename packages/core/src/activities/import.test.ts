@@ -47,6 +47,25 @@ describe("importActivityFiles", () => {
     expect(ctx.store.binaries.has("CP/Workouts/2026/2026-12-15 Run 3.0 km.fit")).toBe(true);
   });
 
+  it("writes the training load when a profile allows it, and none without", async () => {
+    const withProfile = { ...context(), profile: { vdot: 50 } };
+    await importActivityFiles(withProfile, [{ name: "run.fit", bytes: garminRun() }]);
+    const [note] = [...withProfile.store.notes.values()];
+    expect(parseFrontmatter(note?.frontmatter)).toMatchObject({
+      ok: true,
+      note: { load: expect.any(Number) as number },
+    });
+    expect(note?.frontmatter?.load).toBeGreaterThan(0);
+
+    const hr = { ...context(), profile: { hr_rest_bpm: 50, hr_threshold_bpm: 170 } };
+    await importActivityFiles(hr, [{ name: "run.fit", bytes: garminRun() }]);
+    expect([...hr.store.notes.values()][0]?.frontmatter?.load).toBeGreaterThan(0);
+
+    const without = context();
+    await importActivityFiles(without, [{ name: "run.fit", bytes: garminRun() }]);
+    expect([...without.store.notes.values()][0]?.frontmatter).not.toHaveProperty("load");
+  });
+
   it("drops the original when asked", async () => {
     const ctx = context(false);
     await importActivityFiles(ctx, [{ name: "run.fit", bytes: garminRun() }]);

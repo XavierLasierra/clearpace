@@ -1,4 +1,11 @@
-import { DEFAULT_ROOT, joinPath, parseDuration, RACE_DISTANCES } from "@clearpace/core";
+import {
+  DEFAULT_ROOT,
+  joinPath,
+  parseDuration,
+  RACE_DISTANCES,
+  type RunnerProfile,
+  runnerProfile,
+} from "@clearpace/core";
 
 export interface ClearPaceSettings {
   /** Vault folder that holds plans, sessions and workouts. */
@@ -96,3 +103,15 @@ export function readSettings(data: unknown): ClearPaceSettings {
 
 export const importFolder = (settings: ClearPaceSettings): string =>
   joinPath(settings.root, IMPORT_FOLDER);
+
+/** The runner profile the core uses for load and paces. */
+export function profileFrom(settings: ClearPaceSettings): RunnerProfile {
+  const time_s = parseDuration(settings.raceTime);
+  return runnerProfile({
+    hr_rest_bpm: settings.hrRestBpm,
+    hr_threshold_bpm: settings.hrThresholdBpm,
+    ...(settings.raceDistance !== "" && time_s !== undefined
+      ? { race: { distance: settings.raceDistance, time_s } }
+      : {}),
+  });
+}

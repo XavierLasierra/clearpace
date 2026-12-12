@@ -1,6 +1,8 @@
 import type { Translate } from "../i18n/translator";
+import { type RunnerProfile, workoutLoad } from "../paces/load";
 import type { NoteIndex } from "../vault/note-index";
 import { type VaultLayout, workoutNotePath } from "../vault/paths";
+import type { WorkoutNote } from "../vault/schema";
 import { createNote, type Store } from "../vault/store";
 import { type OffsetAt, runtimeOffset } from "./activity";
 import { type ActivityFile, activityFormat, decodeText, expandArchives } from "./archive";
@@ -22,6 +24,8 @@ export interface ImportContext {
   /** Copy the original file next to its note (D-002); off drops it after import (D-014). */
   readonly keepOriginal: boolean;
   readonly offsetAt?: OffsetAt;
+  /** For the workout's training load (D-016); without it, no load is written. */
+  readonly profile?: RunnerProfile;
 }
 
 /**
@@ -72,7 +76,7 @@ async function importOne(
     const path = await createNote(
       store,
       wanted,
-      toWorkoutNote(activity, originalName),
+      withLoad(toWorkoutNote(activity, originalName), context.profile),
       workoutBody(activity, t)
     );
     if (originalName !== undefined) {
@@ -95,3 +99,14 @@ async function importOne(
 
 const message = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
+
+/** Load is extra: a run whose load cannot be worked out is still imported, without it. */
+function withLoad(note: WorkoutNote, profile: RunnerProfile | undefined): WorkoutNote {
+  if (!profile) return note;
+  try {
+    const load = workoutLoad(note, profile);
+    return load && Number.isFinite(load.value) ? { ...note, load: load.value } : note;
+  } catch {
+    return note;
+  }
+}

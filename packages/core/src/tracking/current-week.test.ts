@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { plan, session, workout } from "../testing/fixtures";
+import type { PlanNote, SessionNote, WorkoutNote } from "../vault/schema";
+import { currentWeek } from "./current-week";
+import { activePlanIds, type Entry, type MatchInput, matchWorkouts } from "./match";
+
+const TODAY = "2026-12-16"; // a Wednesday; the week runs 2026-12-14 to 2026-12-20
+const plans: Entry<PlanNote>[] = [["CP/Plans/hm/HM.md", plan]];
+const s = (date: string, changes: Partial<SessionNote> = {}): Entry<SessionNote> => [
+  `CP/Plans/hm/${date}.md`,
+  { ...session, date, ...changes },
+];
+const w = (date: string, changes: Partial<WorkoutNote> = {}): Entry<WorkoutNote> => [
+  `CP/Workouts/${date}.md`,
+  { ...workout, date, ...changes },
+];
+
+function run(sessions: Entry<SessionNote>[], workouts: Entry<WorkoutNote>[], today = TODAY) {
+  const input: MatchInput = {
+    sessions,
+    workouts,
+    planIds: activePlanIds(
+      plans.map(([, p]) => p),
+      today
+    ),
+    today,
+  };
+  return currentWeek(plans, input, matchWorkouts(input));
+}
+
+describe("currentWeek", () => {
+  it("shows this week's sessions with matched status and volume", () => {
+    const week = run(
+      [
+        s("2026-12-13"),
+        s("2026-12-14", { target_distance_m: 10000 }),
+        s("2026-12-15", { target_distance_m: 8000 }),
+        s("2026-12-18", { target_distance_m: 16000 }),
+      ],
+      [w("2026-12-14", { distance_m: 10100 }), w("2026-12-16", { distance_m: 5000 })]
+    );
+    expect(week?.planPath).toBe("CP/Plans/hm/HM.md");
+    expect(week?.sessions.map((x) => [x.session.date, x.status, x.workout?.distance_m])).toEqual([
+      ["2026-12-14", "done", 10100],
+      ["2026-12-15", "skipped", undefined],
+      ["2026-12-18", "planned", undefined],
+    ]);
+    expect(week?.week).toMatchObject({
+      week_start: "2026-12-14",
+      planned_distance_m: 34000,
+      actual_distance_m: 15100,
+      workouts: 2,
+    });
+    expect(week?.unplanned).toBe(1);
+  });
+
+  it("returns an empty week when the plan has nothing this week", () => {
+    const week = run([s("2027-01-05")], []);
+    expect(week?.sessions).toEqual([]);
+    expect(week?.week).toMatchObject({ week_start: "2026-12-14", planned_distance_m: 0 });
+  });
+
+  it("prefers the next race over one that just finished", () => {
+    const done: Entry<PlanNote> = [
+      "CP/Plans/10k/10K.md",
+      { ...plan, id: "10k", race_date: "2026-12-13" },
+    ];
+    const both = [...plans, done];
+    const input: MatchInput = {
+      sessions: [
+        s("2026-12-15"),
+        ["CP/Plans/10k/x.md", { ...session, date: "2026-12-15", plan: "10k" }],
+      ],
+      workouts: [],
+      planIds: activePlanIds(
+        both.map(([, p]) => p),
+        TODAY
+      ),
+      today: TODAY,
+    };
+    expect(currentWeek(both, input, matchWorkouts(input))?.plan.id).toBe(plan.id);
+  });
+
+  it("is undefined without an active plan", () => {
+    expect(run([s("2026-12-14")], [], "2027-03-01")).toBeUndefined();
+    expect(run([], [])).toBeUndefined();
+  });
+});

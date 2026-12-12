@@ -54,6 +54,35 @@ describe("currentWeek", () => {
     expect(week?.unplanned).toBe(1);
   });
 
+  it("lists every week of the plan, gaps included, with planned against done", () => {
+    const week = run(
+      [
+        s("2026-12-08", { target_distance_m: 6000 }),
+        s("2026-12-15", { target_distance_m: 8000 }),
+        s("2026-12-31", { target_distance_m: 21100 }),
+      ],
+      [w("2026-12-08", { distance_m: 6200 }), w("2026-12-03", { distance_m: 9999 })]
+    );
+    expect(
+      week?.weeks.map((x) => [
+        x.volume.week_start,
+        x.volume.planned_distance_m,
+        x.volume.actual_distance_m,
+        x.sessions.map((y) => y.status),
+      ])
+    ).toEqual([
+      ["2026-12-07", 6000, 6200, ["done"]],
+      ["2026-12-14", 8000, 0, ["skipped"]],
+      ["2026-12-21", 0, 0, []],
+      ["2026-12-28", 21100, 0, ["planned"]],
+    ]);
+  });
+
+  it("lists one week for a one-session plan and ignores sessions after race day", () => {
+    const week = run([s("2026-12-15"), s("2031-01-01")], []);
+    expect(week?.weeks.map((x) => x.volume.week_start)).toEqual(["2026-12-14"]);
+  });
+
   it("returns an empty week when the plan has nothing this week", () => {
     const week = run([s("2027-01-05")], []);
     expect(week?.sessions).toEqual([]);

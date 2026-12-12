@@ -5,6 +5,7 @@ import {
   metres,
   type SessionNote,
   type Translate,
+  type WeekSession,
 } from "@clearpace/core";
 import { moment } from "obsidian";
 import { useId } from "react";
@@ -44,40 +45,53 @@ export function WeekSummary({ week, t, onOpen }: WeekSummaryProps) {
       {sessions.length === 0 ? (
         <p className="clearpace-panel__muted">{t("week.empty")}</p>
       ) : (
-        <ul className="clearpace-week__sessions">
-          {sessions.map(({ path, session, status, workout }) => {
-            const day = moment(session.date).format("ddd D");
-            const metresShown = workout?.distance_m ?? session.target_distance_m;
-            const km = metresShown === undefined ? "" : formatKm(metres(metresShown));
-            const label = t("week.row-label", {
-              day,
-              title: session.title,
-              km,
-              status: t(STATUS_LABEL[status]),
-            });
-            return (
-              <li key={path}>
-                <button
-                  type="button"
-                  className="clearpace-week__row"
-                  aria-label={label}
-                  onClick={() => onOpen(path)}
-                >
-                  <span className="clearpace-week__day">{day}</span>
-                  <span className="clearpace-week__name">{session.title}</span>
-                  <span className="clearpace-week__km">{km}</span>
-                  <span className={`clearpace-status clearpace-status--${status}`}>
-                    {t(STATUS_LABEL[status])}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <SessionList sessions={sessions} t={t} onOpen={onOpen} />
       )}
       {unplanned > 0 && (
         <p className="clearpace-panel__muted">{t("week.unplanned", { count: unplanned })}</p>
       )}
     </section>
+  );
+}
+
+interface SessionListProps {
+  sessions: readonly WeekSession[];
+  t: Translate;
+  onOpen: (path: string) => void;
+}
+
+/** Sessions as rows that open their note: day, title, distance, status. */
+export function SessionList({ sessions, t, onOpen }: SessionListProps) {
+  return (
+    <ul className="clearpace-week__sessions">
+      {sessions.map(({ path, session, status, workout }) => {
+        const day = moment(session.date).format("ddd D");
+        const metresShown = workout?.distance_m ?? session.target_distance_m;
+        const km = metresShown === undefined ? "" : formatKm(metres(metresShown));
+        const label = t("week.row-label", {
+          day,
+          title: session.title,
+          km,
+          status: t(STATUS_LABEL[status]),
+        });
+        return (
+          <li key={path}>
+            <button
+              type="button"
+              className="clearpace-week__row"
+              aria-label={label}
+              onClick={() => onOpen(path)}
+            >
+              <span className="clearpace-week__day">{day}</span>
+              <span className="clearpace-week__name">{session.title}</span>
+              <span className="clearpace-week__km">{km}</span>
+              <span className={`clearpace-status clearpace-status--${status}`}>
+                {t(STATUS_LABEL[status])}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

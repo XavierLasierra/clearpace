@@ -21,7 +21,7 @@ If two notes would share a name, the later one gets a " 2", " 3" suffix.
 
 Every ClearPace note has `clearpace: 1` (the schema version) and a `kind`. The keys are in snake_case, and each unit is a suffix of its key (`_m` for metres, `_s` for seconds, `_s_per_km` for pace, `_bpm` for heart rate). Dates are `YYYY-MM-DD`.
 
-ClearPace writes only its own keys. Any other key (tags, how the run felt, …) belongs to the user and is kept as it is, and so is the note body. When ClearPace rewrites a note, it removes those of its own keys that no longer have a value.
+ClearPace writes only its own keys. Any other key (tags, how the run felt, …) belongs to the user and is kept as it is, and so is the note body. When ClearPace changes a note, it writes only the fields that change, so your hand edits to the other fields are kept. A change that would make the note invalid is refused.
 
 | Kind      | Keys                                                                                                                                                                                                                        |
 | :-------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,5 +1,6 @@
 import type { MessageKey, Vars } from "../i18n/translator";
 import type { TrainingPaces } from "../paces/vdot";
+import { HARD_SESSION_TYPES } from "../plans/methods";
 import { formatKm, metres } from "../units/units";
 import type { SessionNote, WorkoutNote } from "../vault/schema";
 import { addDays } from "./dates";
@@ -64,15 +65,6 @@ export const ALERTS = {
 
 const DAYS_PER_WEEK = 7;
 const EASY_TYPES: ReadonlySet<SessionNote["type"]> = new Set(["easy", "recovery", "long"]);
-const HARD_TYPES: ReadonlySet<SessionNote["type"]> = new Set([
-  "tempo",
-  "threshold",
-  "intervals",
-  "repetition",
-  "fartlek",
-  "test",
-  "race",
-]);
 const RATIO_DIGITS = 100;
 
 /** The alert for the week starting on `weekStart` (a Monday), from the notes as they are. */
@@ -240,7 +232,7 @@ function intensity(
     })
   );
   const easyTooHard = flagged.size;
-  const plannedHard = sessions.filter((m) => HARD_TYPES.has(m.session.type)).length;
+  const plannedHard = sessions.filter((m) => HARD_SESSION_TYPES.has(m.session.type)).length;
   // A run already flagged as an easy run done too hard is not counted a second time.
   const doneHard = workouts.filter(([path, w]) => !flagged.has(path) && isHard(w)).length;
 

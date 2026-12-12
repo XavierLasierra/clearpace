@@ -1,4 +1,4 @@
-import { DEFAULT_ROOT, type MessageKey, RACE_DISTANCES } from "@clearpace/core";
+import { DEFAULT_ROOT, isIsoDate, type MessageKey, RACE_DISTANCES } from "@clearpace/core";
 import {
   type App,
   type Debouncer,
@@ -17,7 +17,6 @@ import {
   HR_MAX_BPM,
   HR_MIN_BPM,
   isHeartRate,
-  isIsoDate,
   isRaceTime,
 } from "./settings";
 

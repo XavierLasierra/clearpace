@@ -14,3 +14,5 @@ export * from "./activities/import";
 export * from "./garmin/http";
 export * from "./garmin/client";
 export * from "./garmin/sync";
+export * from "./plans/plan-table";
+export * from "./plans/import-plan";

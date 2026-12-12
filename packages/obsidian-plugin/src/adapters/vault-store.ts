@@ -52,6 +52,15 @@ export class VaultStore implements Store {
     }
   }
 
+  /** Through the file manager, so Obsidian updates links to the note (if the user allows it). */
+  async rename(from: string, to: string): Promise<void> {
+    const file = this.app.vault.getFileByPath(normalizePath(from));
+    if (!file) throw new Error(`ClearPace: note not found: ${from}`);
+    const target = normalizePath(to);
+    await this.ensureParent(target);
+    await this.app.fileManager.renameFile(file, target);
+  }
+
   async updateFrontmatter(path: string, edit: (frontmatter: Frontmatter) => void): Promise<void> {
     const file = this.app.vault.getFileByPath(normalizePath(path));
     if (!file) throw new Error(`ClearPace: note not found: ${path}`);

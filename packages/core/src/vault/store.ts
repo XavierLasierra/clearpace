@@ -16,6 +16,8 @@ export interface Store {
   create(path: string, body: string): Promise<void>;
   /** Writes a binary file (an original FIT or GPX), creating parent folders. Replaces it if present. */
   writeBinary(path: string, data: Uint8Array): Promise<void>;
+  /** Moves a note to a path that must be free; links to it are updated where the host can. */
+  rename(from: string, to: string): Promise<void>;
   /** Atomically edits frontmatter in place; the body is left untouched. */
   updateFrontmatter(path: string, edit: (frontmatter: Frontmatter) => void): Promise<void>;
 }
@@ -30,6 +32,14 @@ export async function createNote(
   const target = await uniquePath(path, (candidate) => store.exists(candidate));
   await store.create(target, body);
   await store.updateFrontmatter(target, (frontmatter) => applyFrontmatter(frontmatter, note));
+  return target;
+}
+
+/** Moves a note next to the wanted path (" 2" added if taken) and returns where it went. */
+export async function renameNote(store: Store, from: string, to: string): Promise<string> {
+  if (from === to) return from;
+  const target = await uniquePath(to, (candidate) => store.exists(candidate));
+  await store.rename(from, target);
   return target;
 }
 

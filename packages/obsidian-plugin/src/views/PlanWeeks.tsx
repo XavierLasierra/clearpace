@@ -1,16 +1,25 @@
-import { type CurrentWeek, formatKm, metres, type Translate } from "@clearpace/core";
+import {
+  type CurrentWeek,
+  formatKm,
+  metres,
+  type RuleFinding,
+  ruleFindingMessage,
+  type Translate,
+} from "@clearpace/core";
 import { moment } from "obsidian";
 import { useId } from "react";
 import { SessionList } from "./WeekSummary";
 
 interface PlanWeeksProps {
   week: CurrentWeek;
+  findings: ReadonlyArray<RuleFinding & { readonly week_start: string }>;
   t: Translate;
   onOpen: (path: string) => void;
+  onEdit: (path: string) => void;
 }
 
 /** The whole plan, one collapsible week each; this week starts open. */
-export function PlanWeeks({ week, t, onOpen }: PlanWeeksProps) {
+export function PlanWeeks({ week, findings, t, onOpen, onEdit }: PlanWeeksProps) {
   const titleId = useId();
   const current = week.week.week_start;
   return (
@@ -30,6 +39,7 @@ export function PlanWeeks({ week, t, onOpen }: PlanWeeksProps) {
         {week.weeks.map(({ volume, sessions }, i) => {
           const done = sessions.filter((s) => s.status === "done" || s.status === "partial").length;
           const isCurrent = volume.week_start === current;
+          const weekFindings = findings.filter((f) => f.week_start === volume.week_start);
           return (
             <li key={volume.week_start}>
               <details
@@ -53,12 +63,32 @@ export function PlanWeeks({ week, t, onOpen }: PlanWeeksProps) {
                     <span className="clearpace-panel__muted">
                       {t("plan-view.sessions", { done, total: sessions.length })}
                     </span>
+                    {weekFindings.length > 0 && (
+                      <span className="clearpace-plan-week__warning">
+                        {t("plan-view.warnings", { count: weekFindings.length })}
+                      </span>
+                    )}
                   </span>
                 </summary>
+                {weekFindings.length > 0 && (
+                  <ul className="clearpace-plan-week__findings">
+                    {weekFindings.map((finding, n) => {
+                      const { level, reason } = ruleFindingMessage(finding);
+                      return (
+                        <li key={`${finding.rule}-${n}`}>
+                          {t("rule.message", {
+                            level: t(level.key, level.vars),
+                            reason: t(reason.key, reason.vars),
+                          })}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
                 {sessions.length === 0 ? (
                   <p className="clearpace-panel__muted">{t("week.empty")}</p>
                 ) : (
-                  <SessionList sessions={sessions} t={t} onOpen={onOpen} />
+                  <SessionList sessions={sessions} t={t} onOpen={onOpen} onEdit={onEdit} />
                 )}
               </details>
             </li>

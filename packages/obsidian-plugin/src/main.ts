@@ -6,6 +6,7 @@ import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
 import { NewPlanService } from "@/plans/new-plan-service";
 import { PlanImportService } from "@/plans/plan-import-service";
+import { SessionEditService } from "@/plans/session-edit-service";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { type ClearPaceSettings, profileFrom, readSettings } from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
@@ -27,6 +28,7 @@ export default class ClearPacePlugin extends Plugin {
   readonly matcher = new MatchService(this);
   private readonly planImport = new PlanImportService(this);
   private readonly newPlan = new NewPlanService(this);
+  private readonly sessionEdit = new SessionEditService(this);
   private index: NoteIndex | null = null;
   private indexBuild: Promise<NoteIndex> | null = null;
   /** False while a rebuild runs, so single-note updates do not publish a half-built index. */
@@ -47,6 +49,17 @@ export default class ClearPacePlugin extends Plugin {
       id: "new-plan",
       name: this.t("command.new-plan"),
       callback: () => this.openNewPlan(),
+    });
+    this.addCommand({
+      id: "edit-session",
+      name: this.t("command.edit-session"),
+      checkCallback: (checking) => {
+        const file = this.app.workspace.getActiveFile();
+        const note = file ? this.index?.get(file.path) : undefined;
+        if (!file || note?.kind !== "session") return false;
+        if (!checking) this.editSession(file.path);
+        return true;
+      },
     });
     this.addCommand({
       id: "rebuild-index",
@@ -109,6 +122,10 @@ export default class ClearPacePlugin extends Plugin {
 
   openNewPlan(): void {
     this.newPlan.open();
+  }
+
+  editSession(path: string): void {
+    void this.sessionEdit.open(path);
   }
 
   /** "Keep plan" on an alert: nothing in the plan changes, the alert is not shown again. */

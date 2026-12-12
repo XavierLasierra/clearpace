@@ -14,9 +14,18 @@ interface TrainingPanelProps {
   onOpen: (path: string) => void;
   onKeep: (alertId: string) => void;
   onNewPlan: () => void;
+  onEdit: (path: string) => void;
 }
 
-export function TrainingPanel({ state, root, t, onOpen, onKeep, onNewPlan }: TrainingPanelProps) {
+export function TrainingPanel({
+  state,
+  root,
+  t,
+  onOpen,
+  onKeep,
+  onNewPlan,
+  onEdit,
+}: TrainingPanelProps) {
   const snapshot = useSyncExternalStore(state.subscribe, state.getSnapshot);
   const [mode, setMode] = useState<"week" | "plan">("week");
 
@@ -68,9 +77,16 @@ export function TrainingPanel({ state, root, t, onOpen, onKeep, onNewPlan }: Tra
                 </button>
               </div>
               {mode === "week" ? (
-                <WeekSummary week={snapshot.week} t={t} onOpen={onOpen} />
+                <WeekSummary week={snapshot.week} t={t} onOpen={onOpen} onEdit={onEdit} />
               ) : (
-                <PlanWeeks key={snapshot.week.plan.id} week={snapshot.week} t={t} onOpen={onOpen} />
+                <PlanWeeks
+                  key={snapshot.week.plan.id}
+                  week={snapshot.week}
+                  findings={snapshot.findings}
+                  t={t}
+                  onOpen={onOpen}
+                  onEdit={onEdit}
+                />
               )}
             </>
           ) : (

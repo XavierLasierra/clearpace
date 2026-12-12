@@ -95,6 +95,8 @@ export function matchWorkouts(input: MatchInput): MatchResult {
   const claimed = new Set<string>();
 
   for (const [path, session] of sessions) {
+    // A session the user skipped on purpose stays out of matching.
+    if (session.skipped_by === "user") continue;
     const link = links.workout(session.workout);
     if (link.kind === "found") {
       pairs.set(path, { workout: link.path, explicit: true });
@@ -123,7 +125,7 @@ export function matchWorkouts(input: MatchInput): MatchResult {
     else freeByDate.set(entry[1].date, [entry]);
   }
   for (const [sessionPath, session] of inPlan) {
-    if (pairs.has(sessionPath) || held.has(sessionPath)) continue;
+    if (pairs.has(sessionPath) || held.has(sessionPath) || session.skipped_by === "user") continue;
     for (const [workoutPath, workout] of freeByDate.get(session.date) ?? []) {
       candidates.push({ session: sessionPath, workout: workoutPath, cost: cost(session, workout) });
     }
@@ -140,6 +142,7 @@ export function matchWorkouts(input: MatchInput): MatchResult {
 
   const workoutNotes = new Map(workouts);
   const results = inPlan.map(([path, session]): SessionMatch => {
+    if (session.skipped_by === "user") return { path, session, status: "skipped", explicit: false };
     const pair = pairs.get(path);
     const workout = pair && workoutNotes.get(pair.workout);
     if (pair && workout) {

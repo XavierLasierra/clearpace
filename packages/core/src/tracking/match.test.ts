@@ -154,6 +154,13 @@ describe("matchWorkouts", () => {
     expect(result.missed).toEqual([]);
   });
 
+  it("keeps a session the user skipped out of matching, and skipped", () => {
+    const sessions = [s("skipped", { date: "2026-12-15", status: "skipped", skipped_by: "user" })];
+    const result = matchWorkouts(input(sessions, [w("run", { date: "2026-12-15" })]));
+    expect(result.sessions.map((m) => [m.status, m.workout])).toEqual([["skipped", undefined]]);
+    expect(result.unclaimed).toEqual(["CP/Workouts/2026/run.md"]);
+  });
+
   it("reverts a session whose linked workout is gone", () => {
     const sessions = [
       s("a", { date: "2026-12-15", status: "done", workout: "[[CP/Workouts/2026/gone]]" }),

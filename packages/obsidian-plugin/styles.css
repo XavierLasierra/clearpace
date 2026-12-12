@@ -339,3 +339,30 @@
 .clearpace-panel__empty button {
   min-height: var(--input-height);
 }
+
+.clearpace-week__sessions li {
+  display: flex;
+  gap: var(--size-2-2);
+  align-items: stretch;
+}
+
+.clearpace-week__row {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.clearpace-week__edit {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: var(--input-height);
+}
+
+.clearpace-plan-week__warning {
+  color: var(--text-warning);
+}
+
+.clearpace-plan-week__findings {
+  margin: 0 0 var(--size-4-2);
+  padding-inline-start: var(--size-4-4);
+  color: var(--text-warning);
+}

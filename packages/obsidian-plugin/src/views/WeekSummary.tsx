@@ -21,10 +21,11 @@ interface WeekSummaryProps {
   week: CurrentWeek;
   t: Translate;
   onOpen: (path: string) => void;
+  onEdit: (path: string) => void;
 }
 
 /** This week of the active plan: planned against done, one row per session. */
-export function WeekSummary({ week, t, onOpen }: WeekSummaryProps) {
+export function WeekSummary({ week, t, onOpen, onEdit }: WeekSummaryProps) {
   const { plan, sessions, unplanned } = week;
   const volume = week.week;
   const titleId = useId();
@@ -45,7 +46,7 @@ export function WeekSummary({ week, t, onOpen }: WeekSummaryProps) {
       {sessions.length === 0 ? (
         <p className="clearpace-panel__muted">{t("week.empty")}</p>
       ) : (
-        <SessionList sessions={sessions} t={t} onOpen={onOpen} />
+        <SessionList sessions={sessions} t={t} onOpen={onOpen} onEdit={onEdit} />
       )}
       {unplanned > 0 && (
         <p className="clearpace-panel__muted">{t("week.unplanned", { count: unplanned })}</p>
@@ -58,10 +59,11 @@ interface SessionListProps {
   sessions: readonly WeekSession[];
   t: Translate;
   onOpen: (path: string) => void;
+  onEdit: (path: string) => void;
 }
 
 /** Sessions as rows that open their note: day, title, distance, status. */
-export function SessionList({ sessions, t, onOpen }: SessionListProps) {
+export function SessionList({ sessions, t, onOpen, onEdit }: SessionListProps) {
   return (
     <ul className="clearpace-week__sessions">
       {sessions.map(({ path, session, status, workout }) => {
@@ -88,6 +90,14 @@ export function SessionList({ sessions, t, onOpen }: SessionListProps) {
               <span className={`clearpace-status clearpace-status--${status}`}>
                 {t(STATUS_LABEL[status])}
               </span>
+            </button>
+            <button
+              type="button"
+              className="clearpace-week__edit"
+              aria-label={t("session-edit.open", { title: session.title })}
+              onClick={() => onEdit(path)}
+            >
+              {t("session-edit.button")}
             </button>
           </li>
         );

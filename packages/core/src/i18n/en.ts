@@ -10,6 +10,23 @@ export const en = {
   "command.open-view": "Open training view",
   "command.rebuild-index": "Rebuild training index",
   "notice.index-rebuilt": "Training index rebuilt: {count} notes.",
+  "command.import-activities": "Import activity files",
+  "import.unknown-format": "Not a FIT, GPX or ZIP file.",
+  "import.summary":
+    "Activities: {imported} imported, {duplicates} already in the vault, {skipped} not runs, {failed} failed.",
+  "import.failed": "Import stopped: {reason}",
+  "import.failed-file": "Could not import {file}: {reason}",
+  "workout.title": "Run {distance}",
+  "workout.laps": "Laps",
+  "workout.distance": "Distance",
+  "workout.time": "Time",
+  "workout.pace": "Pace",
+  "workout.hr": "Avg HR",
+  "workout.notes": "Notes",
   "settings.root.name": "Root folder",
-  "settings.root.desc": "Folder where plans, sessions and workouts are stored.",
+  "settings.root.desc":
+    "Folder where plans, sessions and workouts are stored. Activity files dropped in its Import subfolder are imported automatically.",
+  "settings.keep-original.name": "Keep original files",
+  "settings.keep-original.desc":
+    "Store each imported FIT or GPX file next to its workout note. Turn off to save space.",
 } as const;

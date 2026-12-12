@@ -1,0 +1,79 @@
+import FitParser from "fit-file-parser";
+import {
+  type ActivitySummary,
+  hash53,
+  type LapSummary,
+  localTime,
+  runtimeOffset,
+} from "./activity";
+
+const MS_PER_MINUTE = 60_000;
+const RUNNING = "running";
+
+const positive = (value: number | undefined): number | undefined =>
+  value !== undefined && Number.isFinite(value) && value > 0 ? value : undefined;
+
+const finiteOr0 = (value: number | undefined): number =>
+  value !== undefined && Number.isFinite(value) && value >= 0 ? value : 0;
+
+/** Copies into a standalone ArrayBuffer, as the parser expects. */
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
+/**
+ * Reads the first session of a FIT activity file. Throws when the file is not a readable
+ * FIT activity.
+ */
+export async function parseFitActivity(bytes: Uint8Array): Promise<ActivitySummary> {
+  const fit = await new FitParser({ force: true, mode: "list" }).parseAsync(toArrayBuffer(bytes));
+  const session = fit.sessions?.[0];
+  const startDate = session?.start_time;
+  if (!session || !(startDate instanceof Date) || Number.isNaN(startDate.getTime())) {
+    throw new Error("not a FIT activity (no session with a start time)");
+  }
+  const startMs = startDate.getTime();
+
+  // The activity message carries the device's local clock; use it for the offset when present.
+  const activity = fit.activity as { timestamp?: Date; local_timestamp?: Date } | undefined;
+  const offsetMinutes =
+    activity?.timestamp instanceof Date && activity.local_timestamp instanceof Date
+      ? Math.round(
+          (activity.local_timestamp.getTime() - activity.timestamp.getTime()) / MS_PER_MINUTE
+        )
+      : runtimeOffset(startMs);
+
+  const laps: LapSummary[] = (fit.laps ?? []).map((lap) => {
+    const hr = positive(lap.avg_heart_rate);
+    return {
+      distance_m: finiteOr0(lap.total_distance),
+      duration_s: finiteOr0(lap.total_timer_time ?? lap.total_elapsed_time),
+      ...(hr === undefined ? {} : { hr_avg_bpm: Math.round(hr) }),
+    };
+  });
+
+  const fileId = fit.file_ids?.[0];
+  const created = fileId?.time_created;
+  const sourceId =
+    fileId?.serial_number !== undefined && created instanceof Date
+      ? `fit-${fileId.serial_number}-${Math.round(created.getTime() / 1000)}`
+      : `fit-${hash53(bytes)}`;
+
+  const sport = String(session.sport ?? "unknown");
+  const hrAvg = positive(session.avg_heart_rate);
+  const hrMax = positive(session.max_heart_rate);
+  return {
+    isRun: sport === RUNNING,
+    sport,
+    ...localTime(startMs, offsetMinutes),
+    distance_m: finiteOr0(session.total_distance),
+    duration_s: finiteOr0(session.total_timer_time ?? session.total_elapsed_time),
+    ...(hrAvg === undefined ? {} : { hr_avg_bpm: Math.round(hrAvg) }),
+    ...(hrMax === undefined ? {} : { hr_max_bpm: Math.round(hrMax) }),
+    laps,
+    sourceId,
+    origin: "fit",
+  };
+}

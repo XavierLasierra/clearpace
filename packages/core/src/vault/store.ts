@@ -14,6 +14,8 @@ export interface Store {
   exists(path: string): Promise<boolean>;
   /** Creates a note with this body, creating parent folders. Fails if it exists. */
   create(path: string, body: string): Promise<void>;
+  /** Writes a binary file (an original FIT or GPX), creating parent folders. Replaces it if present. */
+  writeBinary(path: string, data: Uint8Array): Promise<void>;
   /** Atomically edits frontmatter in place; the body is left untouched. */
   updateFrontmatter(path: string, edit: (frontmatter: Frontmatter) => void): Promise<void>;
 }

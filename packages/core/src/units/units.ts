@@ -7,7 +7,7 @@ export type Seconds = Brand<number, "Seconds">;
 export type SecondsPerKm = Brand<number, "SecondsPerKm">;
 
 export const METRES_PER_KM = 1000;
-const SECONDS_PER_MINUTE = 60;
+export const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
 
 function nonNegative(value: number, unit: string): number {

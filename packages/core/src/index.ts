@@ -11,3 +11,6 @@ export * from "./activities/fit";
 export * from "./activities/gpx";
 export * from "./activities/workout-note";
 export * from "./activities/import";
+export * from "./garmin/http";
+export * from "./garmin/client";
+export * from "./garmin/sync";

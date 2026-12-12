@@ -1,0 +1,36 @@
+# AGENTS.md
+
+## Repository overview
+
+ClearPace is an Obsidian community plugin, for desktop and mobile, that plans road races from 5K to the marathon and compares the plan with completed runs. All data lives in the user's vault as Markdown notes and FIT files.
+
+## Tech stack
+
+- **Workspace:** pnpm, with packages under `packages/`.
+- **`packages/core`** (`@clearpace/core`): domain logic in pure TypeScript, with zod/mini schemas and Vitest tests. It has no Obsidian, DOM, React or Node imports, and ESLint enforces that (D-001). It is consumed as source, so it has no build step. Inside core, import with relative paths. The package's public API is `src/index.ts`.
+- **`packages/obsidian-plugin`**: a thin adapter. It provides the views (React 19 in an `ItemView`), commands, settings, and a `Store` implementation over the Vault API. esbuild bundles it to `dist/`. Imports use `@/*` → `src/*`.
+- **Repo root:** `manifest.json` and `versions.json` are the plugin's release metadata. The build copies them into `dist/`.
+- **Language:** every UI string goes through `t()` (`core/src/i18n`). Values are stored in SI units (metres, seconds) and shown in km.
+
+## Standard commands
+
+- Dev build (watch): `pnpm dev`
+- Tests: `pnpm test`
+- Lint: `pnpm lint`. It runs from the root, because it checks `manifest.json` and `package.json` too.
+- Typecheck: `pnpm typecheck`
+- Format: `pnpm format`
+- Release: bump `manifest.json`, `versions.json` and the plugin's `package.json`, then push a tag equal to the version (no `v`). The workflow creates a draft release.
+
+## Plugin rules
+
+Follow the vault note `Resources/Engineering/Obsidian Plugin Development.md`. In short:
+
+- Use the Vault API, never `vault.adapter`. Write frontmatter with `processFrontMatter`. Normalise paths with `normalizePath`.
+- Make network calls only with `requestUrl`.
+- Keep no references to views. Clean up through `register*`.
+- Write UI text in sentence case. Style with Obsidian CSS variables only.
+- Secrets go in `app.secretStorage`.
+
+## Vault
+
+The vault project is `Projects/ClearPace/` in the owner's Obsidian vault (start at the vault's `AGENTS.md`). Task status, the backlog and ADRs (D-001 to D-014) live there. This repo keeps only the code and lasting docs (`docs/`). Execution plans are not committed.

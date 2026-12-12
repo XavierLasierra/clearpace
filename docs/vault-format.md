@@ -23,6 +23,7 @@ If two notes would share a name, the later one gets a " 2", " 3" suffix.
 Run **Import activity files**, or drop files into `<root>/Import/`. FIT, GPX and ZIP files (such as Garmin downloads) are accepted.
 
 - Each running activity becomes a workout note: date, local start time, distance, moving time, average pace, heart rate, and the number of laps. The body has a laps table and a "Notes" section that is yours to fill in.
+- The note also gets `load` when the runner profile in settings allows it: from heart rate when the run has an average heart rate and the profile has resting and threshold heart rate, otherwise from pace when the profile has a recent race. `load` is the training load on the Training Stress Score scale (100 is one hour at threshold). See `docs/plan-rules.md`.
 - The original file is copied next to its note, with the same name, unless **Keep original files** is off.
 - Activities that are not runs are skipped. A recording that was already imported is skipped as a duplicate. The duplicate check uses the device serial number and creation time inside the FIT file, so a manual export and a Garmin sync of the same run are recognised as one. For GPX, it uses a hash of the file.
 - Once processed, files in the `Import` folder are moved to the trash. Files that fail stay in the folder, and the notice says why.

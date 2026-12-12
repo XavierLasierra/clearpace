@@ -7,7 +7,7 @@ import {
 import { debounce, Notice, Platform, type TAbstractFile, TFile } from "obsidian";
 import { VaultStore } from "@/adapters/vault-store";
 import type ClearPacePlugin from "@/main";
-import { importFolder } from "@/settings/settings";
+import { importFolder, profileFrom } from "@/settings/settings";
 
 const ACTIVITY_EXTENSIONS = ["fit", "gpx", "zip"];
 const WATCH_DELAY_MS = 1500;
@@ -98,6 +98,7 @@ export class ImportService {
         index,
         t: plugin.t,
         keepOriginal: plugin.settings.keepOriginal,
+        profile: profileFrom(plugin.settings),
       },
       files
     );

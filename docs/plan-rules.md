@@ -48,7 +48,9 @@ load = duration_h × IF² × 100
 where IF, the intensity factor, comes from heart rate or pace:
 
 - **Heart rate, when the workout has an average and the runner profile has resting and threshold heart rate.** IF = (HR_avg − HR_rest) / (HR_threshold − HR_rest), the heart-rate-reserve form of hrTSS. Heart rate reflects the runner's internal load, including heat and hills.
-- **Pace, otherwise.** IF = VO2(v) / VO2(v_T), where VO2(v) is the oxygen cost of the average speed from the Daniels and Gilbert equation, and v_T is the runner's threshold speed from VDOT. This is a pace-based TSS (rTSS) without grade adjustment.
+- **Pace, otherwise.** IF = VO2(v) / VO2(v_T), where VO2(v) is the oxygen cost of the average speed from the Daniels and Gilbert equation, and v_T is the runner's threshold speed from VDOT. At threshold pace the oxygen cost is 88% of VDOT by definition, so IF = VO2(v) / (0.88 × VDOT). VDOT comes from the recent race in the runner profile. This is a pace-based TSS (rTSS) without grade adjustment.
+
+IF is clamped at 0, with no upper cap, and the load is rounded to one decimal. A walk-paced run can score 0, which is still a load.
 
 Limits: average pace under-counts interval sessions, because recoveries pull the average down. Lap data can fix this later. Without a VDOT or a heart-rate profile, a workout has no load, and the alerts below fall back to distance.
 

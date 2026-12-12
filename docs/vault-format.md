@@ -28,6 +28,12 @@ Run **Import activity files**, or drop files into `<root>/Import/`. FIT, GPX and
 - Once processed, files in the `Import` folder are moved to the trash. Files that fail stay in the folder, and the notice says why.
 - GPX has no laps or moving time, so its duration runs from the first point to the last.
 
+## Importing a hand-written plan
+
+Open a note that holds the plan as a Markdown table (or a `.csv` file) and run **Import plan from this note's table**. ClearPace reads the first table that has a **Date** column (`YYYY-MM-DD`) and a **Type** column. The **Session**, **km**, **Duration** and **Pace** columns are optional, and a pace written after `@` in the session text is used as the target. Types accept ClearPace's own names and common words such as "Long run" or "HM pace". Rows that cannot be read are listed in the notice and skipped.
+
+The imported plan and its sessions are marked `authored: user`. Importing the same table again only adds sessions whose date and title are new.
+
 ## Frontmatter
 
 Every ClearPace note has `clearpace: 1` (the schema version) and a `kind`. The keys are in snake_case, and each unit is a suffix of its key (`_m` for metres, `_s` for seconds, `_s_per_km` for pace, `_bpm` for heart rate). Dates are `YYYY-MM-DD`.

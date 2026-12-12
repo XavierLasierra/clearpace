@@ -3,6 +3,7 @@ import { type RunnerProfile, workoutLoad } from "../paces/load";
 import type { NoteIndex } from "../vault/note-index";
 import { type VaultLayout, workoutNotePath } from "../vault/paths";
 import type { WorkoutNote } from "../vault/schema";
+import { wikiLink } from "../vault/paths";
 import { createNote, type Store } from "../vault/store";
 import { type OffsetAt, runtimeOffset } from "./activity";
 import { type ActivityFile, activityFormat, decodeText, expandArchives } from "./archive";
@@ -26,6 +27,8 @@ export interface ImportContext {
   readonly offsetAt?: OffsetAt;
   /** For the workout's training load (D-016); without it, no load is written. */
   readonly profile?: RunnerProfile;
+  /** Link target of the daily note for a date, when the user keeps daily notes (TSK-011). */
+  readonly dailyNote?: (date: string) => string | undefined;
 }
 
 /**
@@ -77,7 +80,7 @@ async function importOne(
       store,
       wanted,
       withLoad(toWorkoutNote(activity, originalName), context.profile),
-      workoutBody(activity, t)
+      withDailyLink(workoutBody(activity, t), activity.date, context)
     );
     if (originalName !== undefined) {
       // createNote may have added a suffix; keep the original beside the note it ended up as.
@@ -109,4 +112,11 @@ function withLoad(note: WorkoutNote, profile: RunnerProfile | undefined): Workou
   } catch {
     return note;
   }
+}
+
+function withDailyLink(body: string, date: string, context: ImportContext): string {
+  const target = context.dailyNote?.(date);
+  return target === undefined
+    ? body
+    : `${body.trimEnd()}\n\n${context.t("daily.link", { link: wikiLink(target) })}\n`;
 }

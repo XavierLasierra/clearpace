@@ -1,7 +1,7 @@
 import type { Translate } from "../i18n/translator";
 import { formatKm, metres } from "../units/units";
 import type { NoteIndex } from "../vault/note-index";
-import { planNotePath, sessionNotePath, type VaultLayout } from "../vault/paths";
+import { planNotePath, sessionNotePath, type VaultLayout, wikiLink } from "../vault/paths";
 import type { PlanNote, SessionNote } from "../vault/schema";
 import { createNote, type Store } from "../vault/store";
 import type { GeneratedPlan } from "./generate";
@@ -30,7 +30,9 @@ export async function writeGeneratedPlan(
   layout: VaultLayout,
   index: NoteIndex,
   plan: GeneratedPlan,
-  t: Translate
+  t: Translate,
+  /** Link target of the daily note for a date, when the user keeps daily notes (TSK-011). */
+  dailyNote?: (date: string) => string | undefined
 ): Promise<{ planPath: string; created: number }> {
   const wanted = planNotePath(layout, plan.id, plan.input.name);
   if (
@@ -94,7 +96,10 @@ export async function writeGeneratedPlan(
         status: "planned",
       };
       const why = s.why.map((w) => t(w.key, w.vars)).join(" ");
-      const body = `${why}\n\n${sessionFooter}\n`;
+      const daily = dailyNote?.(s.date);
+      const dailyLine =
+        daily === undefined ? "" : `\n${t("daily.link", { link: wikiLink(daily) })}\n`;
+      const body = `${why}\n\n${sessionFooter}\n${dailyLine}`;
       await createNote(store, sessionNotePath(layout, plan.id, s.date, title), session, body);
       created++;
     }

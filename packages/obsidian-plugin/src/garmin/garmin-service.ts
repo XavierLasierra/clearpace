@@ -2,6 +2,7 @@ import { GarminClient, GarminError, joinPath, syncGarmin } from "@clearpace/core
 import { Notice } from "obsidian";
 import { requestHttp } from "@/adapters/request-http";
 import { VaultStore } from "@/adapters/vault-store";
+import { dailyNoteOption } from "@/daily-notes";
 import type ClearPacePlugin from "@/main";
 import { profileFrom } from "@/settings/settings";
 
@@ -40,6 +41,7 @@ export class GarminService {
           t,
           keepOriginal: settings.keepOriginal,
           profile: profileFrom(settings),
+          ...dailyNoteOption(plugin.app),
         },
         settings.garminSyncedThrough
       );

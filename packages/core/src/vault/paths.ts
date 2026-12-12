@@ -73,3 +73,19 @@ export async function uniquePath(
     if (!(await taken(candidate))) return candidate;
   }
 }
+
+/** The weekly review note for the week starting on `weekStart` (TSK-011). */
+export function reviewNotePath(layout: VaultLayout, weekStart: string): string {
+  return joinPath(layout.root, "Reviews", `${weekStart} Weekly review.md`);
+}
+
+/** A wikilink to a vault path or link target, with display text safe inside links and tables. */
+export function wikiLink(target: string, text?: string): string {
+  const stem = target.replace(/\.md$/, "");
+  if (text === undefined) return `[[${stem}]]`;
+  const safe = text
+    .replace(/[[\]|#^\\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `[[${stem}|${safe}]]`;
+}

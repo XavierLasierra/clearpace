@@ -7,6 +7,7 @@ import {
 } from "@clearpace/core";
 import { Notice } from "obsidian";
 import { VaultStore } from "@/adapters/vault-store";
+import { dailyNoteLinker } from "@/daily-notes";
 import { localToday } from "@/local-date";
 import { INTENSITY_IDS, INTENSITY_LABEL } from "@/settings/settings";
 import type ClearPacePlugin from "@/main";
@@ -43,7 +44,14 @@ export class NewPlanService {
     try {
       const store = new VaultStore(plugin.app);
       const layout = { root: joinPath(plugin.settings.root) };
-      result = await writeGeneratedPlan(store, layout, await plugin.readyIndex(), plan, t);
+      result = await writeGeneratedPlan(
+        store,
+        layout,
+        await plugin.readyIndex(),
+        plan,
+        t,
+        dailyNoteLinker(plugin.app)
+      );
     } catch (error) {
       if (error instanceof PlanExistsError) return t("plan-new.exists");
       return t("plan-new.failed", {

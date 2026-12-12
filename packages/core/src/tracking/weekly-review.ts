@@ -1,0 +1,78 @@
+import type { MessageKey, Translate } from "../i18n/translator";
+import { formatKm, metres } from "../units/units";
+import { wikiLink } from "../vault/paths";
+import type { SessionNote } from "../vault/schema";
+import type { WeekAlert } from "./alerts";
+import type { CurrentWeek } from "./current-week";
+import { addDays } from "./dates";
+
+const STATUS: Record<SessionNote["status"], MessageKey> = {
+  planned: "week.status.planned",
+  done: "week.status.done",
+  partial: "week.status.partial",
+  skipped: "week.status.skipped",
+};
+const LAST_DAY_OFFSET = 6;
+const LEVEL: Record<NonNullable<WeekAlert["level"]>, MessageKey> = {
+  low: "alert.title.low",
+  medium: "alert.title.medium",
+  high: "alert.title.high",
+};
+
+/**
+ * The body of a weekly review note (TSK-011): planned against done per session, the week's
+ * totals, its alert with every reason, and a free section for how it felt.
+ */
+export function weeklyReviewBody(
+  week: CurrentWeek,
+  alert: WeekAlert | undefined,
+  t: Translate
+): string {
+  const { week: volume, sessions } = week;
+  const km = (m: number | undefined) => (m === undefined ? "" : formatKm(metres(m)));
+  const lines = [
+    t("review.intro", {
+      plan: wikiLink(week.planPath, week.plan.name),
+      from: volume.week_start,
+      to: addDays(volume.week_start, LAST_DAY_OFFSET),
+    }),
+    "",
+    `## ${t("review.sessions")}`,
+    "",
+    `| ${t("review.col.date")} | ${t("review.col.session")} | ${t("review.col.planned")} | ${t("review.col.done")} | ${t("review.col.status")} |`,
+    "| --- | --- | --- | --- | --- |",
+    ...sessions.map(
+      (s) =>
+        `| ${s.session.date} | ${tableLink(s.path, s.session.title)} | ${km(s.session.target_distance_m)} | ${km(s.workout?.distance_m)} | ${t(STATUS[s.status])} |`
+    ),
+    "",
+    t("review.totals", {
+      done: km(volume.actual_distance_m),
+      planned: km(volume.planned_distance_m),
+      unplanned: week.unplanned,
+    }),
+    "",
+    `## ${t("review.alerts")}`,
+    "",
+    ...(alert?.level === undefined
+      ? [t("review.no-alerts")]
+      : [
+          t(LEVEL[alert.level], { week: volume.week_start }),
+          "",
+          ...alert.signals.map((signal) => `- ${t(signal.key, signal.vars)}`),
+        ]),
+    ...(alert?.acwr === undefined ? [] : ["", t("alert.acwr", { acwr: alert.acwr })]),
+    "",
+    `## ${t("review.felt")}`,
+    "",
+    "",
+  ];
+  return lines.join("\n");
+}
+
+/** A wikilink inside a table cell: its alias pipe escaped so it does not split the row. */
+function tableLink(path: string, title: string): string {
+  const link = wikiLink(path, title);
+  const pipe = link.lastIndexOf("|");
+  return `${link.slice(0, pipe)}\\|${link.slice(pipe + 1)}`;
+}

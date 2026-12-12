@@ -6,6 +6,7 @@ import {
 } from "@clearpace/core";
 import { debounce, Notice, Platform, type TAbstractFile, TFile } from "obsidian";
 import { VaultStore } from "@/adapters/vault-store";
+import { dailyNoteOption } from "@/daily-notes";
 import type ClearPacePlugin from "@/main";
 import { importFolder, profileFrom } from "@/settings/settings";
 
@@ -99,6 +100,7 @@ export class ImportService {
         t: plugin.t,
         keepOriginal: plugin.settings.keepOriginal,
         profile: profileFrom(plugin.settings),
+        ...dailyNoteOption(plugin.app),
       },
       files
     );

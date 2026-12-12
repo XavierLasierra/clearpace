@@ -11,6 +11,7 @@ import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { type ClearPaceSettings, profileFrom, readSettings } from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
 import { MatchService } from "@/tracking/match-service";
+import { WeeklyReviewService } from "@/tracking/weekly-review-service";
 import { TrainingView, VIEW_ICON, VIEW_TYPE_TRAINING } from "@/views/training-view";
 
 const DAY_CHECK_MS = 60_000;
@@ -29,6 +30,7 @@ export default class ClearPacePlugin extends Plugin {
   private readonly planImport = new PlanImportService(this);
   private readonly newPlan = new NewPlanService(this);
   private readonly sessionEdit = new SessionEditService(this);
+  private readonly weeklyReview = new WeeklyReviewService(this);
   private index: NoteIndex | null = null;
   private indexBuild: Promise<NoteIndex> | null = null;
   /** False while a rebuild runs, so single-note updates do not publish a half-built index. */
@@ -49,6 +51,11 @@ export default class ClearPacePlugin extends Plugin {
       id: "new-plan",
       name: this.t("command.new-plan"),
       callback: () => this.openNewPlan(),
+    });
+    this.addCommand({
+      id: "weekly-review",
+      name: this.t("command.weekly-review"),
+      callback: () => void this.weeklyReview.create(),
     });
     this.addCommand({
       id: "edit-session",

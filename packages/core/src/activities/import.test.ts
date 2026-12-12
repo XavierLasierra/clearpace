@@ -48,6 +48,12 @@ describe("importActivityFiles", () => {
   });
 
   it("writes the training load when a profile allows it, and none without", async () => {
+    const daily = { ...context(), dailyNote: (date: string) => `Daily/${date}` };
+    await importActivityFiles(daily, [{ name: "run.fit", bytes: garminRun() }]);
+    expect([...daily.store.notes.values()][0]?.body).toMatch(
+      /\n\nDay: \[\[Daily\/\d{4}-\d{2}-\d{2}\]\]\n$/
+    );
+
     const withProfile = { ...context(), profile: { vdot: 50 } };
     await importActivityFiles(withProfile, [{ name: "run.fit", bytes: garminRun() }]);
     const [note] = [...withProfile.store.notes.values()];

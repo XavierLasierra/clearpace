@@ -54,6 +54,21 @@ describe("writeGeneratedPlan", () => {
     expect(store.notes.get(planPath)?.body).toContain("[[ClearPace - Not medical advice]]");
   });
 
+  it("links each session to its daily note when daily notes are on", async () => {
+    const store = new MemoryStore();
+    const index = new NoteIndex(store, "CP");
+    await writeGeneratedPlan(
+      store,
+      { root: "CP" },
+      index,
+      plan,
+      createTranslator(),
+      (date) => `Journal/${date}`
+    );
+    const race = [...store.notes.values()].find((n) => n.frontmatter?.type === "race");
+    expect(race?.body.trimEnd().endsWith("Day: [[Journal/2027-04-11]]")).toBe(true);
+  });
+
   it("never overwrites a plan with the same id", async () => {
     const store = new MemoryStore();
     const index = new NoteIndex(store, "CP");

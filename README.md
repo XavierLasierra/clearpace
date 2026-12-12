@@ -12,9 +12,13 @@ A running planner inside Obsidian. ClearPace will build science-based plans for 
 
 ## Network use
 
-The current version makes no network requests.
+ClearPace makes network requests only if you turn on Garmin sync:
 
-Planned and optional: syncing activities from the Garmin Connect Personal API with **your own** API key. When you turn it on, requests go straight from Obsidian to Garmin and the data is written to your vault. ClearPace runs no server, and the key is kept in Obsidian's secret storage, never in plugin settings. ClearPace is not affiliated with Garmin. This section will be updated before any network feature ships.
+- **Garmin Connect Personal API** (`personal.connectapi.garmin.com`). Requests are made only after you add **your own** Personal API key and run **Sync Garmin activities**, or turn on **Sync when Obsidian starts**. ClearPace exchanges the key for a short-lived access token, lists your recent activities, and downloads the original files of your runs. These go straight from Garmin into your vault; ClearPace runs no server, and nothing is sent anywhere else.
+- The key is kept in Obsidian's secret storage, never in the plugin's settings file.
+- ClearPace is not affiliated with or endorsed by Garmin. Garmin offers the Personal API for personal use; each user brings their own key.
+
+Without a key, ClearPace works fully offline. You can import FIT, GPX or ZIP files by hand.
 
 ## Development
 

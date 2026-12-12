@@ -1,0 +1,118 @@
+import { strToU8, zipSync } from "fflate";
+import { describe, expect, it } from "vitest";
+import { createTranslator } from "../i18n/translator";
+import { encodeFit, garminRun, MANUFACTURER, SPORT } from "../testing/fit-fixture";
+import { MemoryStore } from "../testing/memory-store";
+import { NoteIndex } from "../vault/note-index";
+import { parseFrontmatter } from "../vault/frontmatter";
+import { importActivityFiles, type ImportContext } from "./import";
+
+const ROOT = "CP";
+const t = createTranslator();
+
+function context(keepOriginal = true): ImportContext & { store: MemoryStore } {
+  const store = new MemoryStore();
+  return { store, layout: { root: ROOT }, index: new NoteIndex(store, ROOT), t, keepOriginal };
+}
+
+const ride = () =>
+  encodeFit({
+    manufacturer: MANUFACTURER.garmin,
+    serial: 9,
+    sport: SPORT.cycling,
+    startUtc: new Date("2026-12-17T10:00:00Z"),
+    laps: [{ distance_m: 20000, duration_s: 2400 }],
+  });
+
+describe("importActivityFiles", () => {
+  it("writes a valid workout note with a laps table and keeps the original beside it", async () => {
+    const ctx = context();
+    const [outcome] = await importActivityFiles(ctx, [{ name: "run.fit", bytes: garminRun() }]);
+
+    const path = "CP/Workouts/2026/2026-12-15 Run 3.0 km.md";
+    expect(outcome).toEqual({ status: "imported", file: "run.fit", path });
+    const note = ctx.store.notes.get(path);
+    expect(parseFrontmatter(note?.frontmatter)).toMatchObject({
+      ok: true,
+      note: {
+        kind: "workout",
+        distance_m: 3000,
+        pace_s_per_km: 300,
+        laps: 3,
+        source_file: "2026-12-15 Run 3.0 km.fit",
+      },
+    });
+    expect(note?.body).toContain("| 2 | 1.00 km | 3:50 | 3:50 /km | 170 |");
+    expect(note?.body).toContain("## Notes");
+    expect(ctx.store.binaries.has("CP/Workouts/2026/2026-12-15 Run 3.0 km.fit")).toBe(true);
+  });
+
+  it("drops the original when asked", async () => {
+    const ctx = context(false);
+    await importActivityFiles(ctx, [{ name: "run.fit", bytes: garminRun() }]);
+    expect(ctx.store.binaries.size).toBe(0);
+    const [note] = [...ctx.store.notes.values()];
+    expect(note?.frontmatter).not.toHaveProperty("source_file");
+  });
+
+  it("skips duplicates in the vault and in the same batch", async () => {
+    const ctx = context();
+    await importActivityFiles(ctx, [{ name: "a.fit", bytes: garminRun() }]);
+    await ctx.index.rebuild();
+
+    const outcomes = await importActivityFiles(ctx, [
+      { name: "again.fit", bytes: garminRun() },
+      {
+        name: "other.fit",
+        bytes: encodeFit({
+          manufacturer: MANUFACTURER.garmin,
+          serial: 5,
+          sport: SPORT.running,
+          startUtc: new Date("2026-12-15T17:00:00Z"),
+          laps: [{ distance_m: 3000, duration_s: 900 }],
+        }),
+      },
+      {
+        name: "other-copy.fit",
+        bytes: encodeFit({
+          manufacturer: MANUFACTURER.garmin,
+          serial: 5,
+          sport: SPORT.running,
+          startUtc: new Date("2026-12-15T17:00:00Z"),
+          laps: [{ distance_m: 3000, duration_s: 900 }],
+        }),
+      },
+    ]);
+    expect(outcomes.map((o) => o.status)).toEqual(["duplicate", "imported", "duplicate"]);
+    // Same date and title as the first run: the second gets a suffix, and so does its original.
+    const second = outcomes[1];
+    expect(second).toMatchObject({ path: "CP/Workouts/2026/2026-12-15 Run 3.0 km 2.md" });
+    expect(
+      ctx.store.notes.get("CP/Workouts/2026/2026-12-15 Run 3.0 km 2.md")?.frontmatter
+    ).toMatchObject({
+      source_file: "2026-12-15 Run 3.0 km 2.fit",
+    });
+    expect(ctx.store.binaries.has("CP/Workouts/2026/2026-12-15 Run 3.0 km 2.fit")).toBe(true);
+  });
+
+  it("skips other sports and reports unreadable files", async () => {
+    const outcomes = await importActivityFiles(context(), [
+      { name: "ride.fit", bytes: ride() },
+      { name: "notes.txt", bytes: strToU8("hello") },
+      { name: "broken.fit", bytes: new Uint8Array([1, 2, 3, 4]) },
+    ]);
+    expect(outcomes).toEqual([
+      { status: "not-running", file: "ride.fit", sport: "cycling" },
+      { status: "failed", file: "notes.txt", reason: "Not a FIT, GPX or ZIP file." },
+      expect.objectContaining({ status: "failed", file: "broken.fit" }),
+    ]);
+  });
+
+  it("unpacks ZIP downloads such as Garmin's", async () => {
+    const zip = zipSync({ "123456_ACTIVITY.fit": garminRun(), "readme.txt": strToU8("x") });
+    const outcomes = await importActivityFiles(context(), [{ name: "123456.zip", bytes: zip }]);
+    expect(outcomes).toEqual([
+      expect.objectContaining({ status: "imported", file: "123456_ACTIVITY.fit" }),
+    ]);
+  });
+});

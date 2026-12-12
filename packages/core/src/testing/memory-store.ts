@@ -9,6 +9,7 @@ interface MemoryNote {
 /** In-memory Store for tests; deep-copies frontmatter like a real file round-trip would. */
 export class MemoryStore implements Store {
   readonly notes = new Map<string, MemoryNote>();
+  readonly binaries = new Map<string, Uint8Array>();
 
   seed(path: string, frontmatter: Frontmatter | null, body = ""): this {
     this.notes.set(path, { frontmatter: clone(frontmatter), body });
@@ -27,7 +28,12 @@ export class MemoryStore implements Store {
   }
 
   exists(path: string): Promise<boolean> {
-    return Promise.resolve(this.notes.has(path));
+    return Promise.resolve(this.notes.has(path) || this.binaries.has(path));
+  }
+
+  writeBinary(path: string, data: Uint8Array): Promise<void> {
+    this.binaries.set(path, data.slice());
+    return Promise.resolve();
   }
 
   create(path: string, body: string): Promise<void> {

@@ -13,9 +13,20 @@ The root folder is a setting (default `ClearPace`).
 │   └── <YYYY-MM-DD> <Session title>.md  # kind: session
 └── Workouts/<YYYY>/
     └── <YYYY-MM-DD> <Title>.md        # kind: workout, with the FIT file beside it
+└── Import/                            # drop .fit, .gpx or .zip files here to import them
 ```
 
 If two notes would share a name, the later one gets a " 2", " 3" suffix.
+
+## Importing activities
+
+Run **Import activity files**, or drop files into `<root>/Import/`. FIT, GPX and ZIP files (such as Garmin downloads) are accepted.
+
+- Each running activity becomes a workout note: date, local start time, distance, moving time, average pace, heart rate, and the number of laps. The body has a laps table and a "Notes" section that is yours to fill in.
+- The original file is copied next to its note, with the same name, unless **Keep original files** is off.
+- Activities that are not runs are skipped. A recording that was already imported is skipped as a duplicate. The duplicate check uses the device serial number and creation time inside the FIT file, so a manual export and a Garmin sync of the same run are recognised as one. For GPX, it uses a hash of the file.
+- Once processed, files in the `Import` folder are moved to the trash. Files that fail stay in the folder, and the notice says why.
+- GPX has no laps or moving time, so its duration runs from the first point to the last.
 
 ## Frontmatter
 

@@ -70,6 +70,14 @@ export class NoteIndex {
     return [...this.skipped.values()].sort((a, b) => a.path.localeCompare(b.path));
   }
 
+  /** Path of the workout imported from this recording, if any. */
+  findWorkoutBySource(sourceId: string): string | undefined {
+    for (const [path, note] of this.notes) {
+      if (note.kind === "workout" && note.source_id === sourceId) return path;
+    }
+    return undefined;
+  }
+
   plans(): Array<[string, PlanNote]> {
     return this.ofKind("plan");
   }

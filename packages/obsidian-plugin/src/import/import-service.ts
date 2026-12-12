@@ -110,7 +110,7 @@ export class ImportService {
     new Notice(this.plugin.t("import.failed", { reason }), NOTICE_MS);
   }
 
-  private report(outcomes: readonly ImportOutcome[]): void {
+  report(outcomes: readonly ImportOutcome[]): void {
     const { t } = this.plugin;
     const count = (status: ImportOutcome["status"]) =>
       outcomes.filter((o) => o.status === status).length;

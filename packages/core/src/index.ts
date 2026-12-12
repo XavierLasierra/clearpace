@@ -19,3 +19,4 @@ export * from "./plans/import-plan";
 export * from "./tracking/match";
 export * from "./tracking/weekly";
 export * from "./tracking/current-week";
+export * from "./plans/rules";

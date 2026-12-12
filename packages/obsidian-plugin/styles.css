@@ -169,3 +169,95 @@
   align-self: flex-start;
   min-height: var(--input-height);
 }
+
+.clearpace-new-plan-modal {
+  width: var(--dialog-width);
+  max-width: var(--dialog-max-width);
+}
+
+.clearpace-new-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-4);
+}
+
+/* The grid sits inside the fieldset: older iOS Safari ignores grid on a fieldset. */
+.clearpace-new-plan__fields {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 1.5fr);
+  gap: var(--size-4-2) var(--size-4-3);
+  align-items: center;
+}
+
+.clearpace-new-plan__group {
+  margin: 0;
+  padding: var(--size-4-3);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.clearpace-new-plan__group legend {
+  padding: 0 var(--size-4-1);
+  font-weight: var(--font-semibold);
+}
+
+.clearpace-new-plan__fields input,
+.clearpace-new-plan__fields select {
+  width: 100%;
+  min-height: var(--input-height);
+}
+
+.clearpace-new-plan__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.clearpace-new-plan__preview h3 {
+  margin: 0 0 var(--size-4-2);
+  font-size: var(--font-ui-medium);
+}
+
+.clearpace-new-plan__issues {
+  margin: 0;
+  padding-inline-start: var(--size-4-4);
+}
+
+.clearpace-new-plan__table-wrap {
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.clearpace-new-plan__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-new-plan__table th,
+.clearpace-new-plan__table td {
+  padding: var(--size-4-1) var(--size-4-2);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  text-align: start;
+}
+
+.clearpace-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clearpace-new-plan__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.clearpace-new-plan__actions button {
+  min-height: var(--input-height);
+}
+
+@media (max-width: 480px) {
+  .clearpace-new-plan__fields {
+    grid-template-columns: 1fr;
+  }
+}

@@ -17,6 +17,8 @@ import {
   HR_MAX_BPM,
   HR_MIN_BPM,
   isHeartRate,
+  INTENSITY_IDS,
+  INTENSITY_LABEL,
   isRaceTime,
 } from "./settings";
 
@@ -115,6 +117,16 @@ export class ClearPaceSettingTab extends PluginSettingTab {
         },
       },
       {
+        name: t("settings.intensity.name"),
+        desc: t("settings.intensity.desc"),
+        control: {
+          type: "dropdown",
+          key: "defaultIntensity",
+          options: this.intensityOptions(),
+          defaultValue: DEFAULT_SETTINGS.defaultIntensity,
+        },
+      },
+      {
         type: "group",
         heading: t("settings.garmin.heading"),
         items: [
@@ -195,6 +207,16 @@ export class ClearPaceSettingTab extends PluginSettingTab {
           .setValue(settings.keepOriginal)
           .onChange((value) => void this.save("keepOriginal", value))
       );
+    new Setting(containerEl)
+      .setName(t("settings.intensity.name"))
+      .setDesc(t("settings.intensity.desc"))
+      .addDropdown((dropdown) => {
+        dropdown.selectEl.setAttribute("aria-label", t("settings.intensity.name"));
+        dropdown
+          .addOptions(this.intensityOptions())
+          .setValue(settings.defaultIntensity)
+          .onChange((value) => void this.save("defaultIntensity", value));
+      });
 
     new Setting(containerEl).setName(t("settings.garmin.heading")).setHeading();
     new Setting(containerEl)
@@ -251,6 +273,11 @@ export class ClearPaceSettingTab extends PluginSettingTab {
   hide(): void {
     for (const save of this.pending.values()) save.run();
     super.hide();
+  }
+
+  private intensityOptions(): Record<string, string> {
+    const { t } = this.plugin;
+    return Object.fromEntries(INTENSITY_IDS.map((id) => [id, t(INTENSITY_LABEL[id])]));
   }
 
   private distanceOptions(): Record<string, string> {

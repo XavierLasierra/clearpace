@@ -4,6 +4,7 @@ import { VaultStore } from "@/adapters/vault-store";
 import { GarminService } from "@/garmin/garmin-service";
 import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
+import { NewPlanService } from "@/plans/new-plan-service";
 import { PlanImportService } from "@/plans/plan-import-service";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { type ClearPaceSettings, profileFrom, readSettings } from "@/settings/settings";
@@ -25,6 +26,7 @@ export default class ClearPacePlugin extends Plugin {
   readonly garmin = new GarminService(this);
   readonly matcher = new MatchService(this);
   private readonly planImport = new PlanImportService(this);
+  private readonly newPlan = new NewPlanService(this);
   private index: NoteIndex | null = null;
   private indexBuild: Promise<NoteIndex> | null = null;
   /** False while a rebuild runs, so single-note updates do not publish a half-built index. */
@@ -40,6 +42,11 @@ export default class ClearPacePlugin extends Plugin {
       id: "open-view",
       name: this.t("command.open-view"),
       callback: () => void this.activateView(),
+    });
+    this.addCommand({
+      id: "new-plan",
+      name: this.t("command.new-plan"),
+      callback: () => this.newPlan.open(),
     });
     this.addCommand({
       id: "rebuild-index",

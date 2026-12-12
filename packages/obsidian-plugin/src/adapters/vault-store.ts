@@ -29,11 +29,27 @@ export class VaultStore implements Store {
 
   async create(path: string, body: string): Promise<void> {
     const target = normalizePath(path);
+    await this.ensureParent(target);
+    await this.app.vault.create(target, body);
+  }
+
+  async writeBinary(path: string, data: Uint8Array): Promise<void> {
+    const target = normalizePath(path);
+    const buffer = data.slice().buffer;
+    const existing = this.app.vault.getFileByPath(target);
+    if (existing) {
+      await this.app.vault.modifyBinary(existing, buffer);
+      return;
+    }
+    await this.ensureParent(target);
+    await this.app.vault.createBinary(target, buffer);
+  }
+
+  private async ensureParent(target: string): Promise<void> {
     const parent = target.includes("/") ? target.slice(0, target.lastIndexOf("/")) : "";
     if (parent !== "" && !this.app.vault.getFolderByPath(parent)) {
       await this.app.vault.createFolder(parent);
     }
-    await this.app.vault.create(target, body);
   }
 
   async updateFrontmatter(path: string, edit: (frontmatter: Frontmatter) => void): Promise<void> {

@@ -1,6 +1,7 @@
 import { createTranslator, dictionaryFor, NoteIndex, type Translate } from "@clearpace/core";
 import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from "obsidian";
 import { VaultStore } from "@/adapters/vault-store";
+import { ImportService } from "@/import/import-service";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { type ClearPaceSettings, readSettings } from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
@@ -10,7 +11,9 @@ export default class ClearPacePlugin extends Plugin {
   settings: ClearPaceSettings = readSettings(undefined);
   t: Translate = createTranslator();
   readonly indexState = new IndexState();
+  readonly importer = new ImportService(this);
   private index: NoteIndex | null = null;
+  private indexBuild: Promise<NoteIndex> | null = null;
   /** False while a rebuild runs, so single-note updates do not publish a half-built index. */
   private indexReady = false;
 
@@ -30,12 +33,17 @@ export default class ClearPacePlugin extends Plugin {
       name: this.t("command.rebuild-index"),
       callback: () => void this.rebuildIndex(true),
     });
+    this.addCommand({
+      id: "import-activities",
+      name: this.t("command.import-activities"),
+      callback: () => this.importer.pickFiles(),
+    });
     this.addSettingTab(new ClearPaceSettingTab(this.app, this));
 
     // Indexing waits for the layout so it never slows down Obsidian's start.
     this.app.workspace.onLayoutReady(() => {
       this.registerVaultEvents();
-      void this.rebuildIndex(false);
+      void this.rebuildIndex(false).then(() => this.importer.scanWatchedFolder());
     });
   }
 
@@ -49,13 +57,23 @@ export default class ClearPacePlugin extends Plugin {
     }
   }
 
+  /** The index once its current rebuild has finished. */
+  async readyIndex(): Promise<NoteIndex> {
+    if (this.index && this.indexReady) return this.index;
+    if (this.indexBuild) return this.indexBuild;
+    await this.rebuildIndex(false);
+    if (!this.index) throw new Error("ClearPace: the training index is not available.");
+    return this.index;
+  }
+
   private async rebuildIndex(notify: boolean): Promise<void> {
     const index = new NoteIndex(new VaultStore(this.app), this.settings.root);
     this.index = index;
+    this.indexBuild = index.rebuild().then(() => index);
     this.indexReady = false;
     this.indexState.loading();
     try {
-      await index.rebuild();
+      await this.indexBuild;
       if (this.index !== index) return; // a newer rebuild started meanwhile
       this.indexReady = true;
       this.indexState.ready(index);
@@ -86,6 +104,7 @@ export default class ClearPacePlugin extends Plugin {
         if (this.index?.contains(file.path)) void update((index) => index.refresh(file.path));
       })
     );
+    this.registerEvent(this.app.vault.on("create", (file) => this.importer.watch(file)));
     this.registerEvent(
       this.app.vault.on("delete", (file) => {
         if (file instanceof TFolder && touchesRoot(file)) void this.rebuildIndex(false);

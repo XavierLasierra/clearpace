@@ -8,7 +8,7 @@ import {
   type SettingDefinitionItem,
 } from "obsidian";
 import type ClearPacePlugin from "@/main";
-import type { ClearPaceSettings } from "./settings";
+import { type ClearPaceSettings, DEFAULT_SETTINGS } from "./settings";
 
 const SAVE_DELAY_MS = 800;
 
@@ -36,6 +36,15 @@ export class ClearPaceSettingTab extends PluginSettingTab {
         desc: t("settings.root.desc"),
         control: { type: "folder", key: "root", defaultValue: DEFAULT_ROOT },
       },
+      {
+        name: t("settings.keep-original.name"),
+        desc: t("settings.keep-original.desc"),
+        control: {
+          type: "toggle",
+          key: "keepOriginal",
+          defaultValue: DEFAULT_SETTINGS.keepOriginal,
+        },
+      },
     ];
   }
 
@@ -46,6 +55,8 @@ export class ClearPaceSettingTab extends PluginSettingTab {
   async setControlValue(key: string, value: unknown): Promise<void> {
     if (key === "root" && typeof value === "string") {
       await this.plugin.updateSettings({ root: normalizePath(value) });
+    } else if (key === "keepOriginal" && typeof value === "boolean") {
+      await this.plugin.updateSettings({ keepOriginal: value });
     }
   }
 
@@ -62,6 +73,14 @@ export class ClearPaceSettingTab extends PluginSettingTab {
           .setPlaceholder(DEFAULT_ROOT)
           .setValue(this.plugin.settings.root)
           .onChange(this.saveRoot)
+      );
+    new Setting(containerEl)
+      .setName(t("settings.keep-original.name"))
+      .setDesc(t("settings.keep-original.desc"))
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.keepOriginal)
+          .onChange((value) => void this.plugin.updateSettings({ keepOriginal: value }))
       );
   }
 }

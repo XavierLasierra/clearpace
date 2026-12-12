@@ -44,6 +44,7 @@ export class TrainingView extends ItemView {
           t={this.plugin.t}
           onOpen={(path) => void this.app.workspace.openLinkText(path, "", false)}
           onKeep={(id) => void this.plugin.keepPlan(id)}
+          onNewPlan={() => this.plugin.openNewPlan()}
         />
       </StrictMode>
     );

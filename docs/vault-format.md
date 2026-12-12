@@ -49,7 +49,7 @@ After an import, a Garmin sync or a plan import, and whenever you run **Match wo
 - The session's `status` becomes `done`, or `partial` when the run covered less than 80% of the target distance (or duration). When a run is newly linked, the status is worked out from it; once the link is in the note, a `done` or `partial` status stays as it is, so you can correct it by hand. A past session with no workout becomes `skipped`. A status you set by hand on a session without a workout is kept, so you can mark a run you did without a watch as `done`.
 - If a linked note is deleted, its link is removed. A session that was `done` or `partial` through that workout goes back to `planned` (or `skipped` once its date has passed).
 - The training view shows alerts for this week and last week when what you ran drifts from the plan (see `docs/plan-rules.md`). Each alert lists its reasons. **Keep plan** hides it and changes nothing. If the alert later rises to a higher level, it shows again. Recalculating the remaining weeks will come with the plan generator.
-- The training view shows this week of the plan whose race comes next: each session with its status, and the distance run against the distance planned.
+- The training view shows this week of the plan whose race comes next: each session with its status, and the distance run against the distance planned. **Whole plan** lists every week of that plan (Monday to Sunday), each with distance run (every run that week, planned or not) against planned, and sessions done. This week starts open, and any session opens its note. Without an active plan, the view offers **New plan**.
 
 ## Frontmatter
 

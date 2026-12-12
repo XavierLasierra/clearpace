@@ -46,7 +46,7 @@ export default class ClearPacePlugin extends Plugin {
     this.addCommand({
       id: "new-plan",
       name: this.t("command.new-plan"),
-      callback: () => this.newPlan.open(),
+      callback: () => this.openNewPlan(),
     });
     this.addCommand({
       id: "rebuild-index",
@@ -105,6 +105,10 @@ export default class ClearPacePlugin extends Plugin {
       this.rerenderViews();
       await this.rebuildIndex(false);
     }
+  }
+
+  openNewPlan(): void {
+    this.newPlan.open();
   }
 
   /** "Keep plan" on an alert: nothing in the plan changes, the alert is not shown again. */

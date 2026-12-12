@@ -1,7 +1,8 @@
 import type { Translate } from "@clearpace/core";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { IndexState } from "@/state/index-state";
 import { AlertCard } from "./AlertCard";
+import { PlanWeeks } from "./PlanWeeks";
 import { WeekSummary } from "./WeekSummary";
 
 const MAX_PROBLEMS_SHOWN = 5;
@@ -12,18 +13,26 @@ interface TrainingPanelProps {
   t: Translate;
   onOpen: (path: string) => void;
   onKeep: (alertId: string) => void;
+  onNewPlan: () => void;
 }
 
-export function TrainingPanel({ state, root, t, onOpen, onKeep }: TrainingPanelProps) {
+export function TrainingPanel({ state, root, t, onOpen, onKeep, onNewPlan }: TrainingPanelProps) {
   const snapshot = useSyncExternalStore(state.subscribe, state.getSnapshot);
+  const [mode, setMode] = useState<"week" | "plan">("week");
 
   return (
-    <section className="clearpace-panel" aria-live="polite">
+    <section className="clearpace-panel">
       <h2 className="clearpace-panel__title">{t("view.title")}</h2>
       {snapshot.status === "loading" && (
-        <p className="clearpace-panel__muted">{t("view.loading")}</p>
+        <p className="clearpace-panel__muted" role="status">
+          {t("view.loading")}
+        </p>
       )}
-      {snapshot.status === "error" && <p className="clearpace-panel__error">{snapshot.message}</p>}
+      {snapshot.status === "error" && (
+        <p className="clearpace-panel__error" role="alert">
+          {snapshot.message}
+        </p>
+      )}
       {snapshot.status === "ready" && (
         <>
           {snapshot.plans + snapshot.sessions + snapshot.workouts === 0 ? (
@@ -41,9 +50,36 @@ export function TrainingPanel({ state, root, t, onOpen, onKeep }: TrainingPanelP
             <AlertCard key={alert.id} alert={alert} t={t} onKeep={() => onKeep(alert.id)} />
           ))}
           {snapshot.week ? (
-            <WeekSummary week={snapshot.week} t={t} onOpen={onOpen} />
+            <>
+              <div className="clearpace-toggle" role="group" aria-label={t("plan-view.mode")}>
+                <button
+                  type="button"
+                  aria-pressed={mode === "week"}
+                  onClick={() => setMode("week")}
+                >
+                  {t("plan-view.mode.week")}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === "plan"}
+                  onClick={() => setMode("plan")}
+                >
+                  {t("plan-view.mode.plan")}
+                </button>
+              </div>
+              {mode === "week" ? (
+                <WeekSummary week={snapshot.week} t={t} onOpen={onOpen} />
+              ) : (
+                <PlanWeeks key={snapshot.week.plan.id} week={snapshot.week} t={t} onOpen={onOpen} />
+              )}
+            </>
           ) : (
-            snapshot.plans > 0 && <p className="clearpace-panel__muted">{t("week.no-plan")}</p>
+            <div className="clearpace-panel__empty">
+              {snapshot.plans > 0 && <p className="clearpace-panel__muted">{t("week.no-plan")}</p>}
+              <button type="button" className="mod-cta" onClick={onNewPlan}>
+                {t("command.new-plan")}
+              </button>
+            </div>
           )}
           {snapshot.problems.length > 0 && (
             <ul className="clearpace-panel__problems">

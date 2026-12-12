@@ -1,0 +1,56 @@
+# Plan generator
+
+ClearPace makes a race plan from a few answers, with no AI (vault decisions D-003 and D-006). The same input always gives the same plan. Every session note says what the session is for. The code is in `packages/core/src/plans/` (`generate.ts`, `methods.ts`, `write-plan.ts`).
+
+## Input
+
+| Input                  | Allowed                                                                                               |
+| :--------------------- | :---------------------------------------------------------------------------------------------------- |
+| Race distance and date | 5K, 10K, half marathon, marathon                                                                      |
+| Start date             | The plan starts on the first day of the first whole week that ends on the race's weekday              |
+| Plan length            | At least 6 weeks (5K, 10K), 8 (half) or 12 (marathon), at most 30                                     |
+| Fitness                | VDOT from a recent race (see `docs/plan-rules.md`), 20 to 90                                          |
+| Weekly distance now    | From 5, 8, 12 or 20 km up; at least 2 km a running day; at most running days × the long-run cap below |
+| Goal time              | Optional, stored in the plan note only; paces come from VDOT                                          |
+| Running days a week    | 3 to 7                                                                                                |
+| Hard sessions a week   | 0 to 2                                                                                                |
+| Intensity model        | Polarized or pyramidal                                                                                |
+
+## Methods
+
+Each layer is a method in an internal registry, so new methods plug in later (D-006).
+
+- **Pace, VDOT.** Easy, marathon, threshold, interval and repetition paces from the Daniels and Gilbert equations. Quality sessions get the pace ± 3 s/km, and tempo runs get marathon pace ± 5 s/km. Easy and long runs get the easy range. The race gets the predicted race pace.
+- **Intensity, polarized or pyramidal.** These choose the quality sessions of each phase. Polarized keeps them at interval and repetition pace. Pyramidal adds threshold work. Marathon plans in both models use a marathon-pace run for race-specific work, the one moderate-intensity session. The generator chooses session types only; it does not enforce an 80/20 split of time. Vault decision D-003 summarises the evidence comparing the two models (to be cited here; see the owner checks).
+
+  | Phase    | Polarized                                                                   | Pyramidal                                  |
+  | :------- | :-------------------------------------------------------------------------- | :----------------------------------------- |
+  | Base     | Repetitions                                                                 | Fartlek                                    |
+  | Build    | Intervals, repetitions                                                      | Threshold, intervals                       |
+  | Specific | Intervals, then repetitions (marathon-pace run for the marathon)            | Race-specific, then threshold or intervals |
+  | Taper    | One race-specific session a week, race week included (if hard sessions > 0) | Same                                       |
+
+- **Structure, block periodization.** The weeks before the taper split about 40% base, 30% build and the rest race-specific. Volume starts at what you run now and rises 9% a week over the highest week so far. Every fourth week, counted back from the peak, is 15% lighter (never in the first two weeks), and growth resumes the week after. That step is 1.09 ÷ 0.85, about +28%, under the 30% week-to-week ramp alert. Peak volume is capped at 60, 70, 80 or 110 km by distance, and at running days × the long-run cap, but never below the volume you start at. The taper takes the peak week down to 70% then 40% for 5K, 10K and half (2 weeks, the length the taper evidence is calibrated on), and 75%, 55% then 35% for the marathon. The race itself is not counted.
+
+## Weeks and sessions
+
+Weeks end on the race's weekday, so race week is always whole and the long run falls on the same weekday as the race. Hard sessions fall on days 2 and 4 of the week, never on consecutive days. Running days by count:
+
+| Days | Run on (day 7 is the race's weekday) |
+| :--- | :----------------------------------- |
+| 3    | 2, 4, 7                              |
+| 4    | 2, 4, 5, 7                           |
+| 5    | 1, 2, 4, 5, 7                        |
+| 6    | 1, 2, 3, 4, 5, 7                     |
+| 7    | every day                            |
+
+A week's volume is split by weight: easy 1, quality 1.2, long run 2. No run takes more than 34% of its week. The long run is also capped at 14, 18, 22 or 32 km by distance. Distances are rounded to 100 m in a way that keeps the week's total. In race week, runs come only before the race day, and none is longer than half the long-run cap (7, 9, 11 or 16 km), so the race-week total can come out lower than planned. Quality sessions carry their pace for the fast parts only; their distance includes an easy warm-up and cool-down.
+
+## Checks
+
+- Property test: 1,000 random valid inputs, on every race weekday, a quarter of them at the volume limit for their running days. Each plan passes every safety rule in `docs/plan-rules.md` with no warning, and no week would raise the week-to-week ramp alert if run as planned.
+- Reference inputs: for each Hal Higdon novice plan and the owner's half marathon plan, the generator is given the same race, length and first-week volume. Its peak week must land within 25% of the reference plan's peak. Today it is 0.85 to 1.10.
+
+## Writing to the vault
+
+The generator writes one plan note (`authored: generated`, `method: block, polarized, vdot`) with a week-by-week overview, plus one session note per session. Each session note has its target distance and pace range, and its body explains the session and the phase. A plan with the same name is never overwritten. Session notes are written first and the plan note last, so a failed write never blocks generating again.

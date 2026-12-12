@@ -1,5 +1,6 @@
 import {
   DEFAULT_ROOT,
+  isIsoDate,
   joinPath,
   parseDuration,
   RACE_DISTANCES,
@@ -56,16 +57,7 @@ export const HR_MAX_BPM = 230;
 /** Subfolder of the root watched for activity files to import. */
 export const IMPORT_FOLDER = "Import";
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const RACE_TIME = /^\d{1,2}(:\d{2}){1,2}$/;
-const ISO_DATE_LENGTH = 10;
-
-/** A real calendar date written YYYY-MM-DD ("2026-02-30" is not). */
-export function isIsoDate(text: string): boolean {
-  if (!ISO_DATE.test(text)) return false;
-  const parsed = Date.parse(`${text}T00:00:00Z`);
-  return !Number.isNaN(parsed) && new Date(parsed).toISOString().slice(0, ISO_DATE_LENGTH) === text;
-}
 
 /** A race time written mm:ss or h:mm:ss, longer than zero. */
 export function isRaceTime(text: string): boolean {

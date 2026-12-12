@@ -22,3 +22,5 @@ export * from "./tracking/current-week";
 export * from "./plans/rules";
 export * from "./paces/vdot";
 export * from "./paces/load";
+export * from "./tracking/dates";
+export * from "./tracking/alerts";

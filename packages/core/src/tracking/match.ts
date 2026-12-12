@@ -46,6 +46,8 @@ export interface MatchResult {
   readonly sessions: readonly SessionMatch[];
   /** Workouts in the plans' date range that no session claims. */
   readonly unplanned: readonly string[];
+  /** Every workout no session claims, at any date. */
+  readonly unclaimed: readonly string[];
   /** Past sessions with no workout. */
   readonly missed: readonly string[];
 }
@@ -162,6 +164,10 @@ export function matchWorkouts(input: MatchInput): MatchResult {
     sessions: results,
     unplanned: workouts
       .filter(([path, w]) => !claimed.has(path) && inRange(w.date))
+      .map(([path]) => path)
+      .sort(),
+    unclaimed: workouts
+      .filter(([path]) => !claimed.has(path))
       .map(([path]) => path)
       .sort(),
     missed: results.filter((r) => r.status === "skipped" && !r.workout).map((r) => r.path),

@@ -1,5 +1,6 @@
 import {
   DEFAULT_ROOT,
+  type MessageKey,
   isIsoDate,
   joinPath,
   parseDuration,
@@ -8,11 +9,21 @@ import {
   runnerProfile,
 } from "@clearpace/core";
 
+/** Built-in intensity models (core plans/methods.ts). */
+export const INTENSITY_IDS = ["polarized", "pyramidal"] as const;
+export type IntensityId = (typeof INTENSITY_IDS)[number];
+export const INTENSITY_LABEL: Record<IntensityId, MessageKey> = {
+  polarized: "method.polarized",
+  pyramidal: "method.pyramidal",
+};
+
 export interface ClearPaceSettings {
   /** Vault folder that holds plans, sessions and workouts. */
   root: string;
   /** Keep each imported FIT or GPX file next to its workout note (D-002, D-014). */
   keepOriginal: boolean;
+  /** Intensity model the "New plan" form starts with. */
+  defaultIntensity: IntensityId;
   /** Name of the Obsidian secret holding the Garmin key; the key itself never enters data.json. */
   garminKeySecret: string;
   /** YYYY-MM-DD the Garmin key expires, for the reminder; empty when unknown. */
@@ -35,6 +46,7 @@ export interface ClearPaceSettings {
 export const DEFAULT_SETTINGS: ClearPaceSettings = {
   root: DEFAULT_ROOT,
   keepOriginal: true,
+  defaultIntensity: "polarized",
   garminKeySecret: "",
   garminKeyExpires: "",
   garminSyncOnStartup: false,
@@ -86,6 +98,9 @@ export function readSettings(data: unknown): ClearPaceSettings {
   return {
     root: root === "" ? DEFAULT_SETTINGS.root : root,
     keepOriginal: flag(raw.keepOriginal, DEFAULT_SETTINGS.keepOriginal),
+    defaultIntensity: (INTENSITY_IDS as readonly unknown[]).includes(raw.defaultIntensity)
+      ? (raw.defaultIntensity as IntensityId)
+      : DEFAULT_SETTINGS.defaultIntensity,
     garminKeySecret: text(raw.garminKeySecret),
     garminKeyExpires: date(raw.garminKeyExpires),
     garminSyncOnStartup: flag(raw.garminSyncOnStartup, DEFAULT_SETTINGS.garminSyncOnStartup),

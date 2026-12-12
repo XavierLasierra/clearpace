@@ -85,5 +85,9 @@ describe("helpers", () => {
     expect(parseDuration("45")).toBe(2700);
     expect(parseDuration("1:27:00")).toBe(5220);
     expect(parseDuration("soon")).toBeUndefined();
+    expect(parseDuration("25:")).toBeUndefined();
+    expect(parseDuration("25:75")).toBeUndefined();
+    expect(parseDuration("1:60:00")).toBeUndefined();
+    expect(parseDuration("25:5")).toBeUndefined();
   });
 });

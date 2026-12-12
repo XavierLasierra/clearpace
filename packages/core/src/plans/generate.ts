@@ -155,7 +155,9 @@ export function planInputIssues(
   ) {
     add("plan.input.method");
   }
-  if (!isIsoDate(input.raceDate) || !isIsoDate(input.startDate)) {
+  if (input.raceDate === "" || input.startDate === "") {
+    add("plan.input.dates-missing");
+  } else if (!isIsoDate(input.raceDate) || !isIsoDate(input.startDate)) {
     add("plan.input.dates");
   } else if (structure) {
     const weeks = weeksUntil(input.startDate, input.raceDate);

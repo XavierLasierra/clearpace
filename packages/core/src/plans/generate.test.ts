@@ -158,6 +158,7 @@ describe("generatePlan", () => {
     expect(keys({ startDate: "2027-02-01" })).toEqual(["plan.input.weeks-short"]);
     expect(keys({ startDate: "2025-01-01" })).toEqual(["plan.input.weeks-long"]);
     expect(keys({ raceDate: "2027-02-30" })).toEqual(["plan.input.dates"]);
+    expect(keys({ raceDate: "" })).toEqual(["plan.input.dates-missing"]);
     expect(keys({ vdot: Number.NaN })).toEqual(["plan.input.vdot"]);
     expect(keys({ weeklyVolume_m: 5000 })).toEqual(["plan.input.volume"]);
     expect(keys({ runningDays: 2 })).toEqual(["plan.input.days"]);

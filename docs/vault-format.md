@@ -29,6 +29,10 @@ Run **Import activity files**, or drop files into `<root>/Import/`. FIT, GPX and
 - Once processed, files in the `Import` folder are moved to the trash. Files that fail stay in the folder, and the notice says why.
 - GPX has no laps or moving time, so its duration runs from the first point to the last.
 
+## Generating a plan
+
+Run **New plan**. The form asks for the goal race, a recent race time (it starts from the one in settings), how many kilometres you run a week now, running days, hard sessions and the intensity model (the default is a setting). It lists anything missing. Once the input is complete, it previews every week's phase, distance and quality sessions. **Create plan** writes the plan note and one note per session, marked `authored: generated`, and opens the plan. How plans are built is in `docs/plan-generator.md`.
+
 ## Importing a hand-written plan
 
 Open a note that holds the plan as a Markdown table (or a `.csv` file) and run **Import plan from this note's table**. ClearPace reads the first table that has a **Date** column (`YYYY-MM-DD`) and a **Type** column. The **Session**, **km**, **Duration** and **Pace** columns are optional, and a pace written after `@` in the session text is used as the target. Types accept ClearPace's own names and common words such as "Long run" or "HM pace". Rows that cannot be read are listed in the notice and skipped.

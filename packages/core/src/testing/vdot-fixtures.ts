@@ -49,7 +49,8 @@ export const VDOT_TOLERANCE = 0.15;
  */
 export const PACES_VDOT_50 = {
   vdot: 50,
-  easy_s_per_km: [clock("4:56"), clock("5:34")],
+  /** [slow end, fast end], like TrainingPaces. */
+  easy_s_per_km: [clock("5:34"), clock("4:56")],
   marathon_s_per_km: clock("4:31"),
   threshold_s_per_km: clock("4:15"),
   interval_s_per_km: clock("3:55"),

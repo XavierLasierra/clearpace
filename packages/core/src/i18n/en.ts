@@ -16,6 +16,13 @@ export const en = {
   "week.status.done": "Done",
   "week.status.partial": "Partial",
   "week.status.skipped": "Missed",
+  "pace.explain.vdot":
+    "VDOT {vdot}: oxygen cost of race speed (-4.60 + 0.182258v + 0.000104v²) divided by the share of VO2max held for {minutes} min (Daniels and Gilbert).",
+  "pace.explain.prediction":
+    "Time at which a {distance} race needs VDOT {vdot}, solving the Daniels and Gilbert equation.",
+  "pace.explain.riegel": "Riegel: {time} × ({to} ÷ {from})^1.06.",
+  "pace.explain.paces":
+    "Paces at a share of VDOT {vdot}: easy 63–73%, threshold 88%, interval 97.5%, repetition 107%; marathon pace is the predicted marathon time.",
   "command.open-view": "Open training view",
   "command.rebuild-index": "Rebuild training index",
   "notice.index-rebuilt": "Training index rebuilt: {count} notes.",

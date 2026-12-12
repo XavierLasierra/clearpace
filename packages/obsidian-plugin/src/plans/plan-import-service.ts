@@ -51,5 +51,6 @@ export class PlanImportService {
         .map((e) => plugin.t("plan-import.row-error", { line: e.line, message: e.message })),
     ];
     new Notice(lines.join("\n"), NOTICE_MS);
+    if (result.created > 0) plugin.matcher.schedule();
   }
 }

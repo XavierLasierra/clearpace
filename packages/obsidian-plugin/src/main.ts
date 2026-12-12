@@ -3,6 +3,7 @@ import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from 
 import { VaultStore } from "@/adapters/vault-store";
 import { GarminService } from "@/garmin/garmin-service";
 import { ImportService } from "@/import/import-service";
+import { PlanImportService } from "@/plans/plan-import-service";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { type ClearPaceSettings, readSettings } from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
@@ -14,6 +15,7 @@ export default class ClearPacePlugin extends Plugin {
   readonly indexState = new IndexState();
   readonly importer = new ImportService(this);
   readonly garmin = new GarminService(this);
+  private readonly planImport = new PlanImportService(this);
   private index: NoteIndex | null = null;
   private indexBuild: Promise<NoteIndex> | null = null;
   /** False while a rebuild runs, so single-note updates do not publish a half-built index. */
@@ -39,6 +41,16 @@ export default class ClearPacePlugin extends Plugin {
       id: "import-activities",
       name: this.t("command.import-activities"),
       callback: () => this.importer.pickFiles(),
+    });
+    this.addCommand({
+      id: "import-plan-table",
+      name: this.t("command.import-plan"),
+      checkCallback: (checking) => {
+        const file = this.app.workspace.getActiveFile();
+        if (!this.planImport.canImport(file)) return false;
+        if (!checking) void this.planImport.start(file);
+        return true;
+      },
     });
     this.addCommand({
       id: "sync-garmin",

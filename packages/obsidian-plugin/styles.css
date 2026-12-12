@@ -1,0 +1,36 @@
+.clearpace-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  padding: var(--size-4-4);
+}
+
+.clearpace-panel__title {
+  margin: 0;
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+}
+
+.clearpace-panel__summary {
+  margin: 0;
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-panel__muted {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.clearpace-panel__error {
+  margin: 0;
+  color: var(--text-error);
+}
+
+.clearpace-panel__problems {
+  margin: 0;
+  padding-inline-start: var(--size-4-4);
+  color: var(--text-warning);
+  font-size: var(--font-ui-small);
+}

@@ -1,0 +1,44 @@
+import type { Frontmatter, Store } from "@clearpace/core";
+import { type App, normalizePath, TFile, Vault } from "obsidian";
+
+/** The core Store port over Obsidian's Vault API (never the raw adapter). */
+export class VaultStore implements Store {
+  constructor(private readonly app: App) {}
+
+  list(folder: string): Promise<string[]> {
+    const root = this.app.vault.getFolderByPath(normalizePath(folder));
+    const paths: string[] = [];
+    if (root) {
+      Vault.recurseChildren(root, (child) => {
+        if (child instanceof TFile && child.extension === "md") paths.push(child.path);
+      });
+    }
+    return Promise.resolve(paths);
+  }
+
+  /** Reads from the metadata cache, which Obsidian keeps in step with the files. */
+  readFrontmatter(path: string): Promise<Frontmatter | null> {
+    const file = this.app.vault.getFileByPath(normalizePath(path));
+    const frontmatter = file ? this.app.metadataCache.getFileCache(file)?.frontmatter : undefined;
+    return Promise.resolve(frontmatter ? { ...frontmatter } : null);
+  }
+
+  exists(path: string): Promise<boolean> {
+    return Promise.resolve(this.app.vault.getAbstractFileByPath(normalizePath(path)) !== null);
+  }
+
+  async create(path: string, body: string): Promise<void> {
+    const target = normalizePath(path);
+    const parent = target.includes("/") ? target.slice(0, target.lastIndexOf("/")) : "";
+    if (parent !== "" && !this.app.vault.getFolderByPath(parent)) {
+      await this.app.vault.createFolder(parent);
+    }
+    await this.app.vault.create(target, body);
+  }
+
+  async updateFrontmatter(path: string, edit: (frontmatter: Frontmatter) => void): Promise<void> {
+    const file = this.app.vault.getFileByPath(normalizePath(path));
+    if (!file) throw new Error(`ClearPace: note not found: ${path}`);
+    await this.app.fileManager.processFrontMatter(file, edit);
+  }
+}

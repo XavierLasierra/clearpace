@@ -1,14 +1,29 @@
 # ClearPace
 
-A running planner inside Obsidian. ClearPace will build science-based plans for road races from 5K to the marathon, explain every session, and compare the plan with the runs you did. Everything is stored as Markdown notes and FIT files in your vault.
+A running planner inside Obsidian. ClearPace builds science-based plans for road races from 5K to the marathon, explains every session, and compares the plan with the runs you did. Everything is stored as Markdown notes and activity files in your vault.
 
-> **Status: early development.** Nothing is ready for use yet. The first milestone is a personal alpha.
+> **Status: alpha.** ClearPace works end to end, but it is still being tested over a full training block. Expect changes to the note format before 1.0.
 
 ## Principles
 
 - **Your files.** Plans, sessions and workouts are plain notes with frontmatter. You can read, edit, query, sync and keep them without ClearPace.
 - **Explained, not black-box.** Plans come from published methods (VDOT paces, polarized or pyramidal intensity, block periodization). Each session says why it is there.
 - **No telemetry.** ClearPace collects nothing about you or how you use it.
+
+## How to use it
+
+1. **Set your profile.** Under **Settings → ClearPace**, enter a recent race and its time, which set your training paces, and optionally your heart rates.
+2. **Make a plan.** Run **New plan** from the command palette or the training view. Pick the race, its date, your days per week and your current weekly volume, check the preview, and create it. ClearPace writes a plan note and one note per session, each saying why it is there. Plans you wrote yourself can be imported too (see [docs/vault-format.md](docs/vault-format.md)).
+3. **Add your runs.** Import FIT, GPX or ZIP files with **Import activity files**, or connect Garmin (see "Network use" below). Each run becomes a workout note.
+4. **Follow along.** Open the training view: **This week** shows today's session and how the week is going, and **Whole plan** shows every week with its volume. ClearPace pairs your runs with sessions on its own, and warns you when training drifts from the plan.
+5. **Adjust.** Use **Edit** on a session to move, swap, skip or change it. ClearPace tells you if the change breaks a safety rule, with the reason, but never stops you.
+6. **Reflect.** **Create weekly review** writes a note with planned against done and room for how the week felt. With the Daily notes core plugin on, sessions and workouts link to their day.
+
+How plans are built is in [docs/plan-generator.md](docs/plan-generator.md), and the safety rules are in [docs/plan-rules.md](docs/plan-rules.md).
+
+## Disclaimer
+
+ClearPace is written and reviewed by its author, a runner, not a certified coach or a medical professional. Its plans follow published training research, cited in the method notes it writes into your vault, but they are general guidance and not advice for you in particular. Check with a doctor before starting a training plan, especially after an injury or a long break, and stop if something hurts.
 
 ## Network use
 
@@ -42,6 +57,12 @@ ln -s "$PWD/packages/obsidian-plugin/dist" /path/to/vault/.obsidian/plugins/clea
 Then enable ClearPace under **Settings → Community plugins**. Use a test vault, not your real notes.
 
 The layout and rules are in [AGENTS.md](AGENTS.md), and the note format is in [docs/vault-format.md](docs/vault-format.md).
+
+## Support
+
+ClearPace is free. If it helps you, a star on [GitHub](https://github.com/XavierLasierra/clearpace) is the best way to say so. Bugs and ideas are welcome as issues.
+
+Made by [Xavier Lasierra](https://lasierra.app).
 
 ## Third-party code
 

@@ -1,4 +1,10 @@
-import { type GeneratedPlan, joinPath, PlanExistsError, writeGeneratedPlan } from "@clearpace/core";
+import {
+  type GeneratedPlan,
+  joinPath,
+  PlanExistsError,
+  writeGeneratedPlan,
+  writeMethodNotes,
+} from "@clearpace/core";
 import { Notice } from "obsidian";
 import { VaultStore } from "@/adapters/vault-store";
 import { localToday } from "@/local-date";
@@ -35,20 +41,18 @@ export class NewPlanService {
     const { t } = plugin;
     let result: { planPath: string; created: number };
     try {
-      result = await writeGeneratedPlan(
-        new VaultStore(plugin.app),
-        { root: joinPath(plugin.settings.root) },
-        await plugin.readyIndex(),
-        plan,
-        t
-      );
+      const store = new VaultStore(plugin.app);
+      const layout = { root: joinPath(plugin.settings.root) };
+      result = await writeGeneratedPlan(store, layout, await plugin.readyIndex(), plan, t);
     } catch (error) {
       if (error instanceof PlanExistsError) return t("plan-new.exists");
       return t("plan-new.failed", {
         reason: error instanceof Error ? error.message : String(error),
       });
     }
-    // The plan exists now: whatever happens next, the form closes.
+    // The plan exists now: whatever happens next, the form closes. The method notes the
+    // sessions link to are copied after it; ones already there (perhaps edited) are kept.
+    await writeMethodNotes(new VaultStore(plugin.app), { root: joinPath(plugin.settings.root) });
     new Notice(t("plan-new.done", { sessions: result.created }), NOTICE_MS);
     plugin.matcher.schedule();
     void plugin.app.workspace.openLinkText(result.planPath, "", false).catch(() => undefined);

@@ -5,6 +5,7 @@ import { planNotePath, sessionNotePath, type VaultLayout } from "../vault/paths"
 import type { PlanNote, SessionNote } from "../vault/schema";
 import { createNote, type Store } from "../vault/store";
 import type { GeneratedPlan } from "./generate";
+import { METHOD_NOTE_IDS, type MethodNoteId, methodNoteLink } from "./method-notes";
 import type { Phase } from "./methods";
 
 export class PlanExistsError extends Error {
@@ -57,7 +58,18 @@ export async function writeGeneratedPlan(
       distance: formatKm(metres(week.distance_m)),
     })
   );
-  const body = [t("plan.body.intro", { method: plan.method }), "", ...overview, ""].join("\n");
+  const methods = methodLinks(plan.method);
+  const body = [
+    t("plan.body.intro", { method: plan.method }),
+    "",
+    ...overview,
+    "",
+    t("plan.body.methods", {
+      links: [...methods, methodNoteLink("safety"), methodNoteLink("disclaimer")].join(" · "),
+    }),
+    "",
+  ].join("\n");
+  const sessionFooter = t("plan.body.methods", { links: methods.join(" · ") });
   // Sessions first and the plan note last: if a write fails, no plan note claims the id, so
   // generating again is not blocked.
   let created = 0;
@@ -82,10 +94,19 @@ export async function writeGeneratedPlan(
         status: "planned",
       };
       const why = s.why.map((w) => t(w.key, w.vars)).join(" ");
-      await createNote(store, sessionNotePath(layout, plan.id, s.date, title), session, `${why}\n`);
+      const body = `${why}\n\n${sessionFooter}\n`;
+      await createNote(store, sessionNotePath(layout, plan.id, s.date, title), session, body);
       created++;
     }
   }
   const planPath = await createNote(store, wanted, note, body);
   return { planPath, created };
+}
+
+/** Links to the notes of the plan's methods ("block, polarized, vdot"), in that order. */
+function methodLinks(method: string): string[] {
+  const ids = method.split(",").map((id) => id.trim());
+  return ids
+    .filter((id): id is MethodNoteId => (METHOD_NOTE_IDS as readonly string[]).includes(id))
+    .map(methodNoteLink);
 }

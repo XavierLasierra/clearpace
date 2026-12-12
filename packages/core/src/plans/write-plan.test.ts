@@ -48,6 +48,10 @@ describe("writeGeneratedPlan", () => {
     expect(race?.[0]).toBe("CP/Plans/spring-10k/2027-04-11 Race 10.0 km.md");
     expect(race?.[1].frontmatter).toMatchObject({ authored: "generated", status: "planned" });
     expect(race?.[1].body).toMatch(/^Race day\. The predicted pace is \d:\d\d \/km/);
+    expect(race?.[1].body).toContain(
+      "How this works: [[ClearPace - Block periodization]] · [[ClearPace - Pyramidal training]] · [[ClearPace - VDOT paces]]"
+    );
+    expect(store.notes.get(planPath)?.body).toContain("[[ClearPace - Not medical advice]]");
   });
 
   it("never overwrites a plan with the same id", async () => {

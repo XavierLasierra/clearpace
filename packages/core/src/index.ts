@@ -27,3 +27,4 @@ export * from "./tracking/alerts";
 export * from "./plans/methods";
 export * from "./plans/generate";
 export * from "./plans/write-plan";
+export * from "./plans/method-notes";

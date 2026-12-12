@@ -1,6 +1,8 @@
 import {
   ALERT_LEVELS,
   type AlertLevel,
+  checkPlanNotes,
+  type RuleFinding,
   activePlanIds,
   addDays,
   type RunnerProfile,
@@ -27,6 +29,8 @@ export type IndexSnapshot =
       problems: readonly Skipped[];
       /** This week of the next race's plan; undefined when no plan is active. */
       week: CurrentWeek | undefined;
+      /** Safety-rule findings for that plan's notes as they stand (TSK-027). */
+      findings: ReadonlyArray<RuleFinding & { readonly week_start: string }>;
       /** Last week's and this week's alerts that fired and were not kept, newest first. */
       alerts: ReadonlyArray<ShownAlert>;
     };
@@ -109,6 +113,12 @@ export class IndexState {
       problems: index.problems(),
       week,
       alerts: week ? this.alerts(week.plan.id, input, match, today) : [],
+      findings: week
+        ? checkPlanNotes(
+            week.plan,
+            input.sessions.map(([, s]) => s)
+          )
+        : [],
     });
   }
 

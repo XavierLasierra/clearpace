@@ -64,6 +64,8 @@ export const sessionSchema = z
     target_pace_max_s_per_km: z.optional(nonNegative),
     authored: z.enum(AUTHORS),
     status: z.enum(SESSION_STATUSES),
+    /** Set when the user skipped the session on purpose, as opposed to missing it. */
+    skipped_by: z.optional(z.literal("user")),
     workout: z.optional(text),
   })
   .check(

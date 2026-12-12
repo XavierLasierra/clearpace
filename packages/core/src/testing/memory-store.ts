@@ -42,6 +42,15 @@ export class MemoryStore implements Store {
     return Promise.resolve();
   }
 
+  rename(from: string, to: string): Promise<void> {
+    const note = this.notes.get(from);
+    if (!note) return Promise.reject(new Error(`Missing: ${from}`));
+    if (this.notes.has(to)) return Promise.reject(new Error(`Exists: ${to}`));
+    this.notes.delete(from);
+    this.notes.set(to, note);
+    return Promise.resolve();
+  }
+
   updateFrontmatter(path: string, edit: (frontmatter: Frontmatter) => void): Promise<void> {
     const note = this.notes.get(path);
     if (!note) return Promise.reject(new Error(`Missing: ${path}`));

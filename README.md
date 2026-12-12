@@ -39,6 +39,12 @@ Then enable ClearPace under **Settings → Community plugins**. Use a test vault
 
 The layout and rules are in [AGENTS.md](AGENTS.md), and the note format is in [docs/vault-format.md](docs/vault-format.md).
 
+## Third-party code
+
+- [fit-file-parser](https://github.com/jimmykane/fit-parser) (MIT) reads FIT files. Garmin's official FIT SDK is not used, because its licence forbids distribution under copyleft licences such as the AGPL.
+- [fflate](https://github.com/101arrowz/fflate) (MIT) unpacks ZIP files.
+- [React](https://react.dev) (MIT) renders the views, and [zod](https://zod.dev) (MIT) validates note frontmatter.
+
 ## Licence
 
 [AGPL-3.0](LICENSE). Contributions are welcome under the same licence, with no CLA. See [CONTRIBUTING.md](CONTRIBUTING.md).

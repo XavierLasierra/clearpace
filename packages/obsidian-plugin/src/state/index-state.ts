@@ -1,5 +1,13 @@
 import {
+  ALERT_LEVELS,
+  type AlertLevel,
   activePlanIds,
+  addDays,
+  type RunnerProfile,
+  trainingPaces,
+  type WeekAlert,
+  weekAlert,
+  weekStart,
   type CurrentWeek,
   currentWeek,
   type MatchInput,
@@ -19,7 +27,20 @@ export type IndexSnapshot =
       problems: readonly Skipped[];
       /** This week of the next race's plan; undefined when no plan is active. */
       week: CurrentWeek | undefined;
+      /** Last week's and this week's alerts that fired and were not kept, newest first. */
+      alerts: ReadonlyArray<ShownAlert>;
     };
+
+export type ShownAlert = WeekAlert & { readonly level: AlertLevel; readonly id: string };
+
+export interface AlertContext {
+  readonly profile: RunnerProfile;
+  readonly hrThresholdBpm?: number;
+  /** Ids of alerts the user chose to keep the plan for. */
+  readonly kept: readonly string[];
+}
+
+const DAYS_PER_WEEK = 7;
 
 /** Observable summary of the note index for React's useSyncExternalStore. */
 export class IndexState {
@@ -28,8 +49,16 @@ export class IndexState {
   private day = "";
   private readonly listeners = new Set<() => void>();
 
-  /** `today` gives the local date as YYYY-MM-DD. */
-  constructor(private readonly today: () => string) {}
+  /** `today` gives the local date as YYYY-MM-DD; `context` the profile and kept alerts. */
+  constructor(
+    private readonly today: () => string,
+    private readonly context: () => AlertContext
+  ) {}
+
+  /** Recomputes from the last index, after settings such as kept alerts change. */
+  refresh(): void {
+    if (this.index && this.snapshot.status === "ready") this.ready(this.index);
+  }
 
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -70,13 +99,53 @@ export class IndexState {
       ),
       today,
     };
+    const match = matchWorkouts(input);
+    const week = currentWeek(plans, input, match);
     this.set({
       status: "ready",
       plans: plans.length,
       sessions: input.sessions.length,
       workouts: input.workouts.length,
       problems: index.problems(),
-      week: currentWeek(plans, input, matchWorkouts(input)),
+      week,
+      alerts: week ? this.alerts(week.plan.id, input, match, today) : [],
+    });
+  }
+
+  private alerts(
+    planId: string,
+    input: MatchInput,
+    match: ReturnType<typeof matchWorkouts>,
+    today: string
+  ): ShownAlert[] {
+    const { profile, hrThresholdBpm, kept } = this.context();
+    const paces = profile.vdot === undefined ? undefined : trainingPaces(profile.vdot).value;
+    const planMatch = {
+      ...match,
+      sessions: match.sessions.filter((m) => m.session.plan === planId),
+    };
+    const rank = (level: string) => ALERT_LEVELS.indexOf(level as AlertLevel);
+    const thisWeek = weekStart(today);
+    return [thisWeek, addDays(thisWeek, -DAYS_PER_WEEK)].flatMap((start): ShownAlert[] => {
+      const alert = weekAlert(
+        {
+          match: planMatch,
+          workouts: input.workouts,
+          ...(paces ? { paces } : {}),
+          ...(hrThresholdBpm ? { hrThresholdBpm } : {}),
+          today,
+        },
+        start
+      );
+      if (alert.level === undefined) return [];
+      // Kept up to some level: hidden until the week's alert rises above that level.
+      const prefix = `${planId}:${start}:`;
+      const keptLevel = Math.max(
+        -1,
+        ...kept.filter((id) => id.startsWith(prefix)).map((id) => rank(id.slice(prefix.length)))
+      );
+      if (rank(alert.level) <= keptLevel) return [];
+      return [{ ...alert, level: alert.level, id: `${prefix}${alert.level}` }];
     });
   }
 

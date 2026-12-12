@@ -1,6 +1,7 @@
 import type { Translate } from "@clearpace/core";
 import { useSyncExternalStore } from "react";
 import type { IndexState } from "@/state/index-state";
+import { AlertCard } from "./AlertCard";
 import { WeekSummary } from "./WeekSummary";
 
 const MAX_PROBLEMS_SHOWN = 5;
@@ -10,9 +11,10 @@ interface TrainingPanelProps {
   root: string;
   t: Translate;
   onOpen: (path: string) => void;
+  onKeep: (alertId: string) => void;
 }
 
-export function TrainingPanel({ state, root, t, onOpen }: TrainingPanelProps) {
+export function TrainingPanel({ state, root, t, onOpen, onKeep }: TrainingPanelProps) {
   const snapshot = useSyncExternalStore(state.subscribe, state.getSnapshot);
 
   return (
@@ -35,6 +37,9 @@ export function TrainingPanel({ state, root, t, onOpen }: TrainingPanelProps) {
               })}
             </p>
           )}
+          {snapshot.alerts.map((alert) => (
+            <AlertCard key={alert.id} alert={alert} t={t} onKeep={() => onKeep(alert.id)} />
+          ))}
           {snapshot.week ? (
             <WeekSummary week={snapshot.week} t={t} onOpen={onOpen} />
           ) : (

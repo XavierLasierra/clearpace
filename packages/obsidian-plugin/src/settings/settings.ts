@@ -27,6 +27,8 @@ export interface ClearPaceSettings {
   raceDistance: "" | (typeof RACE_DISTANCES)[number];
   raceTime: string;
   raceDate: string;
+  /** Alerts the user chose "keep plan" for, as "<plan>:<week>:<level>" ids. */
+  keptAlerts: string[];
 }
 
 export const DEFAULT_SETTINGS: ClearPaceSettings = {
@@ -41,7 +43,11 @@ export const DEFAULT_SETTINGS: ClearPaceSettings = {
   raceDistance: "",
   raceTime: "",
   raceDate: "",
+  keptAlerts: [],
 };
+
+/** Kept alerts older than this many are forgotten; a year of weekly alerts fits. */
+const MAX_KEPT_ALERTS = 104;
 
 /** Heart rates outside this range are typing mistakes, so they read as not set. */
 export const HR_MIN_BPM = 30;
@@ -98,6 +104,11 @@ export function readSettings(data: unknown): ClearPaceSettings {
     raceDistance: distance,
     raceTime: time,
     raceDate: date(raw.raceDate),
+    keptAlerts: Array.isArray(raw.keptAlerts)
+      ? [...new Set(raw.keptAlerts.filter((id): id is string => typeof id === "string"))].slice(
+          -MAX_KEPT_ALERTS
+        )
+      : [],
   };
 }
 

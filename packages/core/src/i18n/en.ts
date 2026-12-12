@@ -27,6 +27,24 @@ export const en = {
     "Load: hours × intensity² × 100, with intensity {intensity} from heart-rate reserve ({hr} bpm between resting {rest} and threshold {threshold}).",
   "load.explain.pace":
     "Load: hours × intensity² × 100, with intensity {intensity} from the oxygen cost of your pace against threshold pace at VDOT {vdot}.",
+  "alert.spike":
+    "{date}: {distance} is {percent}% longer than your longest run of the previous {days} days ({longest}).",
+  "alert.volume": "{actual} run this week, {percent}% over the {planned} planned.",
+  "alert.ramp": "{actual} this week, {percent}% more than last week's {previous}.",
+  "alert.intensity.easy": "Easy runs done too hard this week: {count}.",
+  "alert.intensity.hard": "Hard runs this week: {done}, against {planned} planned.",
+  "alert.missed": "Sessions missed this week: {count}.",
+  "alert.missed.long": "The long run was missed this week ({count} sessions missed).",
+  "alert.shortfall": "Less than half the planned distance run for two weeks in a row.",
+  "alert.extra": "Runs outside the plan this week: {count}.",
+  "alert.title.low": "Low alert, week of {week}",
+  "alert.title.medium": "Medium alert, week of {week}",
+  "alert.title.high": "High alert, week of {week}",
+  "alert.acwr":
+    "Load ratio, last 7 days against the last 28: {acwr}. For information only; it does not predict injury.",
+  "alert.recalculate-later":
+    "Recalculating the remaining weeks will come with the plan generator. For now you can keep the plan or edit sessions by hand.",
+  "alert.keep": "Keep plan",
   "command.open-view": "Open training view",
   "command.rebuild-index": "Rebuild training index",
   "notice.index-rebuilt": "Training index rebuilt: {count} notes.",

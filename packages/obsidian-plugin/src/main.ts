@@ -6,7 +6,7 @@ import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
 import { PlanImportService } from "@/plans/plan-import-service";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
-import { type ClearPaceSettings, readSettings } from "@/settings/settings";
+import { type ClearPaceSettings, profileFrom, readSettings } from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
 import { MatchService } from "@/tracking/match-service";
 import { TrainingView, VIEW_ICON, VIEW_TYPE_TRAINING } from "@/views/training-view";
@@ -16,7 +16,11 @@ const DAY_CHECK_MS = 60_000;
 export default class ClearPacePlugin extends Plugin {
   settings: ClearPaceSettings = readSettings(undefined);
   t: Translate = createTranslator();
-  readonly indexState = new IndexState(localToday);
+  readonly indexState = new IndexState(localToday, () => ({
+    profile: profileFrom(this.settings),
+    ...(this.settings.hrThresholdBpm > 0 ? { hrThresholdBpm: this.settings.hrThresholdBpm } : {}),
+    kept: this.settings.keptAlerts,
+  }));
   readonly importer = new ImportService(this);
   readonly garmin = new GarminService(this);
   readonly matcher = new MatchService(this);
@@ -89,10 +93,17 @@ export default class ClearPacePlugin extends Plugin {
     const previousRoot = this.settings.root;
     this.settings = readSettings({ ...this.settings, ...changes });
     await this.saveData(this.settings);
+    this.indexState.refresh();
     if (this.settings.root !== previousRoot) {
       this.rerenderViews();
       await this.rebuildIndex(false);
     }
+  }
+
+  /** "Keep plan" on an alert: nothing in the plan changes, the alert is not shown again. */
+  async keepPlan(alertId: string): Promise<void> {
+    if (this.settings.keptAlerts.includes(alertId)) return;
+    await this.updateSettings({ keptAlerts: [...this.settings.keptAlerts, alertId] });
   }
 
   /** The index once its current rebuild has finished. */

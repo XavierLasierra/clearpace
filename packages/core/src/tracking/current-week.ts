@@ -63,7 +63,7 @@ export function currentWeek(
       };
     });
   const weekWorkouts = input.workouts.filter(([, w]) => inWeek(w.date));
-  const unplanned = new Set(result.unplanned);
+  const unplanned = new Set(result.unclaimed);
   const [week] = weeklyVolume(
     sessions.map((s) => ({ ...s.session, status: s.status })),
     weekWorkouts.map(([, w]) => w)

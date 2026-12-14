@@ -245,6 +245,8 @@ export default class ClearPacePlugin extends Plugin {
           return;
         }
         if (!(file instanceof TFile)) return;
+        // Dragging a file into the Import folder inside Obsidian is a move, not a create.
+        this.importer.watch(file);
         if (this.index?.contains(file.path) || this.index?.contains(oldPath)) {
           void update((index) => index.rename(oldPath, file.path));
         }

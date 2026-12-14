@@ -15,8 +15,10 @@ interface TrainingPanelProps {
   /** Vault folder watched for activity files, shown so users know where to drop them. */
   importFolder: string;
   onImport: () => void;
-  /** Present once a Garmin key is set. */
-  onSyncGarmin?: (() => void) | undefined;
+  /** True once a service such as Garmin is connected. */
+  hasSources: boolean;
+  onConnect: () => void;
+  onSync: () => void;
   onRecalculate: (planId: string) => void;
   onNewPlan: () => void;
   onEdit: (path: string) => void;
@@ -27,7 +29,9 @@ export function TrainingPanel({
   t,
   importFolder,
   onImport,
-  onSyncGarmin,
+  hasSources,
+  onConnect,
+  onSync,
   onOpen,
   onKeep,
   onRecalculate,
@@ -49,9 +53,13 @@ export function TrainingPanel({
         <button type="button" onClick={onImport}>
           {t("view.import")}
         </button>
-        {onSyncGarmin && (
-          <button type="button" onClick={onSyncGarmin}>
-            {t("view.sync-garmin")}
+        {hasSources ? (
+          <button type="button" onClick={onSync}>
+            {t("view.sync")}
+          </button>
+        ) : (
+          <button type="button" onClick={onConnect}>
+            {t("view.connect")}
           </button>
         )}
       </div>

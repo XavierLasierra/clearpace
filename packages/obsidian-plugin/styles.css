@@ -376,3 +376,15 @@
 .clearpace-panel__actions button {
   min-height: var(--input-height);
 }
+
+.clearpace-connect__steps {
+  padding-inline-start: var(--size-4-6);
+}
+
+.clearpace-connect__steps li {
+  margin-block-end: var(--size-4-2);
+}
+
+.clearpace-connect__status:empty {
+  display: none;
+}

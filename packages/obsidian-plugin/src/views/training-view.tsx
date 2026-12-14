@@ -43,11 +43,9 @@ export class TrainingView extends ItemView {
           state={this.plugin.indexState}
           importFolder={importFolder(this.plugin.settings)}
           onImport={() => this.plugin.importer.pickFiles()}
-          onSyncGarmin={
-            this.plugin.settings.garminKeySecret === ""
-              ? undefined
-              : () => void this.plugin.garmin.sync()
-          }
+          hasSources={this.plugin.sources.connected().length > 0}
+          onConnect={() => this.plugin.openConnect()}
+          onSync={() => void this.plugin.sources.syncAll()}
           t={this.plugin.t}
           onOpen={(path) => void this.app.workspace.openLinkText(path, "", false)}
           onKeep={(id) => void this.plugin.keepPlan(id)}

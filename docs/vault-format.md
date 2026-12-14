@@ -20,7 +20,7 @@ If two notes would share a name, the later one gets a " 2", " 3" suffix.
 
 ## Importing activities
 
-Run **Import activity files**, or drop files into `<root>/Import/`. FIT, GPX and ZIP files (such as Garmin downloads) are accepted.
+Press **Import runs** in the training view (or run **Import activity files**), or drop files into `<root>/Import/`. Runs from a connected service (**Connect a service**, Garmin today) arrive the same way. FIT, GPX and ZIP files (such as Garmin downloads) are accepted.
 
 - Each running activity becomes a workout note: date, local start time, distance, moving time, average pace, heart rate, and the number of laps. The body has a laps table and a "Notes" section that is yours to fill in.
 - The note also gets `load` when the runner profile in settings allows it: from heart rate when the run has an average heart rate and the profile has resting and threshold heart rate, otherwise from pace when the profile has a recent race. `load` is the training load on the Training Stress Score scale (100 is one hour at threshold). See `docs/plan-rules.md`.

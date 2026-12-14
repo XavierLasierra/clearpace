@@ -1,11 +1,19 @@
-import { DEFAULT_ROOT, isIsoDate, type MessageKey, RACE_DISTANCES } from "@clearpace/core";
+import {
+  type ActivitySource,
+  DEFAULT_ROOT,
+  isIsoDate,
+  type MessageKey,
+  RACE_DISTANCES,
+  SOURCES,
+} from "@clearpace/core";
 import {
   type App,
   type Debouncer,
   debounce,
+  moment,
   normalizePath,
   PluginSettingTab,
-  SecretComponent,
+  requireApiVersion,
   Setting,
   type SettingDefinition,
   type SettingDefinitionItem,
@@ -24,6 +32,11 @@ import {
 } from "./settings";
 
 const SAVE_DELAY_MS = 800;
+/** Control keys of the per-service "sync on start" toggles: "source-startup:garmin". */
+const STARTUP_PREFIX = "source-startup:";
+
+const startupSourceId = (key: string): string | undefined =>
+  key.startsWith(STARTUP_PREFIX) ? key.slice(STARTUP_PREFIX.length) : undefined;
 
 type Key = keyof ClearPaceSettings;
 
@@ -38,14 +51,6 @@ interface TextField {
 }
 
 const TEXT_FIELDS = {
-  expires: {
-    key: "garminKeyExpires",
-    name: "settings.garmin.expires.name",
-    desc: "settings.garmin.expires.desc",
-    placeholder: "settings.date.placeholder",
-    invalid: "settings.date.invalid",
-    valid: isIsoDate,
-  },
   raceTime: {
     key: "raceTime",
     name: "settings.profile.race.time.name",
@@ -134,23 +139,8 @@ export class ClearPaceSettingTab extends PluginSettingTab {
       },
       {
         type: "group",
-        heading: t("settings.garmin.heading"),
-        items: [
-          {
-            name: t("settings.garmin.key.name"),
-            desc: t("settings.garmin.key.desc"),
-            control: { type: "secret", key: "garminKeySecret" },
-          },
-          text(TEXT_FIELDS.expires),
-          {
-            name: t("settings.garmin.startup.name"),
-            control: {
-              type: "toggle",
-              key: "garminSyncOnStartup",
-              defaultValue: DEFAULT_SETTINGS.garminSyncOnStartup,
-            },
-          },
-        ],
+        heading: t("settings.sources.heading"),
+        items: SOURCES.flatMap((source) => this.sourceDefinitions(source)),
       },
       {
         type: "group",
@@ -182,11 +172,15 @@ export class ClearPaceSettingTab extends PluginSettingTab {
   }
 
   getControlValue(key: string): unknown {
+    const startup = startupSourceId(key);
+    if (startup !== undefined) return this.plugin.settings.sources[startup]?.syncOnStartup ?? false;
     return this.plugin.settings[key as Key];
   }
 
   async setControlValue(key: string, value: unknown): Promise<void> {
-    await this.save(key, value);
+    const startup = startupSourceId(key);
+    if (startup !== undefined) await this.saveStartup(startup, value === true);
+    else await this.save(key, value);
   }
 
   /** Obsidian before 1.13 renders the tab imperatively. */
@@ -233,23 +227,8 @@ export class ClearPaceSettingTab extends PluginSettingTab {
           .onChange((value) => void this.save("defaultIntensity", value));
       });
 
-    new Setting(containerEl).setName(t("settings.garmin.heading")).setHeading();
-    new Setting(containerEl)
-      .setName(t("settings.garmin.key.name"))
-      .setDesc(t("settings.garmin.key.desc"))
-      .addComponent((el) =>
-        new SecretComponent(this.app, el)
-          .setValue(settings.garminKeySecret)
-          .onChange((value) => void this.save("garminKeySecret", value ?? ""))
-      );
-    this.addTextField(TEXT_FIELDS.expires);
-    new Setting(containerEl)
-      .setName(t("settings.garmin.startup.name"))
-      .addToggle((toggle) =>
-        toggle
-          .setValue(settings.garminSyncOnStartup)
-          .onChange((value) => void this.save("garminSyncOnStartup", value))
-      );
+    new Setting(containerEl).setName(t("settings.sources.heading")).setHeading();
+    for (const source of SOURCES) this.addSource(source);
 
     new Setting(containerEl).setName(t("settings.profile.heading")).setHeading();
     for (const { key, name, desc } of HEART_RATES) {
@@ -282,6 +261,100 @@ export class ClearPaceSettingTab extends PluginSettingTab {
       });
     this.addTextField(TEXT_FIELDS.raceTime);
     this.addTextField(TEXT_FIELDS.raceDate);
+  }
+
+  /** Declarative rows for one service: set up, or replace, disconnect and sync on start. */
+  private sourceDefinitions(source: ActivitySource): SettingDefinition[] {
+    const { t, settings } = this.plugin;
+    const service = t(source.name);
+    if (!this.isConnected(source)) {
+      return [
+        {
+          name: `${service}: ${t("settings.sources.set-up")}`,
+          desc: t(source.blurb),
+          action: () => this.plugin.openConnect(source.id, () => this.refresh()),
+        },
+      ];
+    }
+    return [
+      {
+        name: `${service}: ${t("settings.sources.replace")}`,
+        desc: this.status(source),
+        action: () => this.plugin.openConnect(source.id, () => this.refresh()),
+      },
+      {
+        name: t("connect.startup"),
+        control: {
+          type: "toggle",
+          key: `${STARTUP_PREFIX}${source.id}`,
+          defaultValue: settings.sources[source.id]?.syncOnStartup ?? false,
+        },
+      },
+      {
+        name: `${service}: ${t("settings.sources.disconnect")}`,
+        action: () => void this.plugin.sources.disconnect(source.id).then(() => this.refresh()),
+      },
+    ];
+  }
+
+  /** Imperative rows for one service, for Obsidian before 1.13. */
+  private addSource(source: ActivitySource): void {
+    const { t, settings } = this.plugin;
+    const connected = this.isConnected(source);
+    const row = new Setting(this.containerEl)
+      .setName(t(source.name))
+      .setDesc(connected ? this.status(source) : t(source.blurb))
+      .addButton((button) =>
+        button
+          .setButtonText(t(connected ? "settings.sources.replace" : "settings.sources.set-up"))
+          .onClick(() => this.plugin.openConnect(source.id, () => this.refresh()))
+      );
+    if (!connected) return;
+    row.addButton((button) =>
+      button
+        .setButtonText(t("settings.sources.disconnect"))
+        .onClick(() => void this.plugin.sources.disconnect(source.id).then(() => this.refresh()))
+    );
+    new Setting(this.containerEl)
+      .setName(t("connect.startup"))
+      .addToggle((toggle) =>
+        toggle
+          .setValue(settings.sources[source.id]?.syncOnStartup ?? false)
+          .onChange((value) => void this.saveStartup(source.id, value))
+      );
+  }
+
+  private isConnected(source: ActivitySource): boolean {
+    return this.plugin.sources.connected().includes(source);
+  }
+
+  /** "Connected. Key expires 12 Mar 2027. Last sync 14 Dec 2026." */
+  private status(source: ActivitySource): string {
+    const { t, settings } = this.plugin;
+    const entry = settings.sources[source.id];
+    const day = (date: string) => moment(date).format("D MMM YYYY");
+    return [
+      t("settings.sources.connected"),
+      ...(entry?.expires ? [t("settings.sources.expires", { date: day(entry.expires) })] : []),
+      ...(entry?.syncedThrough
+        ? [t("settings.sources.synced", { date: day(entry.syncedThrough) })]
+        : []),
+    ].join(" ");
+  }
+
+  private async saveStartup(id: string, syncOnStartup: boolean): Promise<void> {
+    const { sources } = this.plugin.settings;
+    const entry = sources[id];
+    if (!entry) return;
+    await this.plugin.updateSettings({
+      sources: { ...sources, [id]: { ...entry, syncOnStartup } },
+    });
+  }
+
+  /** Redraws the tab after a service is connected or disconnected. */
+  private refresh(): void {
+    if (requireApiVersion("1.13.0")) this.update();
+    else this.display();
   }
 
   /** Writes edits still waiting on their debounce, so closing the tab loses nothing. */

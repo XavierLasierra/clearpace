@@ -17,16 +17,16 @@ export const en = {
   "week.status.partial": "Partial",
   "week.status.skipped": "Missed",
   "pace.explain.vdot":
-    "VDOT {vdot}: oxygen cost of race speed (-4.60 + 0.182258v + 0.000104v²) divided by the share of VO2max held for {minutes} min (Daniels and Gilbert).",
+    "Fitness score {vdot}: oxygen cost of race speed (-4.60 + 0.182258v + 0.000104v²) divided by the share of VO2max held for {minutes} min (Daniels and Gilbert).",
   "pace.explain.prediction":
-    "Time at which a {distance} race needs VDOT {vdot}, solving the Daniels and Gilbert equation.",
+    "Time at which a {distance} race needs fitness score {vdot}, solving the Daniels and Gilbert equation.",
   "pace.explain.riegel": "Riegel: {time} × ({to} ÷ {from})^1.06.",
   "pace.explain.paces":
-    "Paces at a share of VDOT {vdot}: easy 63–73%, threshold 88%, interval 97.5%, repetition 107%; marathon pace is the predicted marathon time.",
+    "Paces at a share of fitness score {vdot}: easy 63–73%, threshold 88%, interval 97.5%, repetition 107%; marathon pace is the predicted marathon time.",
   "load.explain.hr":
     "Load: hours × intensity² × 100, with intensity {intensity} from heart-rate reserve ({hr} bpm between resting {rest} and threshold {threshold}).",
   "load.explain.pace":
-    "Load: hours × intensity² × 100, with intensity {intensity} from the oxygen cost of your pace against threshold pace at VDOT {vdot}.",
+    "Load: hours × intensity² × 100, with intensity {intensity} from the oxygen cost of your pace against threshold pace at fitness score {vdot}.",
   "alert.spike":
     "{date}: {distance} is {percent}% longer than your longest run of the previous {days} days ({longest}).",
   "alert.volume": "{actual} run this week, {percent}% over the {planned} planned.",
@@ -42,10 +42,23 @@ export const en = {
   "alert.title.high": "High alert, week of {week}",
   "alert.acwr":
     "Load ratio, last 7 days against the last 28: {acwr}. For information only; it does not predict injury.",
-  "alert.recalculate-later":
-    "Recalculating the remaining weeks will come with the plan generator. For now you can keep the plan or edit sessions by hand.",
+  "alert.recalculate": "Recalculate remaining weeks",
+  "recalc.not-generated":
+    "Only plans made with New plan can be recalculated. Edit the sessions of this plan by hand.",
+  "recalc.no-fitness":
+    "Set a recent race under Settings → ClearPace first: the new weeks take their paces from it.",
+  "recalc.title": "Recalculate remaining weeks",
+  "recalc.summary":
+    "A new plan from {start} to the race: {weeks} weeks, starting at {volume} a week (your recent running or this week's plan, whichever is lower).",
+  "recalc.replace": "{count} planned sessions will move to the trash and be replaced.",
+  "recalc.keep":
+    "{count} sessions stay as they are: ones you ran, skipped, linked or changed. New sessions skip their days.",
+  "recalc.confirm": "Recalculate",
+  "recalc.cancel": "Cancel",
+  "recalc.done": "Plan recalculated: {removed} sessions replaced by {created}.",
+  "recalc.failed": "Recalculation stopped: {reason}",
   "alert.keep": "Keep plan",
-  "method.vdot": "VDOT paces (Daniels and Gilbert)",
+  "method.vdot": "Fitness score paces (Daniels and Gilbert equations)",
   "method.polarized": "Polarized (quality at interval pace and faster)",
   "method.pyramidal": "Pyramidal (adds threshold work)",
   "method.block": "Block periodization",
@@ -57,7 +70,7 @@ export const en = {
   "plan.input.weeks-short":
     "There are {weeks} whole weeks before the race; this plan needs at least {min}.",
   "plan.input.weeks-long": "There are {weeks} weeks before the race; plans go up to {max}.",
-  "plan.input.vdot": "Enter a recent race, or a VDOT between {min} and {max}.",
+  "plan.input.vdot": "Enter a recent race, or a fitness score between {min} and {max}.",
   "plan.input.volume": "Enter your weekly distance now, between {min} and {max} km.",
   "plan.input.volume-days":
     "{max} km a week is the most this plan spreads over {days} running days. Add running days.",
@@ -121,7 +134,7 @@ export const en = {
   "plan-new.fitness": "Your running now",
   "plan-new.recent-distance": "Recent race distance",
   "plan-new.recent-time": "Recent race time",
-  "plan-new.vdot": "VDOT {vdot}. Paces in the plan come from this.",
+  "plan-new.vdot": "Fitness score {vdot}. Paces in the plan come from this.",
   "plan-new.vdot-missing": "Enter a recent race time as mm:ss or h:mm:ss.",
   "plan-new.weekly": "Kilometres a week now",
   "plan-new.week": "Your week",
@@ -269,6 +282,11 @@ export const en = {
   "match.failed": "Matching stopped: {reason}",
   "match.failed-note": "Could not update {path}: {reason}",
   "match.no-plan": "No active plan to match workouts to. Import a plan first.",
+  "command.link-workout": "Link this workout to a session",
+  "command.unlink-workout": "Unlink this workout from the plan",
+  "link.choose": "Choose the session this run was for",
+  "link.no-sessions": "No session of an active plan within a week of this run.",
+  "link.saved": "Link saved. Session statuses update in a moment.",
   "distance.5k": "5K",
   "distance.10k": "10K",
   "distance.half": "Half marathon",

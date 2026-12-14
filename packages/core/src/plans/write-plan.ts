@@ -4,7 +4,8 @@ import type { NoteIndex } from "../vault/note-index";
 import { planNotePath, sessionNotePath, type VaultLayout, wikiLink } from "../vault/paths";
 import type { PlanNote, SessionNote } from "../vault/schema";
 import { createNote, type Store } from "../vault/store";
-import type { GeneratedPlan } from "./generate";
+import { hash53 } from "../activities/activity";
+import type { GeneratedPlan, GeneratedWeek } from "./generate";
 import { METHOD_NOTE_IDS, type MethodNoteId, methodNoteLink } from "./method-notes";
 import type { Phase } from "./methods";
 
@@ -71,14 +72,33 @@ export async function writeGeneratedPlan(
     }),
     "",
   ].join("\n");
-  const sessionFooter = t("plan.body.methods", { links: methods.join(" · ") });
   // Sessions first and the plan note last: if a write fails, no plan note claims the id, so
   // generating again is not blocked.
+  const created = await writeSessions(store, layout, plan, plan.weeks, t, dailyNote);
+  const planPath = await createNote(store, wanted, note, body);
+  return { planPath, created };
+}
+
+/**
+ * Writes the sessions of `weeks` as generated session notes, each with its fingerprint, and
+ * returns how many were written. Dates in `skipDates` get no session.
+ */
+export async function writeSessions(
+  store: Store,
+  layout: VaultLayout,
+  plan: GeneratedPlan,
+  weeks: readonly GeneratedWeek[],
+  t: Translate,
+  dailyNote?: (date: string) => string | undefined,
+  skipDates: ReadonlySet<string> = new Set()
+): Promise<number> {
+  const footer = t("plan.body.methods", { links: methodLinks(plan.method).join(" · ") });
   let created = 0;
-  for (const week of plan.weeks) {
+  for (const week of weeks) {
     for (const s of week.sessions) {
+      if (skipDates.has(s.date)) continue;
       const title = t(s.title.key, s.title.vars);
-      const session: SessionNote = {
+      const fields: SessionNote = {
         clearpace: 1,
         kind: "session",
         plan: plan.id,
@@ -99,13 +119,30 @@ export async function writeGeneratedPlan(
       const daily = dailyNote?.(s.date);
       const dailyLine =
         daily === undefined ? "" : `\n${t("daily.link", { link: wikiLink(daily) })}\n`;
-      const body = `${why}\n\n${sessionFooter}\n${dailyLine}`;
+      const body = `${why}\n\n${footer}\n${dailyLine}`;
+      const session = { ...fields, fingerprint: sessionFingerprint(fields, body) };
       await createNote(store, sessionNotePath(layout, plan.id, s.date, title), session, body);
       created++;
     }
   }
-  const planPath = await createNote(store, wanted, note, body);
-  return { planPath, created };
+  return created;
+}
+
+/**
+ * Hash of what a generated session says: its date, type, title, targets and body. Status,
+ * links and the fingerprint itself are left out, since matching changes them.
+ */
+export function sessionFingerprint(session: SessionNote, body: string): string {
+  const fields = [
+    session.date,
+    session.type,
+    session.title,
+    session.target_distance_m ?? null,
+    session.target_duration_s ?? null,
+    session.target_pace_min_s_per_km ?? null,
+    session.target_pace_max_s_per_km ?? null,
+  ];
+  return hash53(`${JSON.stringify(fields)}\n${body.trim()}`);
 }
 
 /** Links to the notes of the plan's methods ("block, polarized, vdot"), in that order. */

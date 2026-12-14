@@ -6,10 +6,12 @@ import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
 import { NewPlanService } from "@/plans/new-plan-service";
 import { PlanImportService } from "@/plans/plan-import-service";
+import { RecalculateService } from "@/plans/recalculate-service";
 import { SessionEditService } from "@/plans/session-edit-service";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { type ClearPaceSettings, profileFrom, readSettings } from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
+import { LinkService } from "@/tracking/link-service";
 import { MatchService } from "@/tracking/match-service";
 import { WeeklyReviewService } from "@/tracking/weekly-review-service";
 import { TrainingView, VIEW_ICON, VIEW_TYPE_TRAINING } from "@/views/training-view";
@@ -27,9 +29,11 @@ export default class ClearPacePlugin extends Plugin {
   readonly importer = new ImportService(this);
   readonly garmin = new GarminService(this);
   readonly matcher = new MatchService(this);
+  private readonly links = new LinkService(this);
   private readonly planImport = new PlanImportService(this);
   private readonly newPlan = new NewPlanService(this);
   private readonly sessionEdit = new SessionEditService(this);
+  private readonly recalc = new RecalculateService(this);
   private readonly weeklyReview = new WeeklyReviewService(this);
   private index: NoteIndex | null = null;
   private indexBuild: Promise<NoteIndex> | null = null;
@@ -94,6 +98,22 @@ export default class ClearPacePlugin extends Plugin {
       callback: () => void this.matcher.run(true),
     });
     this.addCommand({
+      id: "link-workout",
+      name: this.t("command.link-workout"),
+      checkCallback: (checking) =>
+        this.onActiveWorkout(checking, (path) => {
+          void this.links.chooseSession(path);
+        }),
+    });
+    this.addCommand({
+      id: "unlink-workout",
+      name: this.t("command.unlink-workout"),
+      checkCallback: (checking) =>
+        this.onActiveWorkout(checking, (path) => {
+          void this.links.unlink(path);
+        }),
+    });
+    this.addCommand({
       id: "sync-garmin",
       name: this.t("command.sync-garmin"),
       callback: () => void this.garmin.sync(),
@@ -133,6 +153,10 @@ export default class ClearPacePlugin extends Plugin {
 
   editSession(path: string): void {
     void this.sessionEdit.open(path);
+  }
+
+  recalculate(planId: string): void {
+    void this.recalc.open(planId);
   }
 
   /** "Keep plan" on an alert: nothing in the plan changes, the alert is not shown again. */
@@ -209,6 +233,14 @@ export default class ClearPacePlugin extends Plugin {
         }
       })
     );
+  }
+
+  /** Command check for the open note being a workout; runs `action` when not just checking. */
+  private onActiveWorkout(checking: boolean, action: (path: string) => void): boolean {
+    const file = this.app.workspace.getActiveFile();
+    if (!file || this.index?.get(file.path)?.kind !== "workout") return false;
+    if (!checking) action(file.path);
+    return true;
   }
 
   private async activateView(): Promise<void> {

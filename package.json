@@ -1,6 +1,7 @@
 {
   "name": "clearpace-workspace",
   "private": true,
+  "type": "module",
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@11.1.1",
   "engines": {
@@ -10,9 +11,10 @@
   "scripts": {
     "dev": "pnpm --filter obsidian-plugin dev",
     "build": "pnpm -r --if-present run build",
+    "dev-vault": "node --experimental-strip-types scripts/dev-vault.mjs",
     "test": "pnpm -r --if-present run test",
     "lint": "eslint .",
-    "typecheck": "pnpm -r --if-present run typecheck",
+    "typecheck": "pnpm -r --if-present run typecheck && tsc -p scripts/tsconfig.json",
     "format": "prettier --write .",
     "prepare": "husky",
     "format:check": "prettier --check ."

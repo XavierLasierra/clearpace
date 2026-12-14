@@ -91,7 +91,7 @@ export class MethodRegistry {
 
 export const vdotPaces: PaceModel = {
   kind: "pace",
-  id: "vdot",
+  id: "fitness-score",
   name: "method.vdot",
   paces: (vdot) => trainingPaces(vdot).value,
   raceTime_s: (vdot, distance_m) => predictRaceTime(vdot, distance_m).value,

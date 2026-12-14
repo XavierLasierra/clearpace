@@ -9,9 +9,9 @@ ClearPace makes a race plan from a few answers, with no AI (vault decisions D-00
 | Race distance and date | 5K, 10K, half marathon, marathon                                                                      |
 | Start date             | The plan starts on the first day of the first whole week that ends on the race's weekday              |
 | Plan length            | At least 6 weeks (5K, 10K), 8 (half) or 12 (marathon), at most 30                                     |
-| Fitness                | VDOT from a recent race (see `docs/plan-rules.md`), 20 to 90                                          |
+| Fitness                | Fitness score from a recent race (see `docs/plan-rules.md`), 20 to 90                                 |
 | Weekly distance now    | From 5, 8, 12 or 20 km up; at least 2 km a running day; at most running days × the long-run cap below |
-| Goal time              | Optional, stored in the plan note only; paces come from VDOT                                          |
+| Goal time              | Optional, stored in the plan note only; paces come from fitness score                                 |
 | Running days a week    | 3 to 7                                                                                                |
 | Hard sessions a week   | 0 to 2                                                                                                |
 | Intensity model        | Polarized or pyramidal                                                                                |
@@ -20,7 +20,7 @@ ClearPace makes a race plan from a few answers, with no AI (vault decisions D-00
 
 Each layer is a method in an internal registry, so new methods plug in later (D-006).
 
-- **Pace, VDOT.** Easy, marathon, threshold, interval and repetition paces from the Daniels and Gilbert equations. Quality sessions get the pace ± 3 s/km, and tempo runs get marathon pace ± 5 s/km. Easy and long runs get the easy range. The race gets the predicted race pace.
+- **Pace, fitness score.** Easy, marathon, threshold, interval and repetition paces from the Daniels and Gilbert (1979) equations. Quality sessions get the pace ± 3 s/km, and tempo runs get marathon pace ± 5 s/km. Easy and long runs get the easy range. The race gets the predicted race pace.
 - **Intensity, polarized or pyramidal.** These choose the quality sessions of each phase. Polarized keeps them at interval and repetition pace. Pyramidal adds threshold work. Marathon plans in both models use a marathon-pace run for race-specific work, the one moderate-intensity session. The generator chooses session types only; it does not enforce an 80/20 split of time. A 2024 meta-analysis of 17 studies found polarized training improved VO2peak more, mostly in programmes under 12 weeks, with no advantage in other performance measures (Oliveira, Boppre and Fonseca, Sports Medicine, 2024, https://doi.org/10.1007/s40279-024-02034-z).
 
   | Phase    | Polarized                                                                   | Pyramidal                                  |
@@ -49,12 +49,12 @@ A week's volume is split by weight: easy 1, quality 1.2, long run 2. No run take
 ## Checks
 
 - Property test: 1,000 random valid inputs, on every race weekday, a quarter of them at the volume limit for their running days. Each plan passes every safety rule in `docs/plan-rules.md` with no warning, and no week would raise the week-to-week ramp alert if run as planned.
-- Reference inputs: for each Hal Higdon novice plan and the owner's half marathon plan, the generator is given the same race, length and first-week volume. Its peak week must land within 25% of the reference plan's peak. Today it is 0.85 to 1.10.
+- Sample plan inputs: for each of the four made-up sample plans in `packages/core/src/testing/reference-plans.ts`, the generator is given the same race, length, first-week volume, running days and hard sessions. Its peak week must land within 25% of the sample plan's peak.
 
 ## Method notes
 
-The first generated plan also copies six notes into `<root>/Methods/`: VDOT paces, polarized training, pyramidal training, block periodization, the safety rules in plain language, and a "not medical advice" note. Each explains the method, its rules, what the evidence says and its limits, with sources. The plan note links to all of them; each session note links to the notes of its plan's methods. A note that is already there is never overwritten, so they can be edited. They are English only for now, because their titles are the link targets. Their text is in `packages/core/src/plans/method-notes.ts`.
+The first generated plan also copies six notes into `<root>/Methods/`: fitness score paces, polarized training, pyramidal training, block periodization, the safety rules in plain language, and a "not medical advice" note. Each explains the method, its rules, what the evidence says and its limits, with sources. The plan note links to all of them; each session note links to the notes of its plan's methods. A note that is already there is never overwritten, so they can be edited. They are English only for now, because their titles are the link targets. Their text is in `packages/core/src/plans/method-notes.ts`.
 
 ## Writing to the vault
 
-The generator writes one plan note (`authored: generated`, `method: block, polarized, vdot`) with a week-by-week overview, plus one session note per session. Each session note has its target distance and pace range, and its body explains the session and the phase. A plan with the same name is never overwritten. Session notes are written first and the plan note last, so a failed write never blocks generating again.
+The generator writes one plan note (`authored: generated`, `method: block, polarized, fitness-score`) with a week-by-week overview, plus one session note per session. Each session note has its target distance and pace range, and its body explains the session and the phase. A plan with the same name is never overwritten. Session notes are written first and the plan note last, so a failed write never blocks generating again.

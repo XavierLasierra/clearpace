@@ -12,10 +12,12 @@ interface AlertCardProps {
   alert: WeekAlert & { level: AlertLevel };
   t: Translate;
   onKeep: () => void;
+  /** Present when the plan can be recalculated (a generated plan). */
+  onRecalculate?: () => void;
 }
 
 /** One week's drift alert: its level, every reason, and the choice to keep the plan. */
-export function AlertCard({ alert, t, onKeep }: AlertCardProps) {
+export function AlertCard({ alert, t, onKeep, onRecalculate }: AlertCardProps) {
   const titleId = useId();
   return (
     <section
@@ -33,10 +35,14 @@ export function AlertCard({ alert, t, onKeep }: AlertCardProps) {
       {alert.acwr !== undefined && (
         <p className="clearpace-panel__muted">{t("alert.acwr", { acwr: alert.acwr })}</p>
       )}
-      <p className="clearpace-panel__muted">{t("alert.recalculate-later")}</p>
       <button type="button" aria-describedby={titleId} onClick={onKeep}>
         {t("alert.keep")}
       </button>
+      {onRecalculate && (
+        <button type="button" aria-describedby={titleId} onClick={onRecalculate}>
+          {t("alert.recalculate")}
+        </button>
+      )}
     </section>
   );
 }

@@ -44,6 +44,7 @@ export class TrainingView extends ItemView {
           t={this.plugin.t}
           onOpen={(path) => void this.app.workspace.openLinkText(path, "", false)}
           onKeep={(id) => void this.plugin.keepPlan(id)}
+          onRecalculate={(planId) => this.plugin.recalculate(planId)}
           onNewPlan={() => this.plugin.openNewPlan()}
           onEdit={(path) => this.plugin.editSession(path)}
         />

@@ -8,7 +8,7 @@ import type { Store } from "../vault/store";
  * file name. Numbers in the text are checked against the code in method-notes.test.ts.
  */
 export const METHOD_NOTE_IDS = [
-  "vdot",
+  "fitness-score",
   "polarized",
   "pyramidal",
   "block",
@@ -30,27 +30,28 @@ const DISCLAIMER_TITLE = "ClearPace - Not medical advice";
 const DISCLAIMER_LINK = `[[${DISCLAIMER_TITLE}]]`;
 
 export const METHOD_NOTES: Readonly<Record<MethodNoteId, MethodNote>> = {
-  vdot: {
-    id: "vdot",
-    title: "ClearPace - VDOT paces",
-    body: `# VDOT paces
+  "fitness-score": {
+    id: "fitness-score",
+    title: "ClearPace - Fitness score paces",
+    body: `# Fitness score paces
 
-**What it is.** VDOT is a single fitness number worked out from a recent race. ClearPace uses it to set training paces and to predict race times. It comes from the equations Jack Daniels and Jimmy Gilbert published in 1979, not from the copyrighted tables in Daniels' books.
+**What it is.** The fitness score is a single number worked out from a recent race. ClearPace uses it to set training paces and to predict race times. It comes from the equations Jack Daniels and Jimmy Gilbert published in 1979, not from copyrighted tables in books.
 
 **The formulas.**
 
 - Oxygen cost of running at speed *v* (metres per minute): VO2 = −4.60 + 0.182258·v + 0.000104·v²
 - Share of VO2max you can hold for *t* minutes: 0.8 + 0.1894393·e^(−0.012778·t) + 0.2989558·e^(−0.1932605·t)
-- VDOT = oxygen cost of the race pace ÷ that share.
+- Fitness score = oxygen cost of the race pace ÷ that share.
 
-**Training paces** are speeds whose oxygen cost is a share of VDOT: easy about 63–73%, threshold 88%, interval 97.5% (roughly 3K to 5K race pace), repetition 107%. Marathon pace is the predicted marathon pace. Race predictions solve the same equations for time.
+**Training paces** are speeds whose oxygen cost is a share of the fitness score: easy about 63–73%, threshold 88%, interval 97.5% (roughly 3K to 5K race pace), repetition 107%. Marathon pace is the predicted marathon pace. Race predictions solve the same equations for time. The pace shares are ClearPace's own settings, close to widely used coaching pace charts; they are not a trial result.
 
-**What the evidence says, and the limits.** In ClearPace's tests, VDOT from 5K to marathon results matches Daniels' published values within 0.15 for VDOT 30 to 75; outside that range it is not checked. The predictions assume you trained for the distance: a fast 5K predicts a marathon time that most people only reach with the long runs to match. Heat, hills and fatigue slow every pace. Update your recent race after a new result.
+**What the evidence says, and the limits.** In ClearPace's tests, race predictions and fitness scores round-trip within 0.01 for scores 30 to 75 across 5K to marathon distances, and match an independent solver of the 1979 equations; outside that range they are not checked. The predictions assume you trained for the distance: a fast 5K predicts a marathon time that most people only reach with the long runs to match. Heat, hills and fatigue slow every pace. Update your recent race after a new result.
+
+VDOT is a trademark of The Run SMART Project. ClearPace is not affiliated with it; its fitness score uses the equations Daniels and Gilbert published in 1979.
 
 **Sources.**
 
 - Daniels J, Gilbert J. *Oxygen Power: Performance Tables for Distance Runners.* 1979.
-- Daniels J. *Daniels' Running Formula.* Human Kinetics.
 
 ${DISCLAIMER_LINK}
 `,
@@ -64,13 +65,13 @@ ${DISCLAIMER_LINK}
 
 **How ClearPace uses it.** Base weeks have short repetitions, build weeks intervals and repetitions, and race-specific weeks intervals plus repetitions. Marathon plans swap the repetitions in race-specific weeks for a marathon-pace run, because marathon pace is the race itself. ClearPace chooses the session types; it does not measure or enforce an 80/20 split of your time.
 
-**What the evidence says, and the limits.** A 2024 meta-analysis of 17 studies found polarized training improved VO2peak more than other distributions, mostly in programmes under 12 weeks, with no advantage in other performance measures (Oliveira et al., 2024). Most studies are short and use trained athletes rather than recreational runners.
+**What the evidence says, and the limits.** A 9-week trial in well-trained endurance athletes found larger gains with polarized training than with threshold, high-intensity or high-volume training (Stöggl and Sperlich, 2014). A 2024 meta-analysis of 17 studies found polarized training improved VO2peak more than other distributions, mostly in programmes under 12 weeks and in higher-level athletes, with no advantage in time trials or other performance measures (Oliveira et al., 2024). Most studies are short and use trained athletes rather than recreational runners.
 
 **Sources.**
 
 - Seiler S. What is best practice for training intensity and duration distribution in endurance athletes? *Int J Sports Physiol Perform.* 2010;5(3):276–91.
 - Stöggl T, Sperlich B. Polarized training has greater impact on key endurance variables than threshold, high intensity, or high volume training. *Front Physiol.* 2014;5:33.
-- Oliveira PS, Boppre G, Fonseca H. Comparison of polarized versus other types of endurance training intensity distribution on athletes' endurance performance: a systematic review with meta-analysis. *Sports Med.* 2024. https://doi.org/10.1007/s40279-024-02034-z
+- Oliveira PS, Boppre G, Fonseca H. Comparison of polarized versus other types of endurance training intensity distribution on athletes' endurance performance: a systematic review with meta-analysis. *Sports Med.* 2024;54:2071–95. https://doi.org/10.1007/s40279-024-02034-z
 
 ${DISCLAIMER_LINK}
 `,
@@ -80,7 +81,7 @@ ${DISCLAIMER_LINK}
     title: "ClearPace - Pyramidal training",
     body: `# Pyramidal training
 
-**What it is.** Most running is easy, less is at threshold ("comfortably hard"), and the least is at interval pace and faster. The time shrinks as intensity rises, like a pyramid. Both pyramidal and polarized distributions are reported among highly trained distance runners (Casado et al., 2022).
+**What it is.** Most running is easy, less is at threshold ("comfortably hard"), and the least is at interval pace and faster. The time shrinks as intensity rises, like a pyramid. A review of highly trained and elite distance runners found most train this way, with polarized training more common among 1500 m runners and in the competition period (Casado et al., 2022).
 
 **How ClearPace uses it.** Base weeks have a fartlek by feel. Build weeks have a threshold run and intervals. Race-specific weeks have the session closest to the race (intervals for 5K and 10K, threshold for the half, a marathon-pace run for the marathon) plus threshold or intervals.
 
@@ -89,7 +90,7 @@ ${DISCLAIMER_LINK}
 **Sources.**
 
 - Casado A, González-Mohíno F, González-Ravé JM, Foster C. Training periodization, methods, intensity distribution, and volume in highly trained and elite distance runners: a systematic review. *Int J Sports Physiol Perform.* 2022;17(6):820–33.
-- Oliveira PS, Boppre G, Fonseca H. *Sports Med.* 2024. https://doi.org/10.1007/s40279-024-02034-z
+- Oliveira PS, Boppre G, Fonseca H. *Sports Med.* 2024;54:2071–95. https://doi.org/10.1007/s40279-024-02034-z
 
 ${DISCLAIMER_LINK}
 `,
@@ -109,7 +110,7 @@ ${DISCLAIMER_LINK}
 - Peak volume is capped by race distance and by your running days, and never set below what you run now.
 - The taper is 2 weeks (70% then 40% of the peak week, a mean cut of 45%) for 5K to half marathon, and 3 weeks (75%, 55%, 35%) for the marathon, keeping one quality session a week.
 
-**What the evidence says, and the limits.** A meta-analysis across endurance sports found the best performance gains with a taper of about 2 weeks that cuts volume by 41–60% and keeps intensity (Bosquet et al., 2007). Lighter weeks every few weeks are a coaching convention, not a trial result. No single growth rate is proven to prevent injury.
+**What the evidence says, and the limits.** A meta-analysis across endurance sports found the best performance gains with a taper of about 2 weeks that cuts volume by 41–60% and keeps intensity (Bosquet et al., 2007). A 2023 meta-analysis of 14 studies agreed: up to 3 weeks, volume cut by 41–60%, intensity and frequency kept (Wang et al., 2023). Lighter weeks every few weeks are a coaching convention, not a trial result. No single growth rate is proven to prevent injury.
 
 **Sources.**
 
@@ -128,7 +129,7 @@ ClearPace's plan generator builds every plan within these rules. A rule has two 
 
 - **Weekly volume.** Warning when a week is more than 10% and more than 5 km above the highest week before it; failure above 30% and 10 km. The evidence is weak: the "10% rule" has not been shown to prevent injuries (Buist et al., 2008), and in novices only some injury types were more common after increases above 30% over two weeks (Nielsen et al., 2014).
 - **Lighter weeks.** In plans of 12 weeks or more, no more than 5 weeks in a row without a week at least 8% below the highest so far.
-- **Long-run share.** Warning when the long run is over 35% of the week, failure over 55%. Daniels and the Hansons advise about 25–30%; low-volume beginner plans often go higher.
+- **Long-run share.** Warning when the long run is over 35% of the week, failure over 55%. High-volume coaching guidelines often advise about 25–30%; low-volume beginner plans often go higher.
 - **Hard sessions.** Warning above 2 a week, failure above 3, and a warning for two on consecutive days. The limit of 2 is ClearPace's own rule of thumb, not a trial result. Fartleks, tests and races count as hard.
 - **Taper.** 1–2 weeks for 5K to half marathon and 2–3 for the marathon, with a mean cut of 41–60% from the peak week (Bosquet et al., 2007).
 
@@ -169,7 +170,7 @@ export function methodNotePath(layout: VaultLayout, id: MethodNoteId): string {
   return joinPath(layout.root, METHODS_FOLDER, `${safeFileName(METHOD_NOTES[id].title)}.md`);
 }
 
-/** The wikilink to a method note, e.g. "[[ClearPace - VDOT paces]]". */
+/** The wikilink to a method note, e.g. "[[ClearPace - Fitness score paces]]". */
 export function methodNoteLink(id: MethodNoteId): string {
   return `[[${METHOD_NOTES[id].title}]]`;
 }

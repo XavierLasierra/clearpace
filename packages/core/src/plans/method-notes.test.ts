@@ -35,7 +35,7 @@ describe("method notes", () => {
   });
 
   it("cite sources wherever they make claims", () => {
-    for (const id of ["vdot", "polarized", "pyramidal", "block", "safety"] as const) {
+    for (const id of ["fitness-score", "polarized", "pyramidal", "block", "safety"] as const) {
       expect(METHOD_NOTES[id].body).toContain("**Sources.**");
     }
   });
@@ -59,7 +59,9 @@ describe("method notes", () => {
     await store.create(methodNotePath(layout, "safety"), "My own notes");
     expect(await writeMethodNotes(store, layout)).toBe(METHOD_NOTE_IDS.length - 1);
     expect(store.notes.get(methodNotePath(layout, "safety"))?.body).toBe("My own notes");
-    expect(store.notes.get(methodNotePath(layout, "vdot"))?.body).toBe(METHOD_NOTES.vdot.body);
+    expect(store.notes.get(methodNotePath(layout, "fitness-score"))?.body).toBe(
+      METHOD_NOTES["fitness-score"].body
+    );
     expect(await writeMethodNotes(store, layout)).toBe(0);
   });
 });

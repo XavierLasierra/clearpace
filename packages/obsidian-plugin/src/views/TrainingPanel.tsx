@@ -13,6 +13,7 @@ interface TrainingPanelProps {
   t: Translate;
   onOpen: (path: string) => void;
   onKeep: (alertId: string) => void;
+  onRecalculate: (planId: string) => void;
   onNewPlan: () => void;
   onEdit: (path: string) => void;
 }
@@ -23,11 +24,17 @@ export function TrainingPanel({
   t,
   onOpen,
   onKeep,
+  onRecalculate,
   onNewPlan,
   onEdit,
 }: TrainingPanelProps) {
   const snapshot = useSyncExternalStore(state.subscribe, state.getSnapshot);
   const [mode, setMode] = useState<"week" | "plan">("week");
+  // Only generated plans can be recalculated; a hand-written plan is the user's to change.
+  const recalcPlan =
+    snapshot.status === "ready" && snapshot.week?.plan.authored === "generated"
+      ? snapshot.week.plan.id
+      : undefined;
 
   return (
     <section className="clearpace-panel">
@@ -56,7 +63,13 @@ export function TrainingPanel({
             </p>
           )}
           {snapshot.alerts.map((alert) => (
-            <AlertCard key={alert.id} alert={alert} t={t} onKeep={() => onKeep(alert.id)} />
+            <AlertCard
+              key={alert.id}
+              alert={alert}
+              t={t}
+              onKeep={() => onKeep(alert.id)}
+              {...(recalcPlan ? { onRecalculate: () => onRecalculate(recalcPlan) } : {})}
+            />
           ))}
           {snapshot.week ? (
             <>

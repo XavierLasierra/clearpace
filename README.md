@@ -16,7 +16,7 @@ VDOT is a trademark of The Run SMART Project. ClearPace is not affiliated with i
 
 1. **Set your profile.** Under **Settings → ClearPace**, enter a recent race and its time, which set your training paces, and optionally your heart rates.
 2. **Make a plan.** Run **New plan** from the command palette or the training view. Pick the race, its date, your days per week and your current weekly volume, check the preview, and create it. ClearPace writes a plan note and one note per session, each saying why it is there. Plans you wrote yourself can be imported too (see [docs/vault-format.md](docs/vault-format.md)).
-3. **Add your runs.** Import FIT, GPX or ZIP files with **Import activity files**, or connect Garmin (see "Network use" below). Each run becomes a workout note.
+3. **Add your runs.** Press **Import runs** at the top of the training view, drop FIT, GPX or ZIP files into the `ClearPace/Import` folder (they are imported automatically), or connect Garmin and press **Sync Garmin** (see "Network use" below). Each run becomes a workout note.
 4. **Follow along.** Open the training view: **This week** shows today's session and how the week is going, and **Whole plan** shows every week with its volume. ClearPace pairs your runs with sessions on its own, and warns you when training drifts from the plan.
 5. **Adjust.** Use **Edit** on a session to move, swap, skip or change it. ClearPace tells you if the change breaks a safety rule, with the reason, but never stops you.
 6. **Reflect.** **Create weekly review** writes a note with planned against done and room for how the week felt. With the Daily notes core plugin on, sessions and workouts link to their day.

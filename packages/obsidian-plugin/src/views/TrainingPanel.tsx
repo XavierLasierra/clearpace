@@ -9,10 +9,14 @@ const MAX_PROBLEMS_SHOWN = 5;
 
 interface TrainingPanelProps {
   state: IndexState;
-  root: string;
   t: Translate;
   onOpen: (path: string) => void;
   onKeep: (alertId: string) => void;
+  /** Vault folder watched for activity files, shown so users know where to drop them. */
+  importFolder: string;
+  onImport: () => void;
+  /** Present once a Garmin key is set. */
+  onSyncGarmin?: (() => void) | undefined;
   onRecalculate: (planId: string) => void;
   onNewPlan: () => void;
   onEdit: (path: string) => void;
@@ -20,8 +24,10 @@ interface TrainingPanelProps {
 
 export function TrainingPanel({
   state,
-  root,
   t,
+  importFolder,
+  onImport,
+  onSyncGarmin,
   onOpen,
   onKeep,
   onRecalculate,
@@ -39,6 +45,16 @@ export function TrainingPanel({
   return (
     <section className="clearpace-panel">
       <h2 className="clearpace-panel__title">{t("view.title")}</h2>
+      <div className="clearpace-panel__actions" role="group" aria-label={t("view.actions")}>
+        <button type="button" onClick={onImport}>
+          {t("view.import")}
+        </button>
+        {onSyncGarmin && (
+          <button type="button" onClick={onSyncGarmin}>
+            {t("view.sync-garmin")}
+          </button>
+        )}
+      </div>
       {snapshot.status === "loading" && (
         <p className="clearpace-panel__muted" role="status">
           {t("view.loading")}
@@ -52,7 +68,7 @@ export function TrainingPanel({
       {snapshot.status === "ready" && (
         <>
           {snapshot.plans + snapshot.sessions + snapshot.workouts === 0 ? (
-            <p className="clearpace-panel__muted">{t("view.empty", { root })}</p>
+            <p className="clearpace-panel__muted">{t("view.empty", { folder: importFolder })}</p>
           ) : (
             <p className="clearpace-panel__summary">
               {t("view.summary", {

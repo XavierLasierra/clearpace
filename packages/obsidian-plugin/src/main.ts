@@ -141,10 +141,9 @@ export default class ClearPacePlugin extends Plugin {
     this.settings = readSettings({ ...this.settings, ...changes });
     await this.saveData(this.settings);
     this.indexState.refresh();
-    if (this.settings.root !== previousRoot) {
-      this.rerenderViews();
-      await this.rebuildIndex(false);
-    }
+    // The view shows the import folder and the Garmin button, which follow settings.
+    this.rerenderViews();
+    if (this.settings.root !== previousRoot) await this.rebuildIndex(false);
   }
 
   openNewPlan(): void {

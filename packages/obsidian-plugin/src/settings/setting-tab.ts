@@ -16,6 +16,7 @@ import {
   DEFAULT_SETTINGS,
   HR_MAX_BPM,
   HR_MIN_BPM,
+  importFolder,
   isHeartRate,
   INTENSITY_IDS,
   INTENSITY_LABEL,
@@ -103,6 +104,11 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     });
     return [
       {
+        name: t("settings.import.name"),
+        desc: t("settings.import.desc", { folder: importFolder(this.plugin.settings) }),
+        action: () => this.plugin.importer.pickFiles(),
+      },
+      {
         name: t("settings.root.name"),
         desc: t("settings.root.desc"),
         control: { type: "folder", key: "root", defaultValue: DEFAULT_ROOT },
@@ -189,6 +195,15 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     const { t, settings } = this.plugin;
     containerEl.empty();
 
+    new Setting(containerEl)
+      .setName(t("settings.import.name"))
+      .setDesc(t("settings.import.desc", { folder: importFolder(settings) }))
+      .addButton((button) =>
+        button
+          .setButtonText(t("settings.import.button"))
+          .setCta()
+          .onClick(() => this.plugin.importer.pickFiles())
+      );
     new Setting(containerEl)
       .setName(t("settings.root.name"))
       .setDesc(t("settings.root.desc"))

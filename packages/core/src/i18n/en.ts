@@ -2,7 +2,15 @@
 export const en = {
   "view.title": "Training",
   "view.loading": "Reading your training notes…",
-  "view.empty": "No ClearPace notes yet in {root}.",
+  "view.empty":
+    "No runs or plans yet. Import your runs, sync Garmin, or drop .fit, .gpx or .zip files into {folder}: they are imported automatically.",
+  "view.import": "Import runs",
+  "view.sync-garmin": "Sync Garmin",
+  "view.actions": "Add runs",
+  "settings.import.name": "Import runs",
+  "settings.import.desc":
+    "Pick .fit, .gpx or .zip files. Files dropped into {folder} are imported automatically.",
+  "settings.import.button": "Choose files",
   "view.summary": "Plans: {plans} · Sessions: {sessions} · Workouts: {workouts}",
   "view.problem.invalid": "{path}: {issues}",
   "view.problem.unsupported-version":

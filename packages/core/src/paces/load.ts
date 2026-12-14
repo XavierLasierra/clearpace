@@ -1,5 +1,5 @@
 import { SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "../units/units";
-import type { PlanNote, WorkoutNote } from "../vault/schema";
+import type { PlanNote, ActivityNote } from "../vault/schema";
 import { type Explained, THRESHOLD_SHARE, vdotFromRace, vo2Cost } from "./vdot";
 
 /** What the runner told ClearPace; any field may be missing. */
@@ -44,7 +44,7 @@ const LOAD_PER_THRESHOLD_HOUR = 100;
 const ONE_DECIMAL = 10;
 const TWO_DECIMALS = 100;
 
-type LoadInput = Pick<WorkoutNote, "duration_s" | "distance_m" | "hr_avg_bpm">;
+type LoadInput = Pick<ActivityNote, "duration_s" | "distance_m" | "hr_avg_bpm">;
 
 /**
  * Training load of one run (D-016): hours × IF² × 100. IF comes from heart-rate reserve when
@@ -52,29 +52,29 @@ type LoadInput = Pick<WorkoutNote, "duration_s" | "distance_m" | "hr_avg_bpm">;
  * otherwise from the oxygen cost of the average pace against threshold pace (VDOT). Undefined
  * when neither is possible.
  */
-export function workoutLoad(
-  workout: LoadInput,
+export function activityLoad(
+  activity: LoadInput,
   profile: RunnerProfile
 ): Explained<number> | undefined {
-  const hours = workout.duration_s / SECONDS_PER_HOUR;
+  const hours = activity.duration_s / SECONDS_PER_HOUR;
   if (!Number.isFinite(hours) || hours <= 0) return undefined;
 
   const { hr_rest_bpm: rest, hr_threshold_bpm: threshold } = profile;
   if (
-    workout.hr_avg_bpm !== undefined &&
-    Number.isFinite(workout.hr_avg_bpm) &&
+    activity.hr_avg_bpm !== undefined &&
+    Number.isFinite(activity.hr_avg_bpm) &&
     rest &&
     threshold &&
     threshold > rest
   ) {
-    const intensity = Math.max(0, (workout.hr_avg_bpm - rest) / (threshold - rest));
+    const intensity = Math.max(0, (activity.hr_avg_bpm - rest) / (threshold - rest));
     return {
       value: score(hours, intensity),
       explain: {
         key: "load.explain.hr",
         vars: {
           intensity: roundTo(intensity, TWO_DECIMALS),
-          hr: workout.hr_avg_bpm,
+          hr: activity.hr_avg_bpm,
           rest,
           threshold,
         },
@@ -83,8 +83,8 @@ export function workoutLoad(
   }
 
   const { vdot } = profile;
-  if (vdot && vdot > 0 && workout.distance_m > 0) {
-    const speed = workout.distance_m / (workout.duration_s / SECONDS_PER_MINUTE);
+  if (vdot && vdot > 0 && activity.distance_m > 0) {
+    const speed = activity.distance_m / (activity.duration_s / SECONDS_PER_MINUTE);
     if (!Number.isFinite(speed) || speed <= 0) return undefined;
     // At threshold pace the oxygen cost is THRESHOLD_SHARE × VDOT by definition.
     const intensity = Math.max(0, vo2Cost(speed) / (THRESHOLD_SHARE * vdot));

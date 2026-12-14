@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "../i18n/translator";
 import { trainingPaces } from "../paces/vdot";
-import { session, workout } from "../testing/fixtures";
-import type { SessionNote, WorkoutNote } from "../vault/schema";
+import { session, activity } from "../testing/fixtures";
+import type { SessionNote, ActivityNote } from "../vault/schema";
 import { type AlertInput, weekAlert } from "./alerts";
-import { type Entry, matchWorkouts } from "./match";
+import { type Entry, matchActivities } from "./match";
 
 const WEEK = "2026-12-14";
 const PLAN = session.plan;
@@ -14,22 +14,22 @@ const s = (date: string, changes: Partial<SessionNote> = {}): Entry<SessionNote>
   `CP/Plans/${PLAN}/${date} ${++n}.md`,
   { ...session, date, type: "easy", target_distance_m: 10000, ...changes },
 ];
-const w = (date: string, km: number, changes: Partial<WorkoutNote> = {}): Entry<WorkoutNote> => {
-  const { session: _link, ...rest } = workout;
+const w = (date: string, km: number, changes: Partial<ActivityNote> = {}): Entry<ActivityNote> => {
+  const { session: _link, ...rest } = activity;
   return [
-    `CP/Workouts/${date} ${++n}.md`,
+    `CP/Activities/${date} ${++n}.md`,
     { ...rest, date, distance_m: km * 1000, pace_s_per_km: 330, hr_avg_bpm: 140, ...changes },
   ];
 };
 
 function alert(
   sessions: Entry<SessionNote>[],
-  workouts: Entry<WorkoutNote>[],
+  activities: Entry<ActivityNote>[],
   extra: Partial<AlertInput> = {},
   today = "2026-12-21"
 ) {
-  const match = matchWorkouts({ sessions, workouts, planIds: new Set([PLAN]), today });
-  return weekAlert({ match, workouts, today, ...extra }, WEEK);
+  const match = matchActivities({ sessions, activities, planIds: new Set([PLAN]), today });
+  return weekAlert({ match, activities, today, ...extra }, WEEK);
 }
 const kinds = (a: ReturnType<typeof weekAlert>) => a.signals.map((x) => [x.kind, x.level]);
 

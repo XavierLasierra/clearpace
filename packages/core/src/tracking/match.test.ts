@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { plan, session, workout } from "../testing/fixtures";
+import { plan, session, activity } from "../testing/fixtures";
 import { MemoryStore } from "../testing/memory-store";
 import { parseFrontmatter } from "../vault/frontmatter";
-import type { SessionNote, WorkoutNote } from "../vault/schema";
+import type { SessionNote, ActivityNote } from "../vault/schema";
 import {
   activePlanIds,
   applyMatchPatches,
@@ -10,7 +10,7 @@ import {
   linkTarget,
   type MatchInput,
   matchPatches,
-  matchWorkouts,
+  matchActivities,
   noteLink,
 } from "./match";
 
@@ -21,19 +21,19 @@ const s = (name: string, changes: Partial<SessionNote>): Entry<SessionNote> => [
   `CP/Plans/${PLAN}/${name}.md`,
   { ...session, ...changes },
 ];
-const w = (name: string, changes: Partial<WorkoutNote>): Entry<WorkoutNote> => {
-  const { session: _link, ...rest } = workout;
-  return [`CP/Workouts/2026/${name}.md`, { ...rest, ...changes }];
+const w = (name: string, changes: Partial<ActivityNote>): Entry<ActivityNote> => {
+  const { session: _link, ...rest } = activity;
+  return [`CP/Activities/2026/${name}.md`, { ...rest, ...changes }];
 };
 
 function input(
   sessions: Entry<SessionNote>[],
-  workouts: Entry<WorkoutNote>[],
+  activities: Entry<ActivityNote>[],
   vault: readonly string[] = []
 ): MatchInput {
   // The vault holds the indexed notes plus `vault`, names given as link targets.
   const known = new Set([
-    ...[...sessions, ...workouts].flatMap(([path]) => {
+    ...[...sessions, ...activities].flatMap(([path]) => {
       const stem = path.replace(/\.md$/, "");
       return [stem, stem.slice(stem.lastIndexOf("/") + 1)];
     }),
@@ -41,7 +41,7 @@ function input(
   ]);
   return {
     sessions,
-    workouts,
+    activities,
     planIds: new Set([PLAN]),
     today: TODAY,
     noteExists: (target) => known.has(target),
@@ -50,8 +50,8 @@ function input(
 
 describe("links", () => {
   it("writes full-path links and reads aliases, headings and extensions", () => {
-    expect(noteLink("CP/Workouts/2026/Run.md")).toBe("[[CP/Workouts/2026/Run]]");
-    expect(linkTarget("[[CP/Workouts/2026/Run|my run]]")).toBe("CP/Workouts/2026/Run");
+    expect(noteLink("CP/Activities/2026/Run.md")).toBe("[[CP/Activities/2026/Run]]");
+    expect(linkTarget("[[CP/Activities/2026/Run|my run]]")).toBe("CP/Activities/2026/Run");
     expect(linkTarget("[[Run.md#Laps]]")).toBe("Run");
     expect(linkTarget("Run")).toBe("Run");
   });
@@ -65,18 +65,18 @@ describe("activePlanIds", () => {
   });
 });
 
-describe("matchWorkouts", () => {
-  it("pairs a workout with the same-day session closest to its target", () => {
+describe("matchActivities", () => {
+  it("pairs an activity with the same-day session closest to its target", () => {
     const sessions = [
       s("a easy", { date: "2026-12-15", type: "easy", target_distance_m: 6000 }),
       s("b long", { date: "2026-12-15", type: "long", target_distance_m: 18000 }),
     ];
-    const workouts = [w("run", { date: "2026-12-15", distance_m: 17500 })];
-    const result = matchWorkouts(input(sessions, workouts));
+    const activities = [w("run", { date: "2026-12-15", distance_m: 17500 })];
+    const result = matchActivities(input(sessions, activities));
 
-    expect(result.sessions.map((m) => [m.session.type, m.status, m.workout])).toEqual([
+    expect(result.sessions.map((m) => [m.session.type, m.status, m.activity])).toEqual([
       ["easy", "skipped", undefined],
-      ["long", "done", "CP/Workouts/2026/run.md"],
+      ["long", "done", "CP/Activities/2026/run.md"],
     ]);
     expect(result.missed).toEqual([sessions[0]?.[0]]);
     expect(result.unplanned).toEqual([]);
@@ -87,33 +87,36 @@ describe("matchWorkouts", () => {
       s("a easy", { date: "2026-12-15", type: "easy", target_distance_m: 10000 }),
       s("b intervals", { date: "2026-12-15", type: "intervals", target_distance_m: 10000 }),
     ];
-    const workouts = [
+    const activities = [
       w("steady", { date: "2026-12-15", distance_m: 10000, laps: 10 }),
       w("reps", { date: "2026-12-15", distance_m: 10000, laps: 14, structure: "intervals" }),
     ];
-    const result = matchWorkouts(input(sessions, workouts));
-    expect(result.sessions.map((m) => [m.session.type, m.workout])).toEqual([
-      ["easy", "CP/Workouts/2026/steady.md"],
-      ["intervals", "CP/Workouts/2026/reps.md"],
+    const result = matchActivities(input(sessions, activities));
+    expect(result.sessions.map((m) => [m.session.type, m.activity])).toEqual([
+      ["easy", "CP/Activities/2026/steady.md"],
+      ["intervals", "CP/Activities/2026/reps.md"],
     ]);
   });
 
-  it("ignores session type for a workout without laps", () => {
+  it("ignores session type for an activity without laps", () => {
     const sessions = [
       s("a easy", { date: "2026-12-15", type: "easy", target_distance_m: 6000 }),
       s("b intervals", { date: "2026-12-15", type: "intervals", target_distance_m: 10000 }),
     ];
-    const workouts = [w("gpx", { date: "2026-12-15", distance_m: 9800, laps: undefined })];
-    const result = matchWorkouts(input(sessions, workouts));
-    expect(result.sessions.map((m) => m.workout)).toEqual([undefined, "CP/Workouts/2026/gpx.md"]);
+    const activities = [w("gpx", { date: "2026-12-15", distance_m: 9800, laps: undefined })];
+    const result = matchActivities(input(sessions, activities));
+    expect(result.sessions.map((m) => m.activity)).toEqual([
+      undefined,
+      "CP/Activities/2026/gpx.md",
+    ]);
   });
 
-  it("leaves a workout the user unlinked out of matching", () => {
+  it("leaves an activity the user unlinked out of matching", () => {
     const sessions = [s("a", { date: "2026-12-15", target_distance_m: 10000 })];
-    const workouts = [w("run", { date: "2026-12-15", distance_m: 10000, unplanned_by: "user" })];
-    const result = matchWorkouts(input(sessions, workouts));
-    expect(result.sessions.map((m) => [m.status, m.workout])).toEqual([["skipped", undefined]]);
-    expect(result.unplanned).toEqual(["CP/Workouts/2026/run.md"]);
+    const activities = [w("run", { date: "2026-12-15", distance_m: 10000, unplanned_by: "user" })];
+    const result = matchActivities(input(sessions, activities));
+    expect(result.sessions.map((m) => [m.status, m.activity])).toEqual([["skipped", undefined]]);
+    expect(result.unplanned).toEqual(["CP/Activities/2026/run.md"]);
   });
 
   it("marks a run under 80% of the target partial, by distance then duration", () => {
@@ -125,11 +128,11 @@ describe("matchWorkouts", () => {
         target_duration_s: 3600,
       }),
     ];
-    const workouts = [
+    const activities = [
       w("short", { date: "2026-12-15", distance_m: 7900 }),
       w("long enough", { date: "2026-12-16", duration_s: 2880 }),
     ];
-    const statuses = matchWorkouts(input(sessions, workouts)).sessions.map((m) => m.status);
+    const statuses = matchActivities(input(sessions, activities)).sessions.map((m) => m.status);
     expect(statuses).toEqual(["partial", "done"]);
   });
 
@@ -138,41 +141,41 @@ describe("matchWorkouts", () => {
       s("easy", {
         date: "2026-12-15",
         target_distance_m: 6000,
-        workout: "[[CP/Workouts/2026/long]]",
+        activity: "[[CP/Activities/2026/long]]",
       }),
       s("long", { date: "2026-12-15", target_distance_m: 18000 }),
     ];
-    const workouts = [
+    const activities = [
       w("long", { date: "2026-12-15", distance_m: 18000 }),
       w("other", { date: "2026-12-15", distance_m: 6000 }),
     ];
-    const result = matchWorkouts(input(sessions, workouts));
-    expect(result.sessions.map((m) => [m.workout, m.explicit])).toEqual([
-      ["CP/Workouts/2026/long.md", true],
-      ["CP/Workouts/2026/other.md", false],
+    const result = matchActivities(input(sessions, activities));
+    expect(result.sessions.map((m) => [m.activity, m.explicit])).toEqual([
+      ["CP/Activities/2026/long.md", true],
+      ["CP/Activities/2026/other.md", false],
     ]);
   });
 
-  it("honours a link written on the workout and resolves links by unique file name", () => {
+  it("honours a link written on the activity and resolves links by unique file name", () => {
     const sessions = [s("2026-12-15 Long", { date: "2026-12-15" })];
-    const workouts = [w("run", { date: "2026-12-16", session: "[[2026-12-15 Long]]" })];
-    const [match] = matchWorkouts(input(sessions, workouts)).sessions;
-    expect(match).toMatchObject({ workout: "CP/Workouts/2026/run.md", explicit: true });
+    const activities = [w("run", { date: "2026-12-16", session: "[[2026-12-15 Long]]" })];
+    const [match] = matchActivities(input(sessions, activities)).sessions;
+    expect(match).toMatchObject({ activity: "CP/Activities/2026/run.md", explicit: true });
   });
 
-  it("lists workouts in the plan's dates that no session claims as unplanned", () => {
+  it("lists activities in the plan's dates that no session claims as unplanned", () => {
     const sessions = [
       s("a", { date: "2026-12-15" }),
       s("b", { date: "2026-12-18", status: "done" }),
     ];
-    const workouts = [
+    const activities = [
       w("before", { date: "2026-12-01" }),
       w("extra", { date: "2026-12-16" }),
       w("after", { date: "2026-12-30" }),
     ];
-    const result = matchWorkouts(input(sessions, workouts));
-    expect(result.unplanned).toEqual(["CP/Workouts/2026/extra.md"]);
-    // A status set by hand without a workout stays.
+    const result = matchActivities(input(sessions, activities));
+    expect(result.unplanned).toEqual(["CP/Activities/2026/extra.md"]);
+    // A status set by hand without an activity stays.
     expect(result.sessions.map((m) => m.status)).toEqual(["skipped", "done"]);
   });
 
@@ -181,7 +184,7 @@ describe("matchWorkouts", () => {
       s("future", { date: "2026-12-22" }),
       s("other", { date: "2026-12-15", plan: "other-plan" }),
     ];
-    const result = matchWorkouts(input(sessions, [w("run", { date: "2026-12-15" })]));
+    const result = matchActivities(input(sessions, [w("run", { date: "2026-12-15" })]));
     expect(result.sessions.map((m) => [m.path, m.status])).toEqual([
       [`CP/Plans/${PLAN}/future.md`, "planned"],
     ]);
@@ -190,54 +193,54 @@ describe("matchWorkouts", () => {
 
   it("keeps a session the user skipped out of matching, and skipped", () => {
     const sessions = [s("skipped", { date: "2026-12-15", status: "skipped", skipped_by: "user" })];
-    const result = matchWorkouts(input(sessions, [w("run", { date: "2026-12-15" })]));
-    expect(result.sessions.map((m) => [m.status, m.workout])).toEqual([["skipped", undefined]]);
-    expect(result.unclaimed).toEqual(["CP/Workouts/2026/run.md"]);
+    const result = matchActivities(input(sessions, [w("run", { date: "2026-12-15" })]));
+    expect(result.sessions.map((m) => [m.status, m.activity])).toEqual([["skipped", undefined]]);
+    expect(result.unclaimed).toEqual(["CP/Activities/2026/run.md"]);
   });
 
-  it("reverts a session whose linked workout is gone", () => {
+  it("reverts a session whose linked activity is gone", () => {
     const sessions = [
-      s("a", { date: "2026-12-15", status: "done", workout: "[[CP/Workouts/2026/gone]]" }),
+      s("a", { date: "2026-12-15", status: "done", activity: "[[CP/Activities/2026/gone]]" }),
     ];
-    const [match] = matchWorkouts(input(sessions, [])).sessions;
+    const [match] = matchActivities(input(sessions, [])).sessions;
     expect(match).toMatchObject({ status: "skipped", explicit: false });
   });
 
   it("never rewrites a link that points at an existing note", () => {
     // A links W1; W1 links B. B may pair with another run, but W1 keeps its link to B.
     const sessions = [
-      s("a", { date: "2026-12-15", workout: "[[CP/Workouts/2026/w1]]" }),
+      s("a", { date: "2026-12-15", activity: "[[CP/Activities/2026/w1]]" }),
       s("b", { date: "2026-12-15" }),
     ];
-    const workouts = [
+    const activities = [
       w("w1", { date: "2026-12-15", session: `[[CP/Plans/${PLAN}/b]]` }),
       w("w2", { date: "2026-12-15" }),
     ];
-    const data = input(sessions, workouts);
-    const result = matchWorkouts(data);
-    expect(result.sessions.map((m) => m.workout)).toEqual([
-      "CP/Workouts/2026/w1.md",
-      "CP/Workouts/2026/w2.md",
+    const data = input(sessions, activities);
+    const result = matchActivities(data);
+    expect(result.sessions.map((m) => m.activity)).toEqual([
+      "CP/Activities/2026/w1.md",
+      "CP/Activities/2026/w2.md",
     ]);
     expect(matchPatches(data, result).map((p) => [p.path, p.changes])).toEqual([
       [`CP/Plans/${PLAN}/a.md`, { status: "done" }],
-      [`CP/Plans/${PLAN}/b.md`, { status: "done", workout: "[[CP/Workouts/2026/w2]]" }],
-      ["CP/Workouts/2026/w2.md", { session: `[[CP/Plans/${PLAN}/b]]` }],
+      [`CP/Plans/${PLAN}/b.md`, { status: "done", activity: "[[CP/Activities/2026/w2]]" }],
+      ["CP/Activities/2026/w2.md", { session: `[[CP/Plans/${PLAN}/b]]` }],
     ]);
   });
 
   it("holds a session whose link is ambiguous or not indexed yet", () => {
     const sessions = [
-      s("a", { date: "2026-12-15", workout: "[[run]]" }),
-      s("b", { date: "2026-12-16", workout: "[[new run]]" }),
+      s("a", { date: "2026-12-15", activity: "[[run]]" }),
+      s("b", { date: "2026-12-16", activity: "[[new run]]" }),
     ];
-    const workouts = [
+    const activities = [
       w("run", { date: "2026-12-15" }),
-      ["CP/Workouts/2027/run.md", { ...workout, date: "2027-01-01" }] as const,
+      ["CP/Activities/2027/run.md", { ...activity, date: "2027-01-01" }] as const,
     ];
-    const data = input(sessions, workouts, ["new run"]);
-    const result = matchWorkouts(data);
-    expect(result.sessions.map((m) => [m.status, m.workout])).toEqual([
+    const data = input(sessions, activities, ["new run"]);
+    const result = matchActivities(data);
+    expect(result.sessions.map((m) => [m.status, m.activity])).toEqual([
       ["planned", undefined],
       ["planned", undefined],
     ]);
@@ -247,9 +250,9 @@ describe("matchWorkouts", () => {
 
   it("keeps a status set by hand on a linked session", () => {
     const sessions = [
-      s("a", { date: "2026-12-15", status: "partial", workout: "[[CP/Workouts/2026/run]]" }),
+      s("a", { date: "2026-12-15", status: "partial", activity: "[[CP/Activities/2026/run]]" }),
     ];
-    const [match] = matchWorkouts(input(sessions, [w("run", { date: "2026-12-15" })])).sessions;
+    const [match] = matchActivities(input(sessions, [w("run", { date: "2026-12-15" })])).sessions;
     expect(match?.status).toBe("partial");
   });
 });
@@ -258,32 +261,32 @@ describe("matchPatches", () => {
   it("writes only what changes, in both notes, and drops dead links", () => {
     const sessions = [
       s("a", { date: "2026-12-15", target_distance_m: 10000 }),
-      s("b", { date: "2026-12-16", status: "done", workout: "[[gone]]" }),
-      s("c", { date: "2026-12-17", status: "done", workout: "[[c run]]" }),
+      s("b", { date: "2026-12-16", status: "done", activity: "[[gone]]" }),
+      s("c", { date: "2026-12-17", status: "done", activity: "[[c run]]" }),
     ];
-    const workouts = [
+    const activities = [
       w("a run", { date: "2026-12-15", distance_m: 10000 }),
       w("c run", { date: "2026-12-17", session: `[[CP/Plans/${PLAN}/c]]` }),
       w("stray", { date: "2026-12-19", session: "[[gone]]" }),
     ];
-    const data = input(sessions, workouts);
-    expect(matchPatches(data, matchWorkouts(data))).toEqual([
+    const data = input(sessions, activities);
+    expect(matchPatches(data, matchActivities(data))).toEqual([
       {
         path: `CP/Plans/${PLAN}/a.md`,
         kind: "session",
-        changes: { status: "done", workout: "[[CP/Workouts/2026/a run]]" },
+        changes: { status: "done", activity: "[[CP/Activities/2026/a run]]" },
       },
       {
         path: `CP/Plans/${PLAN}/b.md`,
         kind: "session",
-        changes: { status: "skipped", workout: undefined },
+        changes: { status: "skipped", activity: undefined },
       },
       {
-        path: "CP/Workouts/2026/a run.md",
-        kind: "workout",
+        path: "CP/Activities/2026/a run.md",
+        kind: "activity",
         changes: { session: `[[CP/Plans/${PLAN}/a]]` },
       },
-      { path: "CP/Workouts/2026/stray.md", kind: "workout", changes: { session: undefined } },
+      { path: "CP/Activities/2026/stray.md", kind: "activity", changes: { session: undefined } },
     ]);
   });
 
@@ -300,17 +303,21 @@ describe("matchPatches", () => {
 
   it("applies the patches through patchNote, keeping user keys", async () => {
     const [sessionPath, sessionNote] = s("a", { date: "2026-12-15" });
-    const [workoutPath, workoutNote] = w("run", { date: "2026-12-15" });
+    const [activityPath, activityNote] = w("run", { date: "2026-12-15" });
     const store = new MemoryStore()
       .seed(sessionPath, { ...sessionNote, felt: "tired" })
-      .seed(workoutPath, { ...workoutNote });
-    const data = input([[sessionPath, sessionNote]], [[workoutPath, workoutNote]]);
+      .seed(activityPath, { ...activityNote });
+    const data = input([[sessionPath, sessionNote]], [[activityPath, activityNote]]);
 
-    const applied = await applyMatchPatches(store, matchPatches(data, matchWorkouts(data)));
+    const applied = await applyMatchPatches(store, matchPatches(data, matchActivities(data)));
     expect(applied).toEqual({ updated: 2, failed: [] });
     const stored = store.notes.get(sessionPath)?.frontmatter;
-    expect(stored).toMatchObject({ felt: "tired", status: "done", workout: noteLink(workoutPath) });
-    expect(parseFrontmatter(store.notes.get(workoutPath)?.frontmatter)).toMatchObject({
+    expect(stored).toMatchObject({
+      felt: "tired",
+      status: "done",
+      activity: noteLink(activityPath),
+    });
+    expect(parseFrontmatter(store.notes.get(activityPath)?.frontmatter)).toMatchObject({
       ok: true,
       note: { session: noteLink(sessionPath) },
     });

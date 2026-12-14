@@ -23,7 +23,7 @@ export const isRunType = (typeKey: string): boolean => typeKey.includes("running
 
 /**
  * Pulls running activities since the last sync and imports them through the file import, so
- * a run imported by hand and synced later is one workout (D-010).
+ * a run imported by hand and synced later is one activity (D-010).
  */
 export async function syncGarmin(
   client: GarminClient,

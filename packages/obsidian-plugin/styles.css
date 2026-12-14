@@ -388,3 +388,104 @@
 .clearpace-connect__status:empty {
   display: none;
 }
+
+.clearpace-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  padding: var(--size-4-3);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.clearpace-card__plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2-2) var(--size-4-2);
+}
+
+.clearpace-card__label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-card__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5em, 1fr));
+  gap: var(--size-4-3);
+  margin: 0;
+}
+
+.clearpace-card__metric dt {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.clearpace-card__metric dd {
+  margin: 0;
+}
+
+.clearpace-card__value {
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-normal);
+}
+
+.clearpace-card__note {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-card__note--on-target {
+  color: var(--text-success);
+}
+
+.clearpace-card__note--faster,
+.clearpace-card__note--slower {
+  color: var(--text-warning);
+}
+
+.clearpace-card__laps {
+  margin: 0;
+}
+
+.clearpace-card__laps svg {
+  display: block;
+  width: 100%;
+  height: 4.5em;
+}
+
+.clearpace-card__band {
+  fill: var(--interactive-accent);
+  opacity: 0.15;
+}
+
+.clearpace-card__bar {
+  fill: var(--text-faint);
+}
+
+.clearpace-card__bar--on {
+  fill: var(--interactive-accent);
+}
+
+.clearpace-card__caption {
+  margin-block-start: var(--size-2-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+/* Notes style buttons as boxes; the session name in the card reads as a link. */
+.clearpace-card button.clearpace-link {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-accent);
+}
+
+.clearpace-card__bar--shown {
+  opacity: 0.7;
+}

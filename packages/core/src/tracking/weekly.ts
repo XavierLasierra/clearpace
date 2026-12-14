@@ -1,4 +1,4 @@
-import type { SessionNote, WorkoutNote } from "../vault/schema";
+import type { SessionNote, ActivityNote } from "../vault/schema";
 
 const DAYS_PER_WEEK = 7;
 const ISO_DATE_LENGTH = 10;
@@ -18,12 +18,12 @@ export interface WeekVolume {
   readonly planned_distance_m: number;
   /** Sum of target_duration_s of the week's sessions that have one. */
   readonly planned_duration_s: number;
-  /** Sum of distance_m of every workout in the week, matched or not. */
+  /** Sum of distance_m of every activity in the week, matched or not. */
   readonly actual_distance_m: number;
   readonly actual_duration_s: number;
   /** Sessions of the week counted by their status field. */
   readonly sessions: SessionCounts;
-  readonly workouts: number;
+  readonly activities: number;
 }
 
 interface MutableSessionCounts {
@@ -40,7 +40,7 @@ interface MutableWeekVolume {
   actual_distance_m: number;
   actual_duration_s: number;
   readonly sessions: MutableSessionCounts;
-  workouts: number;
+  activities: number;
 }
 
 function parseUtcDate(date: string): Date {
@@ -74,7 +74,7 @@ function emptyWeek(weekStartDate: string): MutableWeekVolume {
     actual_distance_m: 0,
     actual_duration_s: 0,
     sessions: { planned: 0, done: 0, partial: 0, skipped: 0 },
-    workouts: 0,
+    activities: 0,
   };
 }
 
@@ -87,14 +87,14 @@ export function weekStart(date: string): string {
 }
 
 /**
- * Weekly totals from the earliest to the latest week that has a session or a workout,
+ * Weekly totals from the earliest to the latest week that has a session or an activity,
  * ascending, with no gaps: weeks without notes appear with zeros. Empty input gives [].
  */
 export function weeklyVolume(
   sessions: readonly SessionNote[],
-  workouts: readonly WorkoutNote[]
+  activities: readonly ActivityNote[]
 ): WeekVolume[] {
-  if (sessions.length === 0 && workouts.length === 0) return [];
+  if (sessions.length === 0 && activities.length === 0) return [];
 
   const weeks = new Map<string, MutableWeekVolume>();
   let minWeek: string | undefined;
@@ -123,11 +123,11 @@ export function weeklyVolume(
     bucket.sessions[session.status] += 1;
   }
 
-  for (const workout of workouts) {
-    const bucket = getBucket(workout.date);
-    bucket.actual_distance_m += workout.distance_m;
-    bucket.actual_duration_s += workout.duration_s;
-    bucket.workouts += 1;
+  for (const activity of activities) {
+    const bucket = getBucket(activity.date);
+    bucket.actual_distance_m += activity.distance_m;
+    bucket.actual_duration_s += activity.duration_s;
+    bucket.activities += 1;
   }
 
   if (minWeek === undefined || maxWeek === undefined) return [];

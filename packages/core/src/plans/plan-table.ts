@@ -46,7 +46,7 @@ const TYPE_ALIASES: Readonly<Record<string, SessionType>> = {
 const HEADERS = {
   date: ["date", "day date", "fecha"],
   type: ["type", "kind", "tipo"],
-  title: ["session", "workout", "description", "title", "sesion", "sesión"],
+  title: ["session", "activity", "description", "title", "sesion", "sesión"],
   distance: ["km", "distance", "distance km", "kms"],
   duration: ["duration", "time", "minutes", "min"],
   pace: ["pace", "target pace", "ritmo"],

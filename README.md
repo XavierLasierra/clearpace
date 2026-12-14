@@ -6,7 +6,7 @@ A running planner inside Obsidian. ClearPace builds science-based plans for road
 
 ## Principles
 
-- **Your files.** Plans, sessions and workouts are plain notes with frontmatter. You can read, edit, query, sync and keep them without ClearPace.
+- **Your files.** Plans, sessions and activities are plain notes with frontmatter. You can read, edit, query, sync and keep them without ClearPace.
 - **Explained, not black-box.** Plans come from published methods (fitness score paces, polarized or pyramidal intensity, block periodization). Each session says why it is there.
 - **No telemetry.** ClearPace collects nothing about you or how you use it.
 
@@ -16,10 +16,10 @@ VDOT is a trademark of The Run SMART Project. ClearPace is not affiliated with i
 
 1. **Set your profile.** Under **Settings → ClearPace**, enter a recent race and its time, which set your training paces, and optionally your heart rates.
 2. **Make a plan.** Run **New plan** from the command palette or the training view. Pick the race, its date, your days per week and your current weekly volume, check the preview, and create it. ClearPace writes a plan note and one note per session, each saying why it is there. Plans you wrote yourself can be imported too (see [docs/vault-format.md](docs/vault-format.md)).
-3. **Add your runs.** Press **Import runs** at the top of the training view, or drop FIT, GPX or ZIP files into the `ClearPace/Import` folder (they are imported automatically). To pull runs from your watch, press **Connect a service**, follow the steps to get your Garmin Personal API key, and paste it; after that, **Sync** fetches new runs. Each run becomes a workout note.
+3. **Add your runs.** Press **Import runs** at the top of the training view, or drop FIT, GPX or ZIP files into the `ClearPace/Import` folder (they are imported automatically). To pull runs from your watch, press **Connect a service**, follow the steps to get your Garmin Personal API key, and paste it; after that, **Sync** fetches new runs. Each run becomes an activity note.
 4. **Follow along.** Open the training view: **This week** shows today's session and how the week is going, and **Whole plan** shows every week with its volume. ClearPace pairs your runs with sessions on its own, and warns you when training drifts from the plan.
 5. **Adjust.** Use **Edit** on a session to move, swap, skip or change it. ClearPace tells you if the change breaks a safety rule, with the reason, but never stops you.
-6. **Reflect.** **Create weekly review** writes a note with planned against done and room for how the week felt. With the Daily notes core plugin on, sessions and workouts link to their day.
+6. **Reflect.** **Create weekly review** writes a note with planned against done and room for how the week felt. With the Daily notes core plugin on, sessions and activities link to their day.
 
 How plans are built is in [docs/plan-generator.md](docs/plan-generator.md), and the safety rules are in [docs/plan-rules.md](docs/plan-rules.md).
 

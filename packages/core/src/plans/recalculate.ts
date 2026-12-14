@@ -4,7 +4,7 @@ import { addDays } from "../tracking/dates";
 import type { Entry } from "../tracking/match";
 import { weekStart } from "../tracking/weekly";
 import type { VaultLayout } from "../vault/paths";
-import type { PlanNote, SessionNote, WorkoutNote } from "../vault/schema";
+import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 import type { Store } from "../vault/store";
 import { GENERATOR, type GeneratedPlan, generatePlan, planInputIssues } from "./generate";
 import { builtInMethods, HARD_SESSION_TYPES, type MethodRegistry } from "./methods";
@@ -19,8 +19,8 @@ export interface RecalcInput {
   readonly plan: PlanNote;
   /** The plan's sessions. */
   readonly sessions: readonly Entry<SessionNote>[];
-  /** Every workout, for the recent weekly distance. */
-  readonly workouts: readonly Entry<WorkoutNote>[];
+  /** Every activity, for the recent weekly distance. */
+  readonly activities: readonly Entry<ActivityNote>[];
   /** Local date: the new plan starts after it. */
   readonly today: string;
   /** Current fitness score, from the runner profile. */
@@ -151,7 +151,7 @@ function replaceable(session: SessionNote): boolean {
   return (
     session.authored === "generated" &&
     session.status === "planned" &&
-    session.workout === undefined &&
+    session.activity === undefined &&
     session.skipped_by === undefined &&
     session.fingerprint !== undefined
   );
@@ -181,11 +181,11 @@ function weekShape(sessions: readonly SessionNote[]): { runningDays: number; har
 }
 
 /** Mean of the last two full weeks run, capped at this week's plan; the plan alone if no runs. */
-function startVolume({ sessions, workouts, today }: RecalcInput): number {
+function startVolume({ sessions, activities, today }: RecalcInput): number {
   const thisWeek = weekStart(today);
   const from = addDays(thisWeek, -RECENT_WEEKS * DAYS_PER_WEEK);
   const nextWeek = addDays(thisWeek, DAYS_PER_WEEK);
-  const run = workouts
+  const run = activities
     .filter(([, w]) => w.date >= from && w.date < thisWeek)
     .reduce((total, [, w]) => total + w.distance_m, 0);
   const planned = sessions

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { plan, session, workout } from "../testing/fixtures";
+import { plan, session, activity } from "../testing/fixtures";
 import { clone } from "../testing/memory-store";
 import { applyFrontmatter, parseFrontmatter } from "./frontmatter";
 
 describe("parseFrontmatter", () => {
-  it.each([plan, session, workout])("round-trips a $kind note", (note) => {
+  it.each([plan, session, activity])("round-trips a $kind note", (note) => {
     const frontmatter = {};
     applyFrontmatter(frontmatter, note);
     expect(parseFrontmatter(clone(frontmatter))).toEqual({ ok: true, note });
@@ -46,8 +46,8 @@ describe("parseFrontmatter", () => {
   });
 
   it("drops user keys from the parsed note but does not fail on them", () => {
-    const result = parseFrontmatter({ ...workout, tags: ["running"], feel: "great" });
-    expect(result).toEqual({ ok: true, note: workout });
+    const result = parseFrontmatter({ ...activity, tags: ["running"], feel: "great" });
+    expect(result).toEqual({ ok: true, note: activity });
   });
 });
 

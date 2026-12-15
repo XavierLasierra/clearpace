@@ -2,6 +2,7 @@ import type { Translate } from "../i18n/translator";
 import { formatDuration, formatKm, formatPace, metres, paceOf, seconds } from "../units/units";
 import type { WorkoutNote } from "../vault/schema";
 import type { ActivitySummary } from "./activity";
+import { lapStructure } from "./structure";
 
 const PACE_PRECISION = 10;
 
@@ -11,6 +12,7 @@ export function workoutTitle(activity: ActivitySummary, t: Translate): string {
 
 export function toWorkoutNote(activity: ActivitySummary, sourceFile?: string): WorkoutNote {
   const pace = paceOf(metres(activity.distance_m), seconds(activity.duration_s));
+  const structure = lapStructure(activity.laps);
   return {
     clearpace: 1,
     kind: "workout",
@@ -24,6 +26,7 @@ export function toWorkoutNote(activity: ActivitySummary, sourceFile?: string): W
     ...(activity.hr_avg_bpm === undefined ? {} : { hr_avg_bpm: activity.hr_avg_bpm }),
     ...(activity.hr_max_bpm === undefined ? {} : { hr_max_bpm: activity.hr_max_bpm }),
     ...(activity.laps.length > 0 ? { laps: activity.laps.length } : {}),
+    ...(structure === undefined ? {} : { structure }),
     origin: activity.origin,
     source_id: activity.sourceId,
     ...(sourceFile === undefined ? {} : { source_file: sourceFile }),

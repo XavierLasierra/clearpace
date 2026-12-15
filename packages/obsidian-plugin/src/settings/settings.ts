@@ -5,7 +5,9 @@ import {
   joinPath,
   parseDuration,
   RACE_DISTANCES,
+  readSourceSettings,
   type RunnerProfile,
+  type SourceSettings,
   runnerProfile,
 } from "@clearpace/core";
 
@@ -24,13 +26,8 @@ export interface ClearPaceSettings {
   keepOriginal: boolean;
   /** Intensity model the "New plan" form starts with. */
   defaultIntensity: IntensityId;
-  /** Name of the Obsidian secret holding the Garmin key; the key itself never enters data.json. */
-  garminKeySecret: string;
-  /** YYYY-MM-DD the Garmin key expires, for the reminder; empty when unknown. */
-  garminKeyExpires: string;
-  garminSyncOnStartup: boolean;
-  /** Date the last successful sync reached; the next sync starts a day before it. */
-  garminSyncedThrough?: string;
+  /** Connected services by source id; keys stay in Obsidian's secret storage (D-019). */
+  sources: Record<string, SourceSettings>;
   /** Runner profile for load and paces (D-016); 0 means not set. */
   hrRestBpm: number;
   hrThresholdBpm: number;
@@ -47,9 +44,7 @@ export const DEFAULT_SETTINGS: ClearPaceSettings = {
   root: DEFAULT_ROOT,
   keepOriginal: true,
   defaultIntensity: "polarized",
-  garminKeySecret: "",
-  garminKeyExpires: "",
-  garminSyncOnStartup: false,
+  sources: {},
   hrRestBpm: 0,
   hrThresholdBpm: 0,
   hrMaxBpm: 0,
@@ -94,17 +89,13 @@ export function readSettings(data: unknown): ClearPaceSettings {
   const time = isRaceTime(text(raw.raceTime)) ? text(raw.raceTime) : "";
 
   const root = joinPath(text(raw.root));
-  const synced = date(raw.garminSyncedThrough);
   return {
     root: root === "" ? DEFAULT_SETTINGS.root : root,
     keepOriginal: flag(raw.keepOriginal, DEFAULT_SETTINGS.keepOriginal),
     defaultIntensity: (INTENSITY_IDS as readonly unknown[]).includes(raw.defaultIntensity)
       ? (raw.defaultIntensity as IntensityId)
       : DEFAULT_SETTINGS.defaultIntensity,
-    garminKeySecret: text(raw.garminKeySecret),
-    garminKeyExpires: date(raw.garminKeyExpires),
-    garminSyncOnStartup: flag(raw.garminSyncOnStartup, DEFAULT_SETTINGS.garminSyncOnStartup),
-    ...(synced === "" ? {} : { garminSyncedThrough: synced }),
+    sources: readSourceSettings(raw.sources),
     hrRestBpm: bpm(raw.hrRestBpm),
     hrThresholdBpm: bpm(raw.hrThresholdBpm),
     hrMaxBpm: bpm(raw.hrMaxBpm),

@@ -7,14 +7,16 @@ A running planner inside Obsidian. ClearPace builds science-based plans for road
 ## Principles
 
 - **Your files.** Plans, sessions and workouts are plain notes with frontmatter. You can read, edit, query, sync and keep them without ClearPace.
-- **Explained, not black-box.** Plans come from published methods (VDOT paces, polarized or pyramidal intensity, block periodization). Each session says why it is there.
+- **Explained, not black-box.** Plans come from published methods (fitness score paces, polarized or pyramidal intensity, block periodization). Each session says why it is there.
 - **No telemetry.** ClearPace collects nothing about you or how you use it.
+
+VDOT is a trademark of The Run SMART Project. ClearPace is not affiliated with it; its fitness score uses the equations Daniels and Gilbert published in 1979 (_Oxygen Power_).
 
 ## How to use it
 
 1. **Set your profile.** Under **Settings → ClearPace**, enter a recent race and its time, which set your training paces, and optionally your heart rates.
 2. **Make a plan.** Run **New plan** from the command palette or the training view. Pick the race, its date, your days per week and your current weekly volume, check the preview, and create it. ClearPace writes a plan note and one note per session, each saying why it is there. Plans you wrote yourself can be imported too (see [docs/vault-format.md](docs/vault-format.md)).
-3. **Add your runs.** Import FIT, GPX or ZIP files with **Import activity files**, or connect Garmin (see "Network use" below). Each run becomes a workout note.
+3. **Add your runs.** Press **Import runs** at the top of the training view, or drop FIT, GPX or ZIP files into the `ClearPace/Import` folder (they are imported automatically). To pull runs from your watch, press **Connect a service**, follow the steps to get your Garmin Personal API key, and paste it; after that, **Sync** fetches new runs. Each run becomes a workout note.
 4. **Follow along.** Open the training view: **This week** shows today's session and how the week is going, and **Whole plan** shows every week with its volume. ClearPace pairs your runs with sessions on its own, and warns you when training drifts from the plan.
 5. **Adjust.** Use **Edit** on a session to move, swap, skip or change it. ClearPace tells you if the change breaks a safety rule, with the reason, but never stops you.
 6. **Reflect.** **Create weekly review** writes a note with planned against done and room for how the week felt. With the Daily notes core plugin on, sessions and workouts link to their day.
@@ -27,9 +29,9 @@ ClearPace is written and reviewed by its author, a runner, not a certified coach
 
 ## Network use
 
-ClearPace makes network requests only if you turn on Garmin sync:
+ClearPace makes network requests only if you connect a service. Garmin is the only one today:
 
-- **Garmin Connect Personal API** (`personal.connectapi.garmin.com`). Requests are made only after you add **your own** Personal API key and run **Sync Garmin activities**, or turn on **Sync when Obsidian starts**. ClearPace exchanges the key for a short-lived access token, lists your recent activities, and downloads the original files of your runs. These go straight from Garmin into your vault; ClearPace runs no server, and nothing is sent anywhere else.
+- **Garmin Connect Personal API** (`personal.connectapi.garmin.com`). Requests are made only after you connect Garmin with **your own** Personal API key (**Connect a service**), and then when you press **Sync** or turn on **Sync when Obsidian starts**. When you connect, ClearPace checks the key with Garmin before saving it. It exchanges the key for a short-lived access token, lists your recent activities, and downloads the original files of your runs. These go straight from Garmin into your vault; ClearPace runs no server, and nothing is sent anywhere else.
 - The key is kept in Obsidian's secret storage, never in the plugin's settings file.
 - ClearPace is not affiliated with or endorsed by Garmin. Garmin offers the Personal API for personal use; each user brings their own key.
 

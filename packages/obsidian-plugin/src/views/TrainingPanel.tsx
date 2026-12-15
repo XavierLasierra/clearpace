@@ -9,29 +9,60 @@ const MAX_PROBLEMS_SHOWN = 5;
 
 interface TrainingPanelProps {
   state: IndexState;
-  root: string;
   t: Translate;
   onOpen: (path: string) => void;
   onKeep: (alertId: string) => void;
+  /** Vault folder watched for activity files, shown so users know where to drop them. */
+  importFolder: string;
+  onImport: () => void;
+  /** True once a service such as Garmin is connected. */
+  hasSources: boolean;
+  onConnect: () => void;
+  onSync: () => void;
+  onRecalculate: (planId: string) => void;
   onNewPlan: () => void;
   onEdit: (path: string) => void;
 }
 
 export function TrainingPanel({
   state,
-  root,
   t,
+  importFolder,
+  onImport,
+  hasSources,
+  onConnect,
+  onSync,
   onOpen,
   onKeep,
+  onRecalculate,
   onNewPlan,
   onEdit,
 }: TrainingPanelProps) {
   const snapshot = useSyncExternalStore(state.subscribe, state.getSnapshot);
   const [mode, setMode] = useState<"week" | "plan">("week");
+  // Only generated plans can be recalculated; a hand-written plan is the user's to change.
+  const recalcPlan =
+    snapshot.status === "ready" && snapshot.week?.plan.authored === "generated"
+      ? snapshot.week.plan.id
+      : undefined;
 
   return (
     <section className="clearpace-panel">
       <h2 className="clearpace-panel__title">{t("view.title")}</h2>
+      <div className="clearpace-panel__actions" role="group" aria-label={t("view.actions")}>
+        <button type="button" onClick={onImport}>
+          {t("view.import")}
+        </button>
+        {hasSources ? (
+          <button type="button" onClick={onSync}>
+            {t("view.sync")}
+          </button>
+        ) : (
+          <button type="button" onClick={onConnect}>
+            {t("view.connect")}
+          </button>
+        )}
+      </div>
       {snapshot.status === "loading" && (
         <p className="clearpace-panel__muted" role="status">
           {t("view.loading")}
@@ -45,7 +76,7 @@ export function TrainingPanel({
       {snapshot.status === "ready" && (
         <>
           {snapshot.plans + snapshot.sessions + snapshot.workouts === 0 ? (
-            <p className="clearpace-panel__muted">{t("view.empty", { root })}</p>
+            <p className="clearpace-panel__muted">{t("view.empty", { folder: importFolder })}</p>
           ) : (
             <p className="clearpace-panel__summary">
               {t("view.summary", {
@@ -56,7 +87,13 @@ export function TrainingPanel({
             </p>
           )}
           {snapshot.alerts.map((alert) => (
-            <AlertCard key={alert.id} alert={alert} t={t} onKeep={() => onKeep(alert.id)} />
+            <AlertCard
+              key={alert.id}
+              alert={alert}
+              t={t}
+              onKeep={() => onKeep(alert.id)}
+              {...(recalcPlan ? { onRecalculate: () => onRecalculate(recalcPlan) } : {})}
+            />
           ))}
           {snapshot.week ? (
             <>

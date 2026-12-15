@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HIGDON_PLANS, OWNER_HALF_2027 } from "../testing/reference-plans";
+import { SAMPLE_PLANS } from "../testing/reference-plans";
 import { checkPlan, type PlanShape, type PlanWeek, type RuleId } from "./rules";
 
 const week = (km: number, long = km / 4, hard = 1): PlanWeek => ({
@@ -18,15 +18,32 @@ const failures = (plan: PlanShape): RuleId[] =>
     .map((f) => f.rule);
 
 describe("checkPlan", () => {
-  it.each(HIGDON_PLANS)("passes the reference plan $name", ({ plan }) => {
-    expect(failures(plan)).toEqual([]);
+  it.each(SAMPLE_PLANS)("passes the sample plan $name with no findings", ({ plan }) => {
+    expect(checkPlan(plan)).toEqual([]);
   });
 
-  it("flags only week 2 of the owner's plan, where the long run is 13 of 23 km", () => {
-    const findings = checkPlan(OWNER_HALF_2027.plan);
+  it("flags a made-up plan with an over-long run in week 2 and an off-target taper", () => {
+    const skewed: PlanShape = {
+      race_distance: "half",
+      weeks: [
+        week(30, 9),
+        week(23, 13), // 56.5% long-run share -> fail
+        week(33, 10),
+        week(36, 11),
+        week(32, 10),
+        week(40, 12),
+        week(44, 14),
+        week(47, 15),
+        week(50, 16),
+        // Three-week taper with 36.7% mean cut -> taper-length and taper-volume warnings.
+        week(40, 12),
+        week(35, 11),
+        week(20, 6),
+      ],
+    };
+    const findings = checkPlan(skewed);
     const fails = findings.filter((f) => f.level === "fail");
     expect(fails.map((f) => [f.rule, f.week])).toEqual([["long-run-share", 2]]);
-    // Expected warnings: weeks 11-13 read as a three-week taper with a 37% cut.
     expect(findings.filter((f) => f.rule.startsWith("taper")).map((f) => f.rule)).toEqual([
       "taper-length",
       "taper-volume",

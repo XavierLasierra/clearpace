@@ -1,0 +1,197 @@
+import type { Translate } from "../i18n/translator";
+import type { Explanation } from "../paces/vdot";
+import { addDays } from "../tracking/dates";
+import type { Entry } from "../tracking/match";
+import { weekStart } from "../tracking/weekly";
+import type { VaultLayout } from "../vault/paths";
+import type { PlanNote, SessionNote, WorkoutNote } from "../vault/schema";
+import type { Store } from "../vault/store";
+import { GENERATOR, type GeneratedPlan, generatePlan, planInputIssues } from "./generate";
+import { builtInMethods, HARD_SESSION_TYPES, type MethodRegistry } from "./methods";
+import { sessionFingerprint, writeSessions } from "./write-plan";
+
+const DAYS_PER_WEEK = 7;
+/** Weeks of actual running averaged to set the new starting volume. */
+const RECENT_WEEKS = 2;
+const ROUND_TO_M = 100;
+
+export interface RecalcInput {
+  readonly plan: PlanNote;
+  /** The plan's sessions. */
+  readonly sessions: readonly Entry<SessionNote>[];
+  /** Every workout, for the recent weekly distance. */
+  readonly workouts: readonly Entry<WorkoutNote>[];
+  /** Local date: the new plan starts after it. */
+  readonly today: string;
+  /** Current fitness score, from the runner profile. */
+  readonly vdot: number;
+}
+
+export interface Recalculation {
+  /** The remaining weeks, under the old plan's id. */
+  readonly generated: GeneratedPlan;
+  /** Sessions from the new plan's start that a recalculation may replace, if unchanged. */
+  readonly candidates: readonly Entry<SessionNote>[];
+  /** Sessions from the new plan's start that stay: run, skipped, linked or edited by the user. */
+  readonly kept: readonly Entry<SessionNote>[];
+}
+
+export type RecalcResult =
+  | { readonly ok: true; readonly value: Recalculation }
+  | { readonly ok: false; readonly issues: readonly Explanation[] };
+
+/**
+ * A new plan for the weeks left before the race (TSK-009), with the same methods, running days
+ * and hard sessions as the old one. It starts from the current fitness score and the lower of
+ * the recent weekly distance and this week's planned distance, so missed weeks restart lower.
+ */
+export function planRecalculation(
+  input: RecalcInput,
+  registry: MethodRegistry = builtInMethods()
+): RecalcResult {
+  const { plan, sessions, today } = input;
+  if (plan.authored !== "generated") {
+    return { ok: false, issues: [{ key: "recalc.not-generated", vars: {} }] };
+  }
+  const ids = plan.method.split(",").map((id) => id.trim());
+  const pick = (kind: "structure" | "intensity" | "pace") =>
+    ids.find((id) => registry.get(kind, id) !== undefined);
+  const intensity = pick("intensity");
+  const structure = pick("structure");
+  const pace = pick("pace");
+  if (!intensity || !structure || !pace) {
+    return { ok: false, issues: [{ key: "plan.input.method", vars: {} }] };
+  }
+
+  const shape = weekShape(sessions.map(([, s]) => s));
+  const planInput = {
+    name: plan.name,
+    raceDistance: plan.race_distance,
+    raceDate: plan.race_date,
+    startDate: addDays(today, 1),
+    vdot: input.vdot,
+    weeklyVolume_m: startVolume(input),
+    runningDays: shape.runningDays,
+    hardPerWeek: shape.hardPerWeek,
+    intensity,
+    structure,
+    pace,
+    ...(plan.goal_time_s === undefined ? {} : { goalTime_s: plan.goal_time_s }),
+  };
+  const issues = planInputIssues(planInput, registry);
+  if (issues.length > 0) return { ok: false, issues };
+
+  const generated = { ...generatePlan(planInput, registry), id: plan.id };
+  const later = sessions.filter(([, s]) => s.date >= generated.startDate);
+  return {
+    ok: true,
+    value: {
+      generated,
+      candidates: later.filter(([, s]) => replaceable(s)),
+      kept: later.filter(([, s]) => !replaceable(s)),
+    },
+  };
+}
+
+/**
+ * Splits the candidates by fingerprint: a session whose fields or body changed since it was
+ * written was edited by hand and stays (D-017).
+ */
+export async function checkFingerprints(
+  store: Store,
+  recalc: Recalculation
+): Promise<{ replace: string[]; kept: Entry<SessionNote>[] }> {
+  const replace: string[] = [];
+  const kept = [...recalc.kept];
+  for (const entry of recalc.candidates) {
+    const [path, session] = entry;
+    const body = await store.readBody(path);
+    if (body !== null && sessionFingerprint(session, body) === session.fingerprint) {
+      replace.push(path);
+    } else {
+      kept.push(entry);
+    }
+  }
+  return { replace, kept };
+}
+
+/**
+ * Moves the replaced sessions to the trash and writes the new ones. A date that holds a kept
+ * session gets no new session, so a day never has two.
+ *
+ * SHORTCUT(owner): the plan note's week overview is left as first generated — ceiling: it
+ * shows the old weekly distances after a recalculation; upgrade: when the Store can rewrite a
+ * note body, or the overview moves into the training view.
+ */
+export async function applyRecalculation(
+  store: Store,
+  layout: VaultLayout,
+  recalc: Recalculation,
+  checked: { readonly replace: readonly string[]; readonly kept: readonly Entry<SessionNote>[] },
+  t: Translate,
+  dailyNote?: (date: string) => string | undefined
+): Promise<{ removed: number; created: number }> {
+  for (const path of checked.replace) await store.trash(path);
+  const keptDates = new Set(checked.kept.map(([, s]) => s.date));
+  const { generated } = recalc;
+  const created = await writeSessions(
+    store,
+    layout,
+    generated,
+    generated.weeks,
+    t,
+    dailyNote,
+    keptDates
+  );
+  return { removed: checked.replace.length, created };
+}
+
+/** Generated, still planned, never run, linked or skipped, and written with a fingerprint. */
+function replaceable(session: SessionNote): boolean {
+  return (
+    session.authored === "generated" &&
+    session.status === "planned" &&
+    session.workout === undefined &&
+    session.skipped_by === undefined &&
+    session.fingerprint !== undefined
+  );
+}
+
+/** Most running days and hard sessions in any week of the plan, within the generator's limits. */
+function weekShape(sessions: readonly SessionNote[]): { runningDays: number; hardPerWeek: number } {
+  const weeks = new Map<string, { days: Set<string>; hard: number }>();
+  for (const s of sessions) {
+    if (s.type === "race") continue;
+    const key = weekStart(s.date);
+    const week = weeks.get(key) ?? { days: new Set<string>(), hard: 0 };
+    week.days.add(s.date);
+    if (HARD_SESSION_TYPES.has(s.type)) week.hard++;
+    weeks.set(key, week);
+  }
+  const all = [...weeks.values()];
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+  return {
+    runningDays: clamp(
+      Math.max(0, ...all.map((w) => w.days.size)),
+      GENERATOR.minRunningDays,
+      GENERATOR.maxRunningDays
+    ),
+    hardPerWeek: clamp(Math.max(0, ...all.map((w) => w.hard)), 0, GENERATOR.maxHardPerWeek),
+  };
+}
+
+/** Mean of the last two full weeks run, capped at this week's plan; the plan alone if no runs. */
+function startVolume({ sessions, workouts, today }: RecalcInput): number {
+  const thisWeek = weekStart(today);
+  const from = addDays(thisWeek, -RECENT_WEEKS * DAYS_PER_WEEK);
+  const nextWeek = addDays(thisWeek, DAYS_PER_WEEK);
+  const run = workouts
+    .filter(([, w]) => w.date >= from && w.date < thisWeek)
+    .reduce((total, [, w]) => total + w.distance_m, 0);
+  const planned = sessions
+    .filter(([, s]) => s.date >= thisWeek && s.date < nextWeek && s.type !== "race")
+    .reduce((total, [, s]) => total + (s.target_distance_m ?? 0), 0);
+  const recent = run / RECENT_WEEKS;
+  const volume = recent > 0 && planned > 0 ? Math.min(recent, planned) : recent || planned;
+  return Math.round(volume / ROUND_TO_M) * ROUND_TO_M;
+}

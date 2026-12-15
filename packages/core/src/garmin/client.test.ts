@@ -1,7 +1,8 @@
 import { strToU8 } from "fflate";
 import { base64UrlEncode } from "../testing/base64url";
 import { describe, expect, it } from "vitest";
-import { GARMIN_BASE_URL, GarminClient, GarminError, jwtExpiryMs } from "./client";
+import { SourceError } from "../sources/source";
+import { GARMIN_BASE_URL, GarminClient, jwtExpiryMs } from "./client";
 import type { HttpRequest, HttpResponse } from "./http";
 
 const NOW = Date.parse("2026-12-15T08:00:00Z");
@@ -123,7 +124,7 @@ describe("GarminClient", () => {
       () => NOW
     );
     await expect(offline.downloadActivity("1")).rejects.toEqual(
-      new GarminError("network", "offline")
+      new SourceError("network", "offline")
     );
 
     const junk = new GarminClient(

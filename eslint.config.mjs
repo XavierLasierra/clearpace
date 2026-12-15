@@ -1,4 +1,5 @@
 import { defineConfig, globalIgnores } from "eslint/config";
+import globals from "globals";
 import obsidianmd from "eslint-plugin-obsidianmd";
 
 const NODE_BUILTINS = ["node:*", "fs", "fs/*", "path", "os", "crypto", "child_process", "electron"];
@@ -9,12 +10,18 @@ export default defineConfig([
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ["eslint.config.mjs"] },
+        projectService: { allowDefaultProject: ["eslint.config.mjs", "scripts/dev-vault.mjs"] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
     rules: {
       "obsidianmd/ui/sentence-case": ["error", { brands: ["ClearPace", "Garmin"] }],
+    },
+  },
+  {
+    files: ["scripts/*.mjs"],
+    languageOptions: {
+      globals: globals.node,
     },
   },
   {

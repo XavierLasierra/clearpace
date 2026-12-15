@@ -61,6 +61,20 @@ export class VaultStore implements Store {
     await this.app.fileManager.renameFile(file, target);
   }
 
+  async readBody(path: string): Promise<string | null> {
+    const file = this.app.vault.getFileByPath(normalizePath(path));
+    if (!file) return null;
+    const text = await this.app.vault.cachedRead(file);
+    const end = this.app.metadataCache.getFileCache(file)?.frontmatterPosition?.end.offset;
+    return end === undefined ? text : text.slice(end).replace(/^\r?\n/, "");
+  }
+
+  async trash(path: string): Promise<void> {
+    const file = this.app.vault.getFileByPath(normalizePath(path));
+    if (!file) throw new Error(`ClearPace: note not found: ${path}`);
+    await this.app.fileManager.trashFile(file);
+  }
+
   async updateFrontmatter(path: string, edit: (frontmatter: Frontmatter) => void): Promise<void> {
     const file = this.app.vault.getFileByPath(normalizePath(path));
     if (!file) throw new Error(`ClearPace: note not found: ${path}`);

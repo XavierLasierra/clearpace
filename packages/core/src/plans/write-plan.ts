@@ -55,6 +55,10 @@ export async function writeGeneratedPlan(
     ...(input.goalTime_s === undefined ? {} : { goal_time_s: input.goalTime_s }),
     method: plan.method,
     authored: "generated",
+    run_days: [...plan.week.run],
+    long_day: plan.week.long,
+    hard_days: [...plan.week.hard],
+    strength_days: [...plan.week.strength],
   };
   const overview = plan.weeks.map((week, i) =>
     t("plan.body.week", {

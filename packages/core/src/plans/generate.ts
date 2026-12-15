@@ -18,6 +18,19 @@ import {
   type SessionType,
 } from "./methods";
 import type { PlanShape, PlanWeek } from "./rules";
+import {
+  defaultWeekPattern,
+  MAX_HARD_DAYS,
+  MAX_STRENGTH_DAYS,
+  patternCounts,
+  planDay,
+  RACE_DAY,
+  sortWeekdays,
+  type Weekday,
+  type WeekPattern,
+  weekdayOf,
+  weekPatternIssues,
+} from "./week-pattern";
 
 /** What the runner tells the generator (TSK-007). */
 export interface PlanInput {
@@ -34,6 +47,11 @@ export interface PlanInput {
   readonly hardPerWeek: number;
   /** Strength sessions a week, 0 to 2; absent means none. */
   readonly strengthPerWeek?: number;
+  /**
+   * The weekdays the runner chose. When set, its days decide the three counts above;
+   * absent means the suggested week for those counts.
+   */
+  readonly week?: WeekPattern;
   /** Method ids from the registry. */
   readonly intensity: string;
   readonly structure?: string;
@@ -74,14 +92,16 @@ export interface GeneratedPlan {
   /** "block, polarized, fitness-score": the methods the plan was made with. */
   readonly method: string;
   readonly startDate: string;
+  /** The weekdays the plan was laid out on. */
+  readonly week: WeekPattern;
   readonly weeks: readonly GeneratedWeek[];
 }
 
 export const GENERATOR = {
   minRunningDays: 3,
   maxRunningDays: 7,
-  maxHardPerWeek: 2,
-  maxStrengthPerWeek: 2,
+  maxHardPerWeek: MAX_HARD_DAYS,
+  maxStrengthPerWeek: MAX_STRENGTH_DAYS,
   maxWeeks: 30,
   minVdot: 20,
   maxVdot: 90,
@@ -101,17 +121,6 @@ export const GENERATOR = {
   tempoBand_s: 5,
 } as const;
 
-/** Days of the week (0-6, the race weekday last) that are run, per running days a week. */
-const RUN_DAYS: Readonly<Record<number, readonly number[]>> = {
-  3: [1, 3, 6],
-  4: [1, 3, 4, 6],
-  5: [0, 1, 3, 4, 6],
-  6: [0, 1, 2, 3, 4, 6],
-  7: [0, 1, 2, 3, 4, 5, 6],
-};
-/** Two days apart, so hard sessions never fall on consecutive days. */
-const HARD_DAYS = [1, 3] as const;
-const LONG_DAY = 6;
 const ROUND_TO_M = 100;
 /**
  * Strength minutes: full sessions while building, lighter ones as the race nears, none in race
@@ -162,6 +171,7 @@ export function planInputIssues(
 ): Explanation[] {
   const issues: Explanation[] = [];
   const add = (key: MessageKey, vars: Explanation["vars"] = {}) => issues.push({ key, vars });
+  const { runningDays, hardPerWeek, strengthPerWeek } = countsOf(input);
   if (slugify(input.name) === "") add("plan.input.name");
   if (!(RACE_DISTANCES as readonly string[]).includes(input.raceDistance))
     add("plan.input.distance");
@@ -198,34 +208,34 @@ export function planInputIssues(
     !within(input.weeklyVolume_m, minWeekly * METRES_PER_KM, GENERATOR.maxWeekly_km * METRES_PER_KM)
   ) {
     add("plan.input.volume", { min: minWeekly, max: GENERATOR.maxWeekly_km });
-  } else if (Number.isInteger(input.runningDays)) {
+  } else if (Number.isInteger(runningDays)) {
     // Each run stays under the long-run cap, so few days limit the weekly distance.
-    const maxForDays = input.runningDays * (LONG_RUN_CAP_KM[input.raceDistance] ?? 0);
+    const maxForDays = runningDays * (LONG_RUN_CAP_KM[input.raceDistance] ?? 0);
     if (input.weeklyVolume_m > maxForDays * METRES_PER_KM) {
-      add("plan.input.volume-days", { max: maxForDays, days: input.runningDays });
-    } else if (input.weeklyVolume_m < input.runningDays * GENERATOR.minRun_km * METRES_PER_KM) {
+      add("plan.input.volume-days", { max: maxForDays, days: runningDays });
+    } else if (input.weeklyVolume_m < runningDays * GENERATOR.minRun_km * METRES_PER_KM) {
       add("plan.input.volume-per-run", {
-        min: input.runningDays * GENERATOR.minRun_km,
-        days: input.runningDays,
+        min: runningDays * GENERATOR.minRun_km,
+        days: runningDays,
       });
     }
   }
   if (
-    !Number.isInteger(input.runningDays) ||
-    !within(input.runningDays, GENERATOR.minRunningDays, GENERATOR.maxRunningDays)
+    !Number.isInteger(runningDays) ||
+    !within(runningDays, GENERATOR.minRunningDays, GENERATOR.maxRunningDays)
   ) {
     add("plan.input.days", { min: GENERATOR.minRunningDays, max: GENERATOR.maxRunningDays });
   }
-  if (
-    !Number.isInteger(input.hardPerWeek) ||
-    !within(input.hardPerWeek, 0, GENERATOR.maxHardPerWeek)
-  ) {
+  if (!Number.isInteger(hardPerWeek) || !within(hardPerWeek, 0, GENERATOR.maxHardPerWeek)) {
     add("plan.input.hard", { max: GENERATOR.maxHardPerWeek });
   }
-  const strength = input.strengthPerWeek ?? 0;
-  if (!Number.isInteger(strength) || !within(strength, 0, GENERATOR.maxStrengthPerWeek)) {
+  if (
+    !Number.isInteger(strengthPerWeek) ||
+    !within(strengthPerWeek, 0, GENERATOR.maxStrengthPerWeek)
+  ) {
     add("plan.input.strength", { max: GENERATOR.maxStrengthPerWeek });
   }
+  if (input.week) issues.push(...weekPatternIssues(input.week));
   return issues;
 }
 
@@ -248,6 +258,15 @@ export function generatePlan(
   if (!structure || !intensity || !pace) throw new RangeError("Unknown method.");
 
   const weekCount = weeksUntil(input.startDate, input.raceDate);
+  const { runningDays, hardPerWeek, strengthPerWeek } = countsOf(input);
+  const pattern = patternOf(input);
+  const raceDay = weekdayOf(input.raceDate);
+  const days = (list: readonly Weekday[]) =>
+    [...new Set(list)].map((d) => planDay(d, raceDay)).sort((a, b) => a - b);
+  const runDaysAll = days(pattern.run);
+  const hardDays = days(pattern.hard);
+  const strengthDaysAll = days(pattern.strength);
+  const longDay = planDay(pattern.long, raceDay);
   const startDate = addDays(input.raceDate, -weekCount * DAYS_PER_WEEK + 1);
   const paces = pace.paces(input.vdot);
   const raceDistance_m = RACE_DISTANCE_M[input.raceDistance];
@@ -256,7 +275,7 @@ export function generatePlan(
     raceDistance: input.raceDistance,
     weeks: weekCount,
     weeklyVolume_m: input.weeklyVolume_m,
-    runningDays: input.runningDays,
+    runningDays,
   });
   const longCap_m = LONG_RUN_CAP_KM[input.raceDistance] * METRES_PER_KM;
 
@@ -286,18 +305,19 @@ export function generatePlan(
 
   const weeks = outline.map((week, w): GeneratedWeek => {
     const raceWeek = w === outline.length - 1;
-    const runDays = (RUN_DAYS[input.runningDays] ?? []).filter((d) => !raceWeek || d < LONG_DAY);
+    // In race week the race takes its day, and the long-run day is an easy run.
+    const runDays = runDaysAll.filter((d) => !raceWeek || d < RACE_DAY);
     // Race week keeps one short quality session early on, to stay sharp.
     const hard = intensity.hardSessions(
       week.phase,
       input.raceDistance,
-      raceWeek ? Math.min(1, input.hardPerWeek) : input.hardPerWeek
+      raceWeek ? Math.min(1, hardPerWeek) : hardPerWeek
     );
     const types = runDays.map((d): SessionType => {
-      const slot = HARD_DAYS.indexOf(d as (typeof HARD_DAYS)[number]);
-      const hardType = slot >= 0 ? hard[slot] : undefined;
+      const at = hardDays.indexOf(d);
+      const hardType = at >= 0 ? hard[at] : undefined;
       if (hardType) return hardType;
-      return d === LONG_DAY ? "long" : "easy";
+      return d === longDay && !raceWeek ? "long" : "easy";
     });
     const weights = types.map((type) =>
       type === "long"
@@ -335,9 +355,10 @@ export function generatePlan(
     const sessions = runDays
       .map((d, i) => session(d, types[i] ?? "easy", distances[i] ?? 0))
       .filter((s) => s.distance_m > 0);
-    const minutes = strengthMinutes(week.phase, raceWeek, input.strengthPerWeek ?? 0);
-    const days = strengthDays(runDays, types, minutes.length, week.phase === "taper");
-    days.forEach(({ day: d, slot }, i) => {
+    const minutes = strengthMinutes(week.phase, raceWeek, strengthPerWeek);
+    strengthDaysAll.slice(0, minutes.length).forEach((d, i) => {
+      // After a run on the same day, hours apart, so the run gets fresh legs.
+      const slot: SessionSlot | undefined = runDays.includes(d) ? "afternoon" : undefined;
       const length = minutes[i] ?? STRENGTH_MIN.light;
       sessions.push({
         date: addDays(startDate, w * DAYS_PER_WEEK + d),
@@ -355,7 +376,7 @@ export function generatePlan(
     });
     // Stable: on a day with a run and strength, the run comes first.
     sessions.sort((a, b) => a.day - b.day);
-    if (raceWeek) sessions.push(session(LONG_DAY, "race", raceDistance_m));
+    if (raceWeek) sessions.push(session(RACE_DAY, "race", raceDistance_m));
     return {
       phase: week.phase,
       distance_m: sum(sessions.filter((s) => s.type !== "race").map((s) => s.distance_m)),
@@ -370,9 +391,15 @@ export function generatePlan(
       structure.id,
       intensity.id,
       pace.id,
-      ...((input.strengthPerWeek ?? 0) > 0 ? [STRENGTH_METHOD] : []),
+      ...(strengthPerWeek > 0 ? [STRENGTH_METHOD] : []),
     ].join(", "),
     startDate,
+    week: {
+      run: sortWeekdays(pattern.run),
+      long: pattern.long,
+      hard: sortWeekdays(pattern.hard),
+      strength: sortWeekdays(pattern.strength),
+    },
     weeks,
   };
 }
@@ -402,34 +429,28 @@ function strengthMinutes(phase: Phase, raceWeek: boolean, perWeek: number): numb
   return Array.from({ length: perWeek }, () => STRENGTH_MIN.full);
 }
 
-/**
- * Days for strength, in order of preference: the afternoon of a hard-run day (hard days hard,
- * the run first and hours apart), then a rest day, then the afternoon of an easy day. Never the
- * long-run day, and never the day before the long run or a hard session. Near the race
- * (`early`), the earliest day wins.
- */
-function strengthDays(
-  runDays: readonly number[],
-  types: readonly SessionType[],
-  count: number,
-  early: boolean
-): Array<{ day: number; slot?: SessionSlot }> {
-  if (count === 0) return [];
-  const isHard = (d: number) => {
-    const type = types[runDays.indexOf(d)];
-    return runDays.includes(d) && type !== undefined && HARD_SESSION_TYPES.has(type);
-  };
-  const beforeKey = (d: number) => d + 1 === LONG_DAY || isHard(d + 1);
-  const week = Array.from({ length: LONG_DAY }, (_, d) => d);
-  const options = [
-    ...runDays.filter(isHard).map((day) => ({ day, slot: "afternoon" as const })),
-    ...week.filter((d) => !runDays.includes(d) && !beforeKey(d)).map((day) => ({ day })),
-    ...runDays
-      .filter((d) => d !== LONG_DAY && !isHard(d) && !beforeKey(d))
-      .map((day) => ({ day, slot: "afternoon" as const })),
-  ];
-  if (early) options.sort((a, b) => a.day - b.day);
-  return options.slice(0, count).sort((a, b) => a.day - b.day);
+/** The input's week: the one chosen, else the suggested one for its counts. */
+function patternOf(input: PlanInput): WeekPattern {
+  return (
+    input.week ??
+    defaultWeekPattern(
+      weekdayOf(input.raceDate),
+      input.runningDays,
+      input.hardPerWeek,
+      input.strengthPerWeek ?? 0
+    )
+  );
+}
+
+/** Sessions a week, from the chosen week when there is one. */
+function countsOf(input: PlanInput): ReturnType<typeof patternCounts> {
+  return input.week
+    ? patternCounts(input.week)
+    : {
+        runningDays: input.runningDays,
+        hardPerWeek: input.hardPerWeek,
+        strengthPerWeek: input.strengthPerWeek ?? 0,
+      };
 }
 
 /** Whole weeks that end on race day and start on or after `start`. */

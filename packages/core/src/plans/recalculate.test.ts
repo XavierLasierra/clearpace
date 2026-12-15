@@ -72,6 +72,12 @@ describe("planRecalculation", () => {
     // Two 4 km runs a week for two weeks: 8 km a week, below this week's plan.
     expect(generated.input.weeklyVolume_m).toBe(8000);
     expect(generated.input.runningDays).toBe(4);
+    expect(generated.week).toEqual({
+      run: plan.run_days,
+      long: plan.long_day,
+      hard: plan.hard_days,
+      strength: plan.strength_days,
+    });
     expect(candidates.length).toBeGreaterThan(0);
     expect(kept).toEqual([]);
     expect(candidates.every(([, s]) => s.date >= generated.startDate)).toBe(true);

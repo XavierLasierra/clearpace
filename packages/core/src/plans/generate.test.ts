@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createTranslator } from "../i18n/translator";
 import { ALERTS } from "../tracking/alerts";
 import { addDays, daysBetween } from "../tracking/dates";
-import { HIGDON_PLANS, OWNER_HALF_2027, type ReferencePlan } from "../testing/reference-plans";
+import { SAMPLE_PLANS, type ReferencePlan } from "../testing/reference-plans";
 import { RACE_DISTANCES } from "../vault/schema";
 import { GENERATOR, generatePlan, type PlanInput, planInputIssues, planShape } from "./generate";
 import {
@@ -171,9 +171,9 @@ describe("generatePlan", () => {
   });
 });
 
-describe("reference inputs", () => {
-  /** A generated plan for a reference plan's race, length and first week lands near its peak. */
-  function compare(reference: ReferencePlan, runningDays: number, hardPerWeek: number) {
+describe("sample plan inputs", () => {
+  /** A generated plan for a sample plan's race, length and first week lands near its peak. */
+  function compare(reference: ReferencePlan) {
     const weeks = reference.plan.weeks;
     const raceDate = "2027-06-06";
     const plan = generatePlan({
@@ -184,21 +184,15 @@ describe("reference inputs", () => {
         .toISOString()
         .slice(0, 10),
       weeklyVolume_m: weeks[0]?.distance_m ?? 0,
-      runningDays,
-      hardPerWeek,
+      runningDays: reference.runningDays,
+      hardPerWeek: reference.hardPerWeek,
     });
     const peak = (distances: number[]) => Math.max(...distances);
     return peak(plan.weeks.map((w) => w.distance_m)) / peak(weeks.map((w) => w.distance_m));
   }
 
-  it.each([
-    [HIGDON_PLANS[0]!, 4, 0],
-    [HIGDON_PLANS[1]!, 4, 0],
-    [HIGDON_PLANS[2]!, 3, 0],
-    [HIGDON_PLANS[3]!, 3, 0],
-    [OWNER_HALF_2027, 5, 1],
-  ])("peaks within 25% of %s", (reference, days, hard) => {
-    const ratio = compare(reference, days, hard);
+  it.each(SAMPLE_PLANS)("peaks within 25% of $name", (reference) => {
+    const ratio = compare(reference);
     expect(ratio).toBeGreaterThan(0.75);
     expect(ratio).toBeLessThan(1.25);
   });

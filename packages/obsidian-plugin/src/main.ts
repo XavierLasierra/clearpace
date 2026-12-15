@@ -1,15 +1,24 @@
-import { createTranslator, dictionaryFor, NoteIndex, type Translate } from "@clearpace/core";
+import {
+  createTranslator,
+  dictionaryFor,
+  NoteIndex,
+  sourceById,
+  type Translate,
+} from "@clearpace/core";
 import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from "obsidian";
 import { VaultStore } from "@/adapters/vault-store";
-import { GarminService } from "@/garmin/garmin-service";
 import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
 import { NewPlanService } from "@/plans/new-plan-service";
 import { PlanImportService } from "@/plans/plan-import-service";
+import { RecalculateService } from "@/plans/recalculate-service";
 import { SessionEditService } from "@/plans/session-edit-service";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
+import { ConnectModal } from "@/sources/connect-modal";
+import { SourceService } from "@/sources/source-service";
 import { type ClearPaceSettings, profileFrom, readSettings } from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
+import { LinkService } from "@/tracking/link-service";
 import { MatchService } from "@/tracking/match-service";
 import { WeeklyReviewService } from "@/tracking/weekly-review-service";
 import { TrainingView, VIEW_ICON, VIEW_TYPE_TRAINING } from "@/views/training-view";
@@ -25,11 +34,13 @@ export default class ClearPacePlugin extends Plugin {
     kept: this.settings.keptAlerts,
   }));
   readonly importer = new ImportService(this);
-  readonly garmin = new GarminService(this);
+  readonly sources = new SourceService(this);
   readonly matcher = new MatchService(this);
+  private readonly links = new LinkService(this);
   private readonly planImport = new PlanImportService(this);
   private readonly newPlan = new NewPlanService(this);
   private readonly sessionEdit = new SessionEditService(this);
+  private readonly recalc = new RecalculateService(this);
   private readonly weeklyReview = new WeeklyReviewService(this);
   private index: NoteIndex | null = null;
   private indexBuild: Promise<NoteIndex> | null = null;
@@ -94,9 +105,30 @@ export default class ClearPacePlugin extends Plugin {
       callback: () => void this.matcher.run(true),
     });
     this.addCommand({
-      id: "sync-garmin",
-      name: this.t("command.sync-garmin"),
-      callback: () => void this.garmin.sync(),
+      id: "link-workout",
+      name: this.t("command.link-workout"),
+      checkCallback: (checking) =>
+        this.onActiveWorkout(checking, (path) => {
+          void this.links.chooseSession(path);
+        }),
+    });
+    this.addCommand({
+      id: "unlink-workout",
+      name: this.t("command.unlink-workout"),
+      checkCallback: (checking) =>
+        this.onActiveWorkout(checking, (path) => {
+          void this.links.unlink(path);
+        }),
+    });
+    this.addCommand({
+      id: "sync-services",
+      name: this.t("command.sync-services"),
+      callback: () => void this.sources.syncAll(),
+    });
+    this.addCommand({
+      id: "connect-service",
+      name: this.t("command.connect-service"),
+      callback: () => this.openConnect(),
     });
     this.addSettingTab(new ClearPaceSettingTab(this.app, this));
     this.registerInterval(window.setInterval(() => this.indexState.checkDay(), DAY_CHECK_MS));
@@ -104,10 +136,10 @@ export default class ClearPacePlugin extends Plugin {
     // Indexing waits for the layout so it never slows down Obsidian's start.
     this.app.workspace.onLayoutReady(() => {
       this.registerVaultEvents();
-      this.garmin.remindExpiry();
+      this.sources.remindExpiry();
       void this.rebuildIndex(false).then(() => {
         this.importer.scanWatchedFolder();
-        if (this.settings.garminSyncOnStartup) void this.garmin.sync();
+        void this.sources.syncAll(true);
       });
     });
   }
@@ -121,18 +153,27 @@ export default class ClearPacePlugin extends Plugin {
     this.settings = readSettings({ ...this.settings, ...changes });
     await this.saveData(this.settings);
     this.indexState.refresh();
-    if (this.settings.root !== previousRoot) {
-      this.rerenderViews();
-      await this.rebuildIndex(false);
-    }
+    // The view shows the import folder and the service buttons, which follow settings.
+    this.rerenderViews();
+    if (this.settings.root !== previousRoot) await this.rebuildIndex(false);
   }
 
   openNewPlan(): void {
     this.newPlan.open();
   }
 
+  /** The connect form for one service, or the list of services when none is given. */
+  openConnect(sourceId?: string, onClose?: () => void): void {
+    const source = sourceId === undefined ? undefined : sourceById(sourceId);
+    new ConnectModal(this.app, this, this.sources, source, onClose).open();
+  }
+
   editSession(path: string): void {
     void this.sessionEdit.open(path);
+  }
+
+  recalculate(planId: string): void {
+    void this.recalc.open(planId);
   }
 
   /** "Keep plan" on an alert: nothing in the plan changes, the alert is not shown again. */
@@ -204,11 +245,21 @@ export default class ClearPacePlugin extends Plugin {
           return;
         }
         if (!(file instanceof TFile)) return;
+        // Dragging a file into the Import folder inside Obsidian is a move, not a create.
+        this.importer.watch(file);
         if (this.index?.contains(file.path) || this.index?.contains(oldPath)) {
           void update((index) => index.rename(oldPath, file.path));
         }
       })
     );
+  }
+
+  /** Command check for the open note being a workout; runs `action` when not just checking. */
+  private onActiveWorkout(checking: boolean, action: (path: string) => void): boolean {
+    const file = this.app.workspace.getActiveFile();
+    if (!file || this.index?.get(file.path)?.kind !== "workout") return false;
+    if (!checking) action(file.path);
+    return true;
   }
 
   private async activateView(): Promise<void> {

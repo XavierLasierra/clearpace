@@ -11,6 +11,17 @@ export const PARTIAL_SHARE = 0.8;
 export const ACTIVE_PLAN_GRACE_DAYS = 7;
 /** Cost of pairing with a session that has no target: worse than a close match, better than a far one. */
 const NO_TARGET_COST = 0.5;
+/**
+ * Added when the laps disagree with the session type (an interval run against an easy run, or
+ * the reverse), so on a day with two sessions the laps decide.
+ */
+const TYPE_MISMATCH_COST = 0.3;
+/** Session types whose run shows repeated faster bursts in its laps. */
+const INTERVAL_TYPES: ReadonlySet<SessionNote["type"]> = new Set([
+  "intervals",
+  "repetition",
+  "fartlek",
+]);
 const MARKDOWN = ".md";
 
 /** Ids of plans whose race is today, ahead, or within the grace period. */
@@ -81,7 +92,8 @@ type LinkState =
 /**
  * Pairs workouts with planned sessions (TSK-009). Links already in the notes win.
  * Otherwise a workout goes to a session on the same date, the closest to its target distance
- * (or duration) first. Workouts carry no session type, so type plays no part yet.
+ * (or duration) first, with a penalty when its laps disagree with the session type. A workout
+ * the user unlinked stays out.
  */
 export function matchWorkouts(input: MatchInput): MatchResult {
   const { planIds, today } = input;
@@ -119,7 +131,7 @@ export function matchWorkouts(input: MatchInput): MatchResult {
   const candidates: Array<{ session: string; workout: string; cost: number }> = [];
   const freeByDate = new Map<string, Array<Entry<WorkoutNote>>>();
   for (const entry of workouts) {
-    if (claimed.has(entry[0])) continue;
+    if (claimed.has(entry[0]) || entry[1].unplanned_by === "user") continue;
     const day = freeByDate.get(entry[1].date);
     if (day) day.push(entry);
     else freeByDate.set(entry[1].date, [entry]);
@@ -292,10 +304,17 @@ function unmatchedStatus(
 
 function cost(session: SessionNote, workout: WorkoutNote): number {
   const share = targetShare(session, workout);
-  return share === undefined ? NO_TARGET_COST : Math.abs(1 - share);
+  const distance = share === undefined ? NO_TARGET_COST : Math.abs(1 - share);
+  // Without laps (GPX, or a watch that records none) the structure is unknown: no penalty.
+  if (workout.laps === undefined) return distance;
+  const intervalRun = workout.structure === "intervals";
+  return intervalRun === INTERVAL_TYPES.has(session.type)
+    ? distance
+    : distance + TYPE_MISMATCH_COST;
 }
 
-function linkReader(input: MatchInput) {
+/** Reads note links against the indexed sessions and workouts. */
+export function linkReader(input: Pick<MatchInput, "sessions" | "workouts" | "noteExists">) {
   const exists = input.noteExists ?? (() => true);
   const read = <N>(entries: readonly Entry<N>[]) => {
     const find = resolver(entries);

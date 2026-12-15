@@ -2,6 +2,7 @@ import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type ClearPacePlugin from "@/main";
+import { importFolder } from "@/settings/settings";
 import { TrainingPanel } from "./TrainingPanel";
 
 export const VIEW_TYPE_TRAINING = "clearpace-training";
@@ -40,10 +41,15 @@ export class TrainingView extends ItemView {
       <StrictMode>
         <TrainingPanel
           state={this.plugin.indexState}
-          root={this.plugin.settings.root}
+          importFolder={importFolder(this.plugin.settings)}
+          onImport={() => this.plugin.importer.pickFiles()}
+          hasSources={this.plugin.sources.connected().length > 0}
+          onConnect={() => this.plugin.openConnect()}
+          onSync={() => void this.plugin.sources.syncAll()}
           t={this.plugin.t}
           onOpen={(path) => void this.app.workspace.openLinkText(path, "", false)}
           onKeep={(id) => void this.plugin.keepPlan(id)}
+          onRecalculate={(planId) => this.plugin.recalculate(planId)}
           onNewPlan={() => this.plugin.openNewPlan()}
           onEdit={(path) => this.plugin.editSession(path)}
         />

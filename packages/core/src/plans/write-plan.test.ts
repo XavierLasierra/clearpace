@@ -34,7 +34,7 @@ describe("writeGeneratedPlan", () => {
       note: {
         kind: "plan",
         id: "spring-10k",
-        method: "block, pyramidal, vdot",
+        method: "block, pyramidal, fitness-score",
         authored: "generated",
       },
     });
@@ -49,7 +49,7 @@ describe("writeGeneratedPlan", () => {
     expect(race?.[1].frontmatter).toMatchObject({ authored: "generated", status: "planned" });
     expect(race?.[1].body).toMatch(/^Race day\. The predicted pace is \d:\d\d \/km/);
     expect(race?.[1].body).toContain(
-      "How this works: [[ClearPace - Block periodization]] · [[ClearPace - Pyramidal training]] · [[ClearPace - VDOT paces]]"
+      "How this works: [[ClearPace - Block periodization]] · [[ClearPace - Pyramidal training]] · [[ClearPace - Fitness score paces]]"
     );
     expect(store.notes.get(planPath)?.body).toContain("[[ClearPace - Not medical advice]]");
   });

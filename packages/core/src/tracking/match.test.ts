@@ -82,6 +82,40 @@ describe("matchWorkouts", () => {
     expect(result.unplanned).toEqual([]);
   });
 
+  it("lets the laps decide between two sessions of the same day", () => {
+    const sessions = [
+      s("a easy", { date: "2026-12-15", type: "easy", target_distance_m: 10000 }),
+      s("b intervals", { date: "2026-12-15", type: "intervals", target_distance_m: 10000 }),
+    ];
+    const workouts = [
+      w("steady", { date: "2026-12-15", distance_m: 10000, laps: 10 }),
+      w("reps", { date: "2026-12-15", distance_m: 10000, laps: 14, structure: "intervals" }),
+    ];
+    const result = matchWorkouts(input(sessions, workouts));
+    expect(result.sessions.map((m) => [m.session.type, m.workout])).toEqual([
+      ["easy", "CP/Workouts/2026/steady.md"],
+      ["intervals", "CP/Workouts/2026/reps.md"],
+    ]);
+  });
+
+  it("ignores session type for a workout without laps", () => {
+    const sessions = [
+      s("a easy", { date: "2026-12-15", type: "easy", target_distance_m: 6000 }),
+      s("b intervals", { date: "2026-12-15", type: "intervals", target_distance_m: 10000 }),
+    ];
+    const workouts = [w("gpx", { date: "2026-12-15", distance_m: 9800, laps: undefined })];
+    const result = matchWorkouts(input(sessions, workouts));
+    expect(result.sessions.map((m) => m.workout)).toEqual([undefined, "CP/Workouts/2026/gpx.md"]);
+  });
+
+  it("leaves a workout the user unlinked out of matching", () => {
+    const sessions = [s("a", { date: "2026-12-15", target_distance_m: 10000 })];
+    const workouts = [w("run", { date: "2026-12-15", distance_m: 10000, unplanned_by: "user" })];
+    const result = matchWorkouts(input(sessions, workouts));
+    expect(result.sessions.map((m) => [m.status, m.workout])).toEqual([["skipped", undefined]]);
+    expect(result.unplanned).toEqual(["CP/Workouts/2026/run.md"]);
+  });
+
   it("marks a run under 80% of the target partial, by distance then duration", () => {
     const sessions = [
       s("a", { date: "2026-12-15", target_distance_m: 10000 }),

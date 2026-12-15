@@ -67,6 +67,8 @@ export const sessionSchema = z
     /** Set when the user skipped the session on purpose, as opposed to missing it. */
     skipped_by: z.optional(z.literal("user")),
     workout: z.optional(text),
+    /** Hash of a generated session as written; a recalculation replaces it only if unchanged. */
+    fingerprint: z.optional(text),
   })
   .check(
     z.refine(
@@ -89,11 +91,15 @@ export const workoutSchema = z.object({
   hr_avg_bpm: z.optional(positiveInt),
   hr_max_bpm: z.optional(positiveInt),
   laps: z.optional(z.int().check(z.minimum(0))),
+  /** "intervals" when the laps show repeated faster bursts; absent for steady runs. */
+  structure: z.optional(z.literal("intervals")),
   load: z.optional(nonNegative),
   origin: z.enum(WORKOUT_ORIGINS),
   source_id: text,
   source_file: z.optional(text),
   session: z.optional(text),
+  /** Set when the user unlinked the workout: matching then leaves it out of the plan. */
+  unplanned_by: z.optional(z.literal("user")),
 });
 
 export const noteSchema = z.discriminatedUnion("kind", [planSchema, sessionSchema, workoutSchema]);

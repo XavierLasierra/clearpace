@@ -2,7 +2,16 @@
 export const en = {
   "view.title": "Training",
   "view.loading": "Reading your training notes…",
-  "view.empty": "No ClearPace notes yet in {root}.",
+  "view.empty":
+    "No runs or plans yet. Import your runs, connect a service, or drop .fit, .gpx or .zip files into {folder}: they are imported automatically.",
+  "view.import": "Import runs",
+  "view.sync": "Sync",
+  "view.connect": "Connect a service",
+  "view.actions": "Add runs",
+  "settings.import.name": "Import runs",
+  "settings.import.desc":
+    "Pick .fit, .gpx or .zip files. Files dropped into {folder} are imported automatically.",
+  "settings.import.button": "Choose files",
   "view.summary": "Plans: {plans} · Sessions: {sessions} · Workouts: {workouts}",
   "view.problem.invalid": "{path}: {issues}",
   "view.problem.unsupported-version":
@@ -17,16 +26,16 @@ export const en = {
   "week.status.partial": "Partial",
   "week.status.skipped": "Missed",
   "pace.explain.vdot":
-    "VDOT {vdot}: oxygen cost of race speed (-4.60 + 0.182258v + 0.000104v²) divided by the share of VO2max held for {minutes} min (Daniels and Gilbert).",
+    "Fitness score {vdot}: oxygen cost of race speed (-4.60 + 0.182258v + 0.000104v²) divided by the share of VO2max held for {minutes} min (Daniels and Gilbert).",
   "pace.explain.prediction":
-    "Time at which a {distance} race needs VDOT {vdot}, solving the Daniels and Gilbert equation.",
+    "Time at which a {distance} race needs fitness score {vdot}, solving the Daniels and Gilbert equation.",
   "pace.explain.riegel": "Riegel: {time} × ({to} ÷ {from})^1.06.",
   "pace.explain.paces":
-    "Paces at a share of VDOT {vdot}: easy 63–73%, threshold 88%, interval 97.5%, repetition 107%; marathon pace is the predicted marathon time.",
+    "Paces at a share of fitness score {vdot}: easy 63–73%, threshold 88%, interval 97.5%, repetition 107%; marathon pace is the predicted marathon time.",
   "load.explain.hr":
     "Load: hours × intensity² × 100, with intensity {intensity} from heart-rate reserve ({hr} bpm between resting {rest} and threshold {threshold}).",
   "load.explain.pace":
-    "Load: hours × intensity² × 100, with intensity {intensity} from the oxygen cost of your pace against threshold pace at VDOT {vdot}.",
+    "Load: hours × intensity² × 100, with intensity {intensity} from the oxygen cost of your pace against threshold pace at fitness score {vdot}.",
   "alert.spike":
     "{date}: {distance} is {percent}% longer than your longest run of the previous {days} days ({longest}).",
   "alert.volume": "{actual} run this week, {percent}% over the {planned} planned.",
@@ -42,10 +51,23 @@ export const en = {
   "alert.title.high": "High alert, week of {week}",
   "alert.acwr":
     "Load ratio, last 7 days against the last 28: {acwr}. For information only; it does not predict injury.",
-  "alert.recalculate-later":
-    "Recalculating the remaining weeks will come with the plan generator. For now you can keep the plan or edit sessions by hand.",
+  "alert.recalculate": "Recalculate remaining weeks",
+  "recalc.not-generated":
+    "Only plans made with New plan can be recalculated. Edit the sessions of this plan by hand.",
+  "recalc.no-fitness":
+    "Set a recent race under Settings → ClearPace first: the new weeks take their paces from it.",
+  "recalc.title": "Recalculate remaining weeks",
+  "recalc.summary":
+    "A new plan from {start} to the race: {weeks} weeks, starting at {volume} a week (your recent running or this week's plan, whichever is lower).",
+  "recalc.replace": "{count} planned sessions will move to the trash and be replaced.",
+  "recalc.keep":
+    "{count} sessions stay as they are: ones you ran, skipped, linked or changed. New sessions skip their days.",
+  "recalc.confirm": "Recalculate",
+  "recalc.cancel": "Cancel",
+  "recalc.done": "Plan recalculated: {removed} sessions replaced by {created}.",
+  "recalc.failed": "Recalculation stopped: {reason}",
   "alert.keep": "Keep plan",
-  "method.vdot": "VDOT paces (Daniels and Gilbert)",
+  "method.vdot": "Fitness score paces (Daniels and Gilbert equations)",
   "method.polarized": "Polarized (quality at interval pace and faster)",
   "method.pyramidal": "Pyramidal (adds threshold work)",
   "method.block": "Block periodization",
@@ -57,7 +79,7 @@ export const en = {
   "plan.input.weeks-short":
     "There are {weeks} whole weeks before the race; this plan needs at least {min}.",
   "plan.input.weeks-long": "There are {weeks} weeks before the race; plans go up to {max}.",
-  "plan.input.vdot": "Enter a recent race, or a VDOT between {min} and {max}.",
+  "plan.input.vdot": "Enter a recent race, or a fitness score between {min} and {max}.",
   "plan.input.volume": "Enter your weekly distance now, between {min} and {max} km.",
   "plan.input.volume-days":
     "{max} km a week is the most this plan spreads over {days} running days. Add running days.",
@@ -121,7 +143,7 @@ export const en = {
   "plan-new.fitness": "Your running now",
   "plan-new.recent-distance": "Recent race distance",
   "plan-new.recent-time": "Recent race time",
-  "plan-new.vdot": "VDOT {vdot}. Paces in the plan come from this.",
+  "plan-new.vdot": "Fitness score {vdot}. Paces in the plan come from this.",
   "plan-new.vdot-missing": "Enter a recent race time as mm:ss or h:mm:ss.",
   "plan-new.weekly": "Kilometres a week now",
   "plan-new.week": "Your week",
@@ -227,27 +249,52 @@ export const en = {
   "workout.pace": "Pace",
   "workout.hr": "Avg HR",
   "workout.notes": "Notes",
-  "command.sync-garmin": "Sync Garmin activities",
-  "garmin.no-key": "Add your Garmin Personal API key in ClearPace settings first.",
-  "garmin.syncing": "Syncing Garmin activities…",
-  "garmin.key-expiring":
-    "Your Garmin API key expires in {days} days. Create a new one in Garmin Connect and update it in ClearPace settings.",
-  "garmin.key-expired":
-    "Your Garmin API key has expired. Create a new one in Garmin Connect and update it in ClearPace settings.",
-  "garmin.error.unauthorized":
-    "Garmin rejected the API key. It may have expired or been deleted: create a new one in Garmin Connect and update it in ClearPace settings.",
-  "garmin.error.rate-limited": "Garmin is limiting requests. Try again in a while.",
-  "garmin.error.network": "Could not reach Garmin ({reason}). Check your connection and try again.",
-  "garmin.error.server": "Garmin is having problems. Try again later.",
-  "garmin.error.unexpected": "Garmin sync failed: {reason}",
-  "settings.garmin.heading": "Garmin",
-  "settings.garmin.key.name": "Personal API key",
-  "settings.garmin.key.desc":
-    "Create a key in Garmin Connect under Personal API. It is stored in Obsidian's secret storage, never in plugin settings. Activities go straight from Garmin to your vault.",
-  "settings.garmin.expires.name": "Key expiry date",
-  "settings.garmin.expires.desc":
-    "When the key expires, as YYYY-MM-DD. ClearPace reminds you a week before.",
-  "settings.garmin.startup.name": "Sync when Obsidian starts",
+  "command.sync-services": "Sync connected services",
+  "command.connect-service": "Connect a service",
+  "source.garmin.name": "Garmin",
+  "source.garmin.blurb": "Runs from your Garmin watch, through your own Garmin Personal API key.",
+  "source.garmin.step.sign-in": "Sign in to Garmin Connect in a web browser.",
+  "source.garmin.step.find": "Open Profile & Account, then Settings, then Personal API Key.",
+  "source.garmin.step.create":
+    "Create a key, accept the terms and pick how long it lasts. Garmin shows the key only once: copy it now.",
+  "source.garmin.link.connect": "Open Garmin Connect",
+  "source.garmin.link.help": "Garmin's help on Personal API keys",
+  "source.no-key": "Connect {service} first: run Connect a service.",
+  "source.none": "No service is connected. Run Connect a service first.",
+  "source.syncing": "Syncing {service}…",
+  "source.key-expiring":
+    "Your {service} key expires in {days} days. Create a new one and use Replace key in ClearPace settings.",
+  "source.key-expired":
+    "Your {service} key has expired. Create a new one and use Replace key in ClearPace settings.",
+  "source.error.unauthorized":
+    "{service} did not accept the key. It may be mistyped, expired or deleted.",
+  "source.error.rate-limited": "{service} is limiting requests. Try again in a while.",
+  "source.error.network": "Could not reach {service} ({reason}). Check your connection.",
+  "source.error.server": "{service} is having problems. Try again later.",
+  "source.error.unexpected": "{service} failed: {reason}",
+  "connect.title": "Connect a service",
+  "connect.choose": "Choose where your runs come from.",
+  "connect.key": "Key",
+  "connect.key-placeholder": "Paste your key",
+  "connect.expiry": "Key lasts",
+  "connect.expiry-days": "{days} days",
+  "connect.expiry-year": "1 year",
+  "connect.startup": "Sync when Obsidian starts",
+  "connect.privacy":
+    "The key is kept in Obsidian's secret storage. Runs go straight from {service} into your vault and nowhere else.",
+  "connect.submit": "Connect and sync",
+  "connect.checking": "Checking the key…",
+  "connect.key-missing": "Paste the key first.",
+  "connect.done": "{service} connected.",
+  "settings.sources.heading": "Services",
+  "settings.sources.not-connected": "Not connected.",
+  "settings.sources.connected": "Connected.",
+  "settings.sources.expires": "Key expires {date}.",
+  "settings.sources.synced": "Last sync {date}.",
+  "settings.sources.set-up": "Set up",
+  "settings.sources.replace": "Replace key",
+  "settings.sources.disconnect": "Disconnect",
+  "settings.sources.disconnected": "{service} disconnected and its key removed.",
   "command.import-plan": "Import plan from this note's table",
   "plan-import.title": "Import plan",
   "plan-import.name": "Plan name",
@@ -269,6 +316,11 @@ export const en = {
   "match.failed": "Matching stopped: {reason}",
   "match.failed-note": "Could not update {path}: {reason}",
   "match.no-plan": "No active plan to match workouts to. Import a plan first.",
+  "command.link-workout": "Link this workout to a session",
+  "command.unlink-workout": "Unlink this workout from the plan",
+  "link.choose": "Choose the session this run was for",
+  "link.no-sessions": "No session of an active plan within a week of this run.",
+  "link.saved": "Link saved. Session statuses update in a moment.",
   "distance.5k": "5K",
   "distance.10k": "10K",
   "distance.half": "Half marathon",

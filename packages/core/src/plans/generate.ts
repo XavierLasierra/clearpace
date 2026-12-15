@@ -33,7 +33,7 @@ export interface PlanInput {
   readonly intensity: string;
   readonly structure?: string;
   readonly pace?: string;
-  /** Stored in the plan note for the runner; paces come from VDOT, not from this. */
+  /** Stored in the plan note for the runner; paces come from fitness score, not from this. */
   readonly goalTime_s?: number;
 }
 
@@ -60,7 +60,7 @@ export interface GeneratedWeek {
 export interface GeneratedPlan {
   readonly id: string;
   readonly input: PlanInput;
-  /** "block, polarized, vdot": the methods the plan was made with. */
+  /** "block, polarized, fitness-score": the methods the plan was made with. */
   readonly method: string;
   readonly startDate: string;
   readonly weeks: readonly GeneratedWeek[];
@@ -151,7 +151,7 @@ export function planInputIssues(
   if (
     !structure ||
     !registry.get("intensity", input.intensity) ||
-    !registry.get("pace", input.pace ?? "vdot")
+    !registry.get("pace", input.pace ?? "fitness-score")
   ) {
     add("plan.input.method");
   }
@@ -220,7 +220,7 @@ export function generatePlan(
   }
   const structure = registry.get("structure", input.structure ?? "block");
   const intensity = registry.get("intensity", input.intensity);
-  const pace = registry.get("pace", input.pace ?? "vdot");
+  const pace = registry.get("pace", input.pace ?? "fitness-score");
   if (!structure || !intensity || !pace) throw new RangeError("Unknown method.");
 
   const weekCount = weeksUntil(input.startDate, input.raceDate);

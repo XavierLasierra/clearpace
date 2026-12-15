@@ -12,7 +12,7 @@ describe("translator", () => {
   it("falls back to English for missing keys and keeps unknown placeholders", () => {
     const t = createTranslator({ "view.title": "Entrenamiento" });
     expect(t("view.title")).toBe("Entrenamiento");
-    expect(t("view.empty")).toBe("No ClearPace notes yet in {root}.");
+    expect(t("view.empty")).toContain("drop .fit, .gpx or .zip files into {folder}:");
   });
 
   it("returns English for untranslated languages", () => {

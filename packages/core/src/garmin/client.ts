@@ -1,4 +1,5 @@
 import { strFromU8 } from "fflate";
+import { SourceError } from "../sources/source";
 import type { Http, HttpResponse } from "./http";
 
 /** Garmin Connect Personal API, per Garmin's official Python client (connect-personal-api-python). */
@@ -9,19 +10,6 @@ const DOWNLOAD_PATH = "/download-service/files/activity/";
 /** Renew the 24-hour token when less than an hour is left, as Garmin's client does. */
 const TOKEN_REFRESH_WINDOW_MS = 60 * 60 * 1000;
 const MS_PER_SECOND = 1000;
-
-export type GarminErrorKind = "unauthorized" | "rate-limited" | "server" | "network" | "unexpected";
-
-export class GarminError extends Error {
-  constructor(
-    readonly kind: GarminErrorKind,
-    message: string,
-    readonly status?: number
-  ) {
-    super(message);
-    this.name = "GarminError";
-  }
-}
 
 export interface GarminActivity {
   readonly id: string;
@@ -81,6 +69,11 @@ export class GarminClient {
     private readonly baseUrl: string = GARMIN_BASE_URL
   ) {}
 
+  /** Exchanges the key for an access token; throws SourceError when Garmin refuses it. */
+  async verify(): Promise<void> {
+    await this.accessToken();
+  }
+
   async listActivities(query: ActivityQuery): Promise<GarminActivity[]> {
     const params = Object.entries({
       start: String(query.start),
@@ -95,10 +88,10 @@ export class GarminClient {
     try {
       body = JSON.parse(response.text());
     } catch {
-      throw new GarminError("unexpected", "Garmin returned an activity list that is not JSON.");
+      throw new SourceError("unexpected", "Garmin returned an activity list that is not JSON.");
     }
     if (!Array.isArray(body)) {
-      throw new GarminError("unexpected", "Garmin returned an activity list in an unknown shape.");
+      throw new SourceError("unexpected", "Garmin returned an activity list in an unknown shape.");
     }
     return body.flatMap((item: unknown) => {
       if (typeof item !== "object" || item === null) return [];
@@ -111,7 +104,7 @@ export class GarminClient {
 
   /** The original activity file as Garmin serves it: a ZIP holding the FIT file. */
   async downloadActivity(id: string): Promise<Uint8Array> {
-    if (!/^\d+$/.test(id)) throw new GarminError("unexpected", `Invalid activity id: ${id}`);
+    if (!/^\d+$/.test(id)) throw new SourceError("unexpected", `Invalid activity id: ${id}`);
     const response = await this.authorized(
       `${DOWNLOAD_PATH}${id}`,
       "application/zip, application/x-zip-compressed, application/octet-stream"
@@ -142,7 +135,7 @@ export class GarminClient {
     const value = response.text().trim();
     const expiresMs = jwtExpiryMs(value);
     if (value === "" || expiresMs === undefined) {
-      throw new GarminError("unexpected", "Garmin returned a token ClearPace cannot read.");
+      throw new SourceError("unexpected", "Garmin returned a token ClearPace cannot read.");
     }
     this.token = { value, expiresMs };
     return value;
@@ -156,7 +149,7 @@ export class GarminClient {
     try {
       return await this.http({ url, method, headers });
     } catch (error) {
-      throw new GarminError("network", error instanceof Error ? error.message : String(error));
+      throw new SourceError("network", error instanceof Error ? error.message : String(error));
     }
   }
 }
@@ -165,9 +158,9 @@ function check(response: HttpResponse): HttpResponse {
   const { status } = response;
   if (status >= 200 && status < 300) return response;
   if (status === 401 || status === 403) {
-    throw new GarminError("unauthorized", "Garmin rejected the API key.", status);
+    throw new SourceError("unauthorized", "Garmin rejected the API key.", status);
   }
-  if (status === 429) throw new GarminError("rate-limited", "Garmin is limiting requests.", status);
-  if (status >= 500) throw new GarminError("server", `Garmin server error ${status}.`, status);
-  throw new GarminError("unexpected", `Garmin answered ${status}.`, status);
+  if (status === 429) throw new SourceError("rate-limited", "Garmin is limiting requests.", status);
+  if (status >= 500) throw new SourceError("server", `Garmin server error ${status}.`, status);
+  throw new SourceError("unexpected", `Garmin answered ${status}.`, status);
 }

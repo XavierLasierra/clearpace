@@ -46,7 +46,7 @@ export class ImportService {
     input.click();
   }
 
-  /** Queues a file if it sits in the Import folder; for vault "create" events and start-up. */
+  /** Queues a file if it sits in the Import folder; for files created or moved there, and start-up. */
   watch(file: TAbstractFile): void {
     if (!(file instanceof TFile) || !this.isWatched(file)) return;
     this.pending.add(file.path);

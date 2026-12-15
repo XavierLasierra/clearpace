@@ -20,7 +20,7 @@ If two notes would share a name, the later one gets a " 2", " 3" suffix.
 
 ## Importing activities
 
-Run **Import activity files**, or drop files into `<root>/Import/`. FIT, GPX and ZIP files (such as Garmin downloads) are accepted.
+Press **Import runs** in the training view (or run **Import activity files**), or drop files into `<root>/Import/`. Runs from a connected service (**Connect a service**, Garmin today) arrive the same way. FIT, GPX and ZIP files (such as Garmin downloads) are accepted.
 
 - Each running activity becomes a workout note: date, local start time, distance, moving time, average pace, heart rate, and the number of laps. The body has a laps table and a "Notes" section that is yours to fill in.
 - The note also gets `load` when the runner profile in settings allows it: from heart rate when the run has an average heart rate and the profile has resting and threshold heart rate, otherwise from pace when the profile has a recent race. `load` is the training load on the Training Stress Score scale (100 is one hour at threshold). See `docs/plan-rules.md`.
@@ -36,6 +36,14 @@ Run **New plan**. The form asks for the goal race, a recent race time (it starts
 ## Editing sessions by hand
 
 Every session row in the training view has an **Edit** button. It moves the session to another date (the note is renamed to match), swaps it with a session up to two weeks away, changes its distance or target pace, or skips it. The goal race cannot be moved, swapped or skipped. **Edit this session** does the same from an open session note. An edited session is marked `authored: user`, so a later recalculation keeps it. Skipping sets `skipped_by: user`: matching then leaves the session out, so a run that day stays unplanned. After each change, **Whole plan** shows the safety-rule warnings of the plan as it now stands, each with its reason (`docs/plan-rules.md`). Sessions you skipped are left out of the check; sessions missed without being skipped are not. The check uses weeks that end on race day, like generated plans, and each warning shows in the calendar week where its rule week ends. If Obsidian is set not to update links on rename, a moved session loses its workout link until matching pairs them again. Nothing is blocked: the plan is yours.
+
+## Recalculating the remaining weeks
+
+On a plan made with **New plan**, each alert card offers **Recalculate remaining weeks** (D-017). ClearPace builds a new plan from tomorrow to the race with the same methods, running days and hard sessions. Its paces come from the recent race in settings, and its first week from the lower of two numbers: the average weekly distance you ran over the last two full weeks, and this week's planned distance. The weeks still line up with race day, so the new plan may start a few days after tomorrow; sessions before its start stay as they are.
+
+A confirmation shows how many sessions are replaced and how many are kept. A session is replaced only when it was generated, is still `planned`, has no workout, was not skipped, and is unchanged since ClearPace wrote it. Each generated session stores a `fingerprint`: a hash of its date, type, title, targets and body. Any edit, in the frontmatter or the text, changes the hash, so the session is kept, and so are sessions edited through **Edit** (`authored: user`). Replaced sessions go to the trash you chose in Obsidian's settings, so they can be restored. A day that keeps a session gets no new one.
+
+The plan note's week-by-week overview is not rewritten; the sessions are the plan.
 
 ## Daily notes and weekly reviews
 
@@ -53,8 +61,8 @@ The imported plan and its sessions are marked `authored: user`. Importing the sa
 
 After an import, a Garmin sync or a plan import, and whenever you run **Match workouts to plan**, ClearPace links workouts to the sessions of active plans. A plan is active until a week after its race date.
 
-- A workout is linked to a session on the same date. When a day has several sessions or runs, the closest match to the target distance (or, without one, the target duration) wins.
-- Both notes get a link: `workout: "[[…]]"` on the session, `session: "[[…]]"` on the workout. ClearPace only adds a link where there is none, and never rewrites one that points at an existing note, so a link you write by hand always wins. To rematch, change the link.
+- A workout is linked to a session on the same date. When a day has several sessions or runs, the closest match to the target distance (or, without one, the target duration) wins, and the laps break ties: a run whose laps show at least three separate faster bursts (`structure: intervals`) goes to an interval, repetition or fartlek session first, and a steady run to any other type. Runs without laps (GPX) are matched on distance alone.
+- Both notes get a link: `workout: "[[…]]"` on the session, `session: "[[…]]"` on the workout. ClearPace only adds a link where there is none, and never rewrites one that points at an existing note, so a link you write by hand always wins. To rematch, open the workout and run **Link this workout to a session** (sessions of active plans within a week of the run), or **Unlink this workout from the plan**. Unlinking sets `unplanned_by: user`, so matching leaves the run out until you link it again; the session it counted for goes back to `planned` (or `skipped` once its date has passed).
 - A link whose note ClearPace cannot pick out (two notes with the same name, say) is left alone, and so is its session.
 - The session's `status` becomes `done`, or `partial` when the run covered less than 80% of the target distance (or duration). When a run is newly linked, the status is worked out from it; once the link is in the note, a `done` or `partial` status stays as it is, so you can correct it by hand. A past session with no workout becomes `skipped`. A status you set by hand on a session without a workout is kept, so you can mark a run you did without a watch as `done`.
 - If a linked note is deleted, its link is removed. A session that was `done` or `partial` through that workout goes back to `planned` (or `skipped` once its date has passed).
@@ -67,11 +75,11 @@ Every ClearPace note has `clearpace: 1` (the schema version) and a `kind`. The k
 
 ClearPace writes only its own keys. Any other key (tags, how the run felt, …) belongs to the user and is kept as it is, and so is the note body. When ClearPace changes a note, it writes only the fields that change, so your hand edits to the other fields are kept. A change that would make the note invalid is refused.
 
-| Kind      | Keys                                                                                                                                                                                                                                                |
-| :-------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plan`    | `id`, `name`, `race_distance` (`5k`, `10k`, `half`, `marathon`), `race_date`, `goal_time_s`?, `method`, `authored` (`generated`, `user`)                                                                                                            |
-| `session` | `plan` (plan id), `date`, `type`, `title`, `target_distance_m`?, `target_duration_s`?, `target_pace_min_s_per_km`?, `target_pace_max_s_per_km`?, `authored`, `status` (`planned`, `done`, `partial`, `skipped`), `skipped_by`? (`user`), `workout`? |
-| `workout` | `date`, `start`?, `distance_m`, `duration_s`, `pace_s_per_km`?, `hr_avg_bpm`?, `hr_max_bpm`?, `laps`?, `load`?, `origin` (`fit`, `gpx`, `garmin`), `source_id`, `source_file`?, `session`?                                                          |
+| Kind      | Keys                                                                                                                                                                                                                                                                |
+| :-------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `plan`    | `id`, `name`, `race_distance` (`5k`, `10k`, `half`, `marathon`), `race_date`, `goal_time_s`?, `method`, `authored` (`generated`, `user`)                                                                                                                            |
+| `session` | `plan` (plan id), `date`, `type`, `title`, `target_distance_m`?, `target_duration_s`?, `target_pace_min_s_per_km`?, `target_pace_max_s_per_km`?, `authored`, `status` (`planned`, `done`, `partial`, `skipped`), `skipped_by`? (`user`), `workout`?, `fingerprint`? |
+| `workout` | `date`, `start`?, `distance_m`, `duration_s`, `pace_s_per_km`?, `hr_avg_bpm`?, `hr_max_bpm`?, `laps`?, `structure`? (`intervals`), `load`?, `origin` (`fit`, `gpx`, `garmin`), `source_id`, `source_file`?, `session`?, `unplanned_by`? (`user`)                    |
 
 `?` marks an optional key. Session types: easy, recovery, long, steady, tempo, threshold, intervals, repetition, fartlek, test, race.
 

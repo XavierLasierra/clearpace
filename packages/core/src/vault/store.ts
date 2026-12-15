@@ -18,6 +18,10 @@ export interface Store {
   writeBinary(path: string, data: Uint8Array): Promise<void>;
   /** Moves a note to a path that must be free; links to it are updated where the host can. */
   rename(from: string, to: string): Promise<void>;
+  /** The note's text after its frontmatter, or null when the note is missing. */
+  readBody(path: string): Promise<string | null>;
+  /** Moves a note to the trash the user chose in the host (system or vault trash). */
+  trash(path: string): Promise<void>;
   /** Atomically edits frontmatter in place; the body is left untouched. */
   updateFrontmatter(path: string, edit: (frontmatter: Frontmatter) => void): Promise<void>;
 }

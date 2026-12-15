@@ -72,7 +72,7 @@ export const HR_MIN_BPM = 30;
 export const HR_MAX_BPM = 230;
 
 /** Subfolder of the root watched for activity files to import. */
-export const IMPORT_FOLDER = "Import";
+const IMPORT_FOLDER = "Import";
 
 const RACE_TIME = /^\d{1,2}(:\d{2}){1,2}$/;
 

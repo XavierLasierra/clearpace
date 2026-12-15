@@ -30,7 +30,7 @@ describe("parseGpxActivity", () => {
   it("summarises distance, duration and heart rate", () => {
     const run = parseGpxActivity(gpx("running", track), MADRID_WINTER);
     expect(run).toMatchObject({
-      isRun: true,
+      type: "run",
       start: "2026-12-15T07:30:00+01:00",
       date: "2026-12-15",
       duration_s: 600,
@@ -43,9 +43,9 @@ describe("parseGpxActivity", () => {
   });
 
   it("treats a missing type as a run and other types as not", () => {
-    expect(parseGpxActivity(gpx(undefined, track), MADRID_WINTER).isRun).toBe(true);
+    expect(parseGpxActivity(gpx(undefined, track), MADRID_WINTER).type).toBe("run");
     expect(parseGpxActivity(gpx("cycling", track), MADRID_WINTER)).toMatchObject({
-      isRun: false,
+      type: undefined,
       sport: "cycling",
     });
   });

@@ -110,3 +110,17 @@ describe("paceVerdict", () => {
     expect(paceVerdict(286, [260, 280])).toBe("slower");
   });
 });
+
+describe("activityCard for strength", () => {
+  it("shows time and heart rate only, with the session's target time", () => {
+    const card = activityCard(
+      { ...activity, sport: "strength", distance_m: 0, duration_s: 2400, hr_avg_bpm: 112 },
+      undefined,
+      { ...session, type: "strength", target_distance_m: undefined, target_duration_s: 2400 }
+    );
+    expect(card).toMatchObject({ strength: true, time: "40:00", hr: 112 });
+    expect(card.plan?.targetTime).toBe("40:00");
+    expect(card.pace).toBeUndefined();
+    expect(card.laps).toBeUndefined();
+  });
+});

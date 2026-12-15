@@ -1,4 +1,6 @@
-import { SESSION_TYPES } from "../vault/schema";
+import { parsePaceRange } from "../units/pace-range";
+import { SESSION_TYPES, type SessionSlot } from "../vault/schema";
+import { METRES_PER_KM, SECONDS_PER_MINUTE } from "../units/units";
 
 type SessionType = (typeof SESSION_TYPES)[number];
 
@@ -12,6 +14,7 @@ export interface PlanRow {
   readonly duration_s?: number;
   readonly pace_min_s_per_km?: number;
   readonly pace_max_s_per_km?: number;
+  readonly slot?: SessionSlot;
 }
 
 export interface RowError {
@@ -23,9 +26,6 @@ export interface PlanTable {
   readonly rows: readonly PlanRow[];
   readonly errors: readonly RowError[];
 }
-
-const METRES_PER_KM = 1000;
-const SECONDS_PER_MINUTE = 60;
 
 /** Words people use in plans, mapped to ClearPace session types. */
 const TYPE_ALIASES: Readonly<Record<string, SessionType>> = {
@@ -41,6 +41,10 @@ const TYPE_ALIASES: Readonly<Record<string, SessionType>> = {
   interval: "intervals",
   reps: "repetition",
   repetitions: "repetition",
+  gym: "strength",
+  weights: "strength",
+  "strength training": "strength",
+  fuerza: "strength",
 };
 
 const HEADERS = {
@@ -50,11 +54,19 @@ const HEADERS = {
   distance: ["km", "distance", "distance km", "kms"],
   duration: ["duration", "time", "minutes", "min"],
   pace: ["pace", "target pace", "ritmo"],
+  slot: ["slot", "am/pm", "time of day", "part of day"],
 } as const;
+
+const SLOT_WORDS: Readonly<Record<string, SessionSlot>> = {
+  am: "morning",
+  morning: "morning",
+  pm: "afternoon",
+  afternoon: "afternoon",
+  evening: "afternoon",
+};
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ESCAPED_PIPE = "\u0000";
-const PACE = /(\d{1,2}):(\d{2})/g;
 
 const clean = (cell: string): string =>
   cell
@@ -66,15 +78,6 @@ export function sessionType(text: string): SessionType | undefined {
   const key = clean(text).toLowerCase();
   if ((SESSION_TYPES as readonly string[]).includes(key)) return key as SessionType;
   return TYPE_ALIASES[key];
-}
-
-/** "4:35" or "4:05–4:10" anywhere in the text (after "@" in a title), as seconds per km. */
-export function paceRange(text: string): { min: number; max: number } | undefined {
-  const paces = [...text.matchAll(PACE)].map(
-    ([, m = "0", s = "0"]) => Number(m) * SECONDS_PER_MINUTE + Number(s)
-  );
-  if (paces.length === 0) return undefined;
-  return { min: Math.min(...paces), max: Math.max(...paces) };
 }
 
 /** "45", "45:00" or "1:05:00" as seconds; plain numbers are minutes. */
@@ -159,7 +162,7 @@ function csvGrid(text: string): Grid | undefined {
 
 /**
  * Reads a hand-written plan: the first Markdown table with a Date column, or a CSV file.
- * Required columns: date and type. Optional: session (title), km, duration, pace. A pace
+ * Required columns: date and type. Optional: session (title), km, duration, pace, slot. A pace
  * written in the title after "@" is used when there is no pace column.
  */
 export function parsePlanTable(text: string, format: "markdown" | "csv" = "markdown"): PlanTable {
@@ -175,6 +178,7 @@ export function parsePlanTable(text: string, format: "markdown" | "csv" = "markd
     distance: columnIndex(grid.header, HEADERS.distance),
     duration: columnIndex(grid.header, HEADERS.duration),
     pace: columnIndex(grid.header, HEADERS.pace),
+    slot: columnIndex(grid.header, HEADERS.slot),
   };
   if (col.type < 0) return { rows: [], errors: [{ line: 0, message: "No Type column." }] };
 
@@ -196,7 +200,8 @@ export function parsePlanTable(text: string, format: "markdown" | "csv" = "markd
     const km = Number(cell(col.distance).replace(",", "."));
     const duration = col.duration >= 0 ? parseDuration(cell(col.duration)) : undefined;
     const paceText = col.pace >= 0 ? cell(col.pace) : (title.split("@")[1] ?? "");
-    const pace = paceRange(paceText);
+    const pace = parsePaceRange(paceText);
+    const slot = SLOT_WORDS[cell(col.slot).toLowerCase()];
     rows.push({
       line,
       date,
@@ -206,7 +211,8 @@ export function parsePlanTable(text: string, format: "markdown" | "csv" = "markd
         ? { distance_m: Math.round(km * METRES_PER_KM) }
         : {}),
       ...(duration === undefined ? {} : { duration_s: duration }),
-      ...(pace === undefined ? {} : { pace_min_s_per_km: pace.min, pace_max_s_per_km: pace.max }),
+      ...(pace === undefined ? {} : { pace_min_s_per_km: pace[0], pace_max_s_per_km: pace[1] }),
+      ...(slot === undefined ? {} : { slot }),
     });
   }
   return { rows, errors };

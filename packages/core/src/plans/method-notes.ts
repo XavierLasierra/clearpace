@@ -12,6 +12,7 @@ export const METHOD_NOTE_IDS = [
   "polarized",
   "pyramidal",
   "block",
+  "strength",
   "safety",
   "disclaimer",
 ] as const;
@@ -116,6 +117,32 @@ ${DISCLAIMER_LINK}
 
 - Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis. *Med Sci Sports Exerc.* 2007;39(8):1358–65.
 - Wang Z, Wang YT, Gao W, Zhong Y. Effects of tapering on performance in endurance athletes: a systematic review and meta-analysis. *PLoS One.* 2023;18(5):e0282838.
+
+${DISCLAIMER_LINK}
+`,
+  },
+  strength: {
+    id: "strength",
+    title: "ClearPace - Strength training",
+    body: `# Strength training
+
+**What it is.** Heavy lifts (squats, deadlifts, step-ups, calf raises) and jumps (hops, bounds, box jumps), added to your running. With **Strength sessions a week** set when you make a plan, ClearPace adds 1 or 2 of them a week.
+
+**Where ClearPace puts them.**
+
+- First choice: the afternoon of a hard-run day. Run first, lift at least 3 hours later, so hard days stay hard and easy days stay easy.
+- Otherwise a rest day, then the afternoon of an easy day. Never on the long-run day, and never the day before the long run or a hard session.
+- While building: 40 minutes each. In the race-specific weeks: one of 40 minutes and, with two a week, one light one of 25. In the taper: one light session of 20 minutes, early in the week. Race week: none.
+
+**What the evidence says.** In controlled trials, 2–3 strength sessions a week for 8–12 weeks made trained runners more economical: they used less energy at the same pace (Balsalobre-Fernández et al., 2016). A larger review found the best results when heavy lifting and jumps are combined (Llanos-Lagos et al., 2024). Running right after lifting, or lifting right after running, blunts both: a gap of 6 hours or more worked better than none (Robineau et al., 2016). The benefit lasts for weeks, so cutting back before a race costs little.
+
+**What ClearPace does with strength.** Strength sessions and workouts are measured in time. They never count toward weekly distance, alerts or the running safety rules. A strength workout from your watch (Garmin's "Strength training") is matched to the strength session of that day.
+
+**Sources.**
+
+- Balsalobre-Fernández C, Santos-Concejero J, Grivas GV. Effects of strength training on running economy in highly trained runners: a systematic review with meta-analysis of controlled trials. *J Strength Cond Res.* 2016;30(8):2361–8.
+- Llanos-Lagos C, Ramirez-Campillo R, Moran J, Sáez de Villarreal E. Effect of strength training programs in middle- and long-distance runners' economy at different running speeds: a systematic review with meta-analysis. *Sports Med.* 2024. https://doi.org/10.1007/s40279-023-01978-y
+- Robineau J, Babault N, Piscione J, Lacome M, Bigard AX. Specific training effects of concurrent aerobic and strength exercises depend on recovery duration. *J Strength Cond Res.* 2016;30(3):672–83.
 
 ${DISCLAIMER_LINK}
 `,

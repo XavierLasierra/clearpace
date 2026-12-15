@@ -11,7 +11,6 @@ import {
   type App,
   type Debouncer,
   debounce,
-  moment,
   normalizePath,
   PluginSettingTab,
   requireApiVersion,
@@ -32,6 +31,7 @@ import {
   isRaceTime,
   ROUTE_SHAPE_LABEL,
 } from "./settings";
+import { showDate } from "@/date-format";
 
 const SAVE_DELAY_MS = 800;
 /** Control keys of the per-service "sync on start" toggles: "source-startup:garmin". */
@@ -354,7 +354,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
   private status(source: ActivitySource): string {
     const { t, settings } = this.plugin;
     const entry = settings.sources[source.id];
-    const day = (date: string) => moment(date).format("D MMM YYYY");
+    const day = (date: string) => showDate(date, "dayMonthYear");
     return [
       t("settings.sources.connected"),
       ...(entry?.expires ? [t("settings.sources.expires", { date: day(entry.expires) })] : []),

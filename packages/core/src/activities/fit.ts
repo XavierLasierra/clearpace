@@ -10,6 +10,8 @@ import { type ActivityStreams, activityStreams } from "./streams";
 
 const MS_PER_MINUTE = 60_000;
 const RUNNING = "running";
+const TRAINING = "training";
+const STRENGTH = "strength_training";
 
 const positive = (value: number | undefined): number | undefined =>
   value !== undefined && Number.isFinite(value) && value > 0 ? value : undefined;
@@ -84,17 +86,19 @@ function summaryOf(fit: ParsedFit, bytes: Uint8Array): ActivitySummary {
       : `fit-${hash53(bytes)}`;
 
   const sport = String(session.sport ?? "unknown");
+  const strength = sport === TRAINING && String(session.sub_sport) === STRENGTH;
   const hrAvg = positive(session.avg_heart_rate);
   const hrMax = positive(session.max_heart_rate);
   return {
-    isRun: sport === RUNNING,
+    type: sport === RUNNING ? "run" : strength ? "strength" : undefined,
     sport,
     ...localTime(startMs, offsetMinutes),
-    distance_m: finiteOr0(session.total_distance),
+    distance_m: strength ? 0 : finiteOr0(session.total_distance),
     duration_s: finiteOr0(session.total_timer_time ?? session.total_elapsed_time),
     ...(hrAvg === undefined ? {} : { hr_avg_bpm: Math.round(hrAvg) }),
     ...(hrMax === undefined ? {} : { hr_max_bpm: Math.round(hrMax) }),
-    laps,
+    // A strength watch records sets as laps; they are not distances to show.
+    laps: strength ? [] : laps,
     sourceId,
     origin: "fit",
   };

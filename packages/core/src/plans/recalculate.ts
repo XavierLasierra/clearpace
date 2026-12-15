@@ -1,16 +1,21 @@
 import type { Translate } from "../i18n/translator";
 import type { Explanation } from "../paces/vdot";
-import { addDays } from "../tracking/dates";
+import { addDays, DAYS_PER_WEEK } from "../tracking/dates";
 import type { Entry } from "../tracking/match";
 import { weekStart } from "../tracking/weekly";
 import type { VaultLayout } from "../vault/paths";
-import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
+import {
+  type ActivityNote,
+  isRun,
+  isStrength,
+  type PlanNote,
+  type SessionNote,
+} from "../vault/schema";
 import type { Store } from "../vault/store";
 import { GENERATOR, type GeneratedPlan, generatePlan, planInputIssues } from "./generate";
 import { builtInMethods, HARD_SESSION_TYPES, type MethodRegistry } from "./methods";
 import { sessionFingerprint, writeSessions } from "./write-plan";
 
-const DAYS_PER_WEEK = 7;
 /** Weeks of actual running averaged to set the new starting volume. */
 const RECENT_WEEKS = 2;
 const ROUND_TO_M = 100;
@@ -41,8 +46,8 @@ export type RecalcResult =
   | { readonly ok: false; readonly issues: readonly Explanation[] };
 
 /**
- * A new plan for the weeks left before the race (TSK-009), with the same methods, running days
- * and hard sessions as the old one. It starts from the current fitness score and the lower of
+ * A new plan for the weeks left before the race (TSK-009), with the same methods, running days,
+ * hard sessions and strength sessions as the old one. It starts from the current fitness score and the lower of
  * the recent weekly distance and this week's planned distance, so missed weeks restart lower.
  */
 export function planRecalculation(
@@ -73,6 +78,7 @@ export function planRecalculation(
     weeklyVolume_m: startVolume(input),
     runningDays: shape.runningDays,
     hardPerWeek: shape.hardPerWeek,
+    strengthPerWeek: shape.strengthPerWeek,
     intensity,
     structure,
     pace,
@@ -158,15 +164,23 @@ function replaceable(session: SessionNote): boolean {
 }
 
 /** Most running days and hard sessions in any week of the plan, within the generator's limits. */
-function weekShape(sessions: readonly SessionNote[]): { runningDays: number; hardPerWeek: number } {
-  const weeks = new Map<string, { days: Set<string>; hard: number }>();
+function weekShape(sessions: readonly SessionNote[]): {
+  runningDays: number;
+  hardPerWeek: number;
+  strengthPerWeek: number;
+} {
+  const weeks = new Map<string, { days: Set<string>; hard: number; strength: number }>();
   for (const s of sessions) {
     if (s.type === "race") continue;
     const key = weekStart(s.date);
-    const week = weeks.get(key) ?? { days: new Set<string>(), hard: 0 };
+    const week = weeks.get(key) ?? { days: new Set<string>(), hard: 0, strength: 0 };
+    weeks.set(key, week);
+    if (isStrength(s)) {
+      week.strength++;
+      continue;
+    }
     week.days.add(s.date);
     if (HARD_SESSION_TYPES.has(s.type)) week.hard++;
-    weeks.set(key, week);
   }
   const all = [...weeks.values()];
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -177,6 +191,11 @@ function weekShape(sessions: readonly SessionNote[]): { runningDays: number; har
       GENERATOR.maxRunningDays
     ),
     hardPerWeek: clamp(Math.max(0, ...all.map((w) => w.hard)), 0, GENERATOR.maxHardPerWeek),
+    strengthPerWeek: clamp(
+      Math.max(0, ...all.map((w) => w.strength)),
+      0,
+      GENERATOR.maxStrengthPerWeek
+    ),
   };
 }
 
@@ -186,7 +205,7 @@ function startVolume({ sessions, activities, today }: RecalcInput): number {
   const from = addDays(thisWeek, -RECENT_WEEKS * DAYS_PER_WEEK);
   const nextWeek = addDays(thisWeek, DAYS_PER_WEEK);
   const run = activities
-    .filter(([, w]) => w.date >= from && w.date < thisWeek)
+    .filter(([, w]) => isRun(w) && w.date >= from && w.date < thisWeek)
     .reduce((total, [, w]) => total + w.distance_m, 0);
   const planned = sessions
     .filter(([, s]) => s.date >= thisWeek && s.date < nextWeek && s.type !== "race")

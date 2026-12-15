@@ -38,6 +38,46 @@ const note = (store: MemoryStore, path: string) => {
 };
 
 describe("editSession", () => {
+  it("sets steps and the distance they add up to, and clears them", async () => {
+    const { store, sessions } = await setup();
+    const [path] = sessions[0] as [string, SessionNote];
+    const steps = [
+      { kind: "warmup" as const, distance_m: 2000 },
+      {
+        repeat: 5,
+        steps: [
+          { kind: "run" as const, distance_m: 1000 },
+          { kind: "recover" as const, distance_m: 400 },
+        ],
+      },
+      { kind: "cooldown" as const, distance_m: 1000 },
+    ];
+    await editSession(store, layout, path, { steps });
+    expect(note(store, path)).toMatchObject({ steps, target_distance_m: 10_000, authored: "user" });
+    await editSession(store, layout, path, { steps: [{ kind: "run", duration_s: 1800 }] });
+    expect(note(store, path)).toMatchObject({ target_duration_s: 1800 });
+    expect(note(store, path).target_distance_m).toBeUndefined();
+    await editSession(store, layout, path, { steps: null });
+    expect(note(store, path).steps).toBeUndefined();
+  });
+
+  it("leaves the target alone when the steps do not measure it exactly", async () => {
+    const { store, sessions } = await setup();
+    const [path, session] = sessions[0] as [string, SessionNote];
+    await editSession(store, layout, path, {
+      steps: [
+        { kind: "warmup", duration_s: 600 },
+        { kind: "run", distance_m: 5000 },
+      ],
+    });
+    expect(note(store, path).target_distance_m).toBe(session.target_distance_m);
+  });
+
+  it("writes generated steps into the session notes", async () => {
+    const { sessions } = await setup();
+    expect(sessions.every(([, s]) => s.type === "strength" || s.steps !== undefined)).toBe(true);
+  });
+
   it("moves a session, renames its note and marks it hand-edited", async () => {
     const { store, sessions } = await setup();
     const [path, session] = sessions[0] as [string, SessionNote];
@@ -63,6 +103,15 @@ describe("editSession", () => {
     expect(note(store, path)).toMatchObject({ status: "skipped", skipped_by: "user" });
     await editSession(store, layout, path, { status: "planned" });
     expect(note(store, path).skipped_by).toBeUndefined();
+  });
+
+  it("sets and clears the time of day", async () => {
+    const { store, sessions } = await setup();
+    const [path] = sessions[0] as [string, SessionNote];
+    await editSession(store, layout, path, { slot: "afternoon" });
+    expect(note(store, path)).toMatchObject({ slot: "afternoon", authored: "user" });
+    await editSession(store, layout, path, { slot: null });
+    expect(note(store, path).slot).toBeUndefined();
   });
 
   it("rejects an edit that would make the note invalid", async () => {

@@ -7,6 +7,7 @@ import {
   methodNotePath,
   writeMethodNotes,
 } from "./method-notes";
+import { GENERATOR, STRENGTH_MIN } from "./generate";
 import { BLOCK, builtInMethods } from "./methods";
 import { RULES } from "./rules";
 
@@ -35,7 +36,14 @@ describe("method notes", () => {
   });
 
   it("cite sources wherever they make claims", () => {
-    for (const id of ["fitness-score", "polarized", "pyramidal", "block", "safety"] as const) {
+    for (const id of [
+      "fitness-score",
+      "polarized",
+      "pyramidal",
+      "block",
+      "strength",
+      "safety",
+    ] as const) {
       expect(METHOD_NOTES[id].body).toContain("**Sources.**");
     }
   });
@@ -46,6 +54,11 @@ describe("method notes", () => {
     expect(block).toContain(`is ${percent(BLOCK.downCut)} lighter`);
     expect(block).toContain(BLOCK.taper.half.map(percent).join(" then "));
     expect(block).toContain(`(${BLOCK.taper.marathon.map(percent).join(", ")})`);
+    const strength = METHOD_NOTES.strength.body;
+    expect(strength).toContain(`adds 1 or ${GENERATOR.maxStrengthPerWeek} of them a week`);
+    expect(strength).toContain(`While building: ${STRENGTH_MIN.full} minutes each`);
+    expect(strength).toContain(`one light one of ${STRENGTH_MIN.maintain}`);
+    expect(strength).toContain(`one light session of ${STRENGTH_MIN.light} minutes`);
     const safety = METHOD_NOTES.safety.body;
     expect(safety).toContain(`more than ${percent(RULES.progressionWarnShare)} and more than 5 km`);
     expect(safety).toContain(`over ${percent(RULES.longRunWarnShare)} of the week`);

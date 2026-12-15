@@ -5,12 +5,10 @@ import {
   matchPatches,
   matchActivities,
 } from "@clearpace/core";
-import { debounce, Notice } from "obsidian";
-import { VaultStore } from "@/adapters/vault-store";
+import { debounce } from "obsidian";
 import { localToday } from "@/local-date";
 import type ClearPacePlugin from "@/main";
 
-const NOTICE_MS = 8000;
 const MAX_FAILURES_SHOWN = 3;
 /**
  * SHORTCUT(owner): waits a fixed delay after an import so the metadata cache has indexed the
@@ -58,14 +56,11 @@ export class MatchService {
         noteExists: (target) => metadataCache.getFirstLinkpathDest(target, "") !== null,
       };
       if (input.planIds.size === 0) {
-        if (notify) new Notice(plugin.t("match.no-plan"), NOTICE_MS);
+        if (notify) plugin.notify(plugin.t("match.no-plan"), "long");
         return;
       }
       const result = matchActivities(input);
-      const applied = await applyMatchPatches(
-        new VaultStore(plugin.app),
-        matchPatches(input, result)
-      );
+      const applied = await applyMatchPatches(plugin.store, matchPatches(input, result));
       if (notify || applied.updated > 0 || applied.failed.length > 0) {
         const lines = [
           plugin.t("match.done", {
@@ -77,14 +72,14 @@ export class MatchService {
             .slice(0, MAX_FAILURES_SHOWN)
             .map((f) => plugin.t("match.failed-note", { path: f.path, reason: f.reason })),
         ];
-        new Notice(lines.join("\n"), NOTICE_MS);
+        plugin.notify(lines.join("\n"), "long");
       }
     } catch (error) {
-      new Notice(
+      plugin.notify(
         plugin.t("match.failed", {
           reason: error instanceof Error ? error.message : String(error),
         }),
-        NOTICE_MS
+        "long"
       );
     } finally {
       this.running = false;

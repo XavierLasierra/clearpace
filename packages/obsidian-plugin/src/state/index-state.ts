@@ -1,5 +1,10 @@
 import {
   ALERT_LEVELS,
+  type ActivityNote,
+  type CalendarEntry,
+  type CalendarPlan,
+  calendarEntries,
+  calendarPlans,
   type AlertLevel,
   checkPlanNotes,
   type RuleFinding,
@@ -16,6 +21,7 @@ import {
   matchActivities,
   type NoteIndex,
   type Skipped,
+  DAYS_PER_WEEK,
 } from "@clearpace/core";
 
 export type IndexSnapshot =
@@ -29,11 +35,20 @@ export type IndexSnapshot =
       problems: readonly Skipped[];
       /** This week of the next race's plan; undefined when no plan is active. */
       week: CurrentWeek | undefined;
-      /** Safety-rule findings for that plan's notes as they stand (TSK-027). */
-      findings: ReadonlyArray<RuleFinding & { readonly week_start: string }>;
+      /** Safety-rule findings of every active plan's notes as they stand (TSK-027). */
+      findings: readonly PlanFinding[];
+      /** Every plan, oldest race first; `color` picks its stripe in the views. */
+      calendarPlans: readonly CalendarPlan[];
+      /** Every session and every unclaimed run, by date, for the list and month views. */
+      entries: readonly CalendarEntry[];
+      /** Every run, so week totals count runs the filters hide. */
+      runs: readonly ActivityNote[];
+      today: string;
       /** Last week's and this week's alerts that fired and were not kept, newest first. */
       alerts: ReadonlyArray<ShownAlert>;
     };
+
+export type PlanFinding = RuleFinding & { readonly week_start: string; readonly plan: string };
 
 export type ShownAlert = WeekAlert & { readonly level: AlertLevel; readonly id: string };
 
@@ -43,8 +58,6 @@ export interface AlertContext {
   /** Ids of alerts the user chose to keep the plan for. */
   readonly kept: readonly string[];
 }
-
-const DAYS_PER_WEEK = 7;
 
 /** Observable summary of the note index for React's useSyncExternalStore. */
 export class IndexState {
@@ -113,12 +126,18 @@ export class IndexState {
       problems: index.problems(),
       week,
       alerts: week ? this.alerts(week.plan.id, input, match, today) : [],
-      findings: week
-        ? checkPlanNotes(
-            week.plan,
+      findings: plans
+        .filter(([, plan]) => input.planIds.has(plan.id))
+        .flatMap(([, plan]) =>
+          checkPlanNotes(
+            plan,
             input.sessions.map(([, s]) => s)
-          )
-        : [],
+          ).map((finding) => ({ ...finding, plan: plan.id }))
+        ),
+      calendarPlans: calendarPlans(plans, input.planIds),
+      entries: calendarEntries(input, match),
+      runs: input.activities.map(([, a]) => a),
+      today,
     });
   }
 

@@ -323,3 +323,50 @@ describe("matchPatches", () => {
     });
   });
 });
+
+describe("matching by time of day", () => {
+  it("pairs each run with the session of its slot on a day with two", () => {
+    const result = matchActivities(
+      input(
+        [
+          s("am", { date: "2026-12-15", slot: "morning", target_distance_m: 8000 }),
+          s("pm", { date: "2026-12-15", slot: "afternoon", target_distance_m: 8000 }),
+        ],
+        [
+          w("pm-run", { date: "2026-12-15", start: "2026-12-15T18:10:00+01:00", distance_m: 8000 }),
+          w("am-run", { date: "2026-12-15", start: "2026-12-15T07:00:00+01:00", distance_m: 8000 }),
+        ]
+      )
+    );
+    const pairs = Object.fromEntries(result.sessions.map((m) => [m.path, m.activity]));
+    expect(pairs[`CP/Plans/${PLAN}/am.md`]).toBe("CP/Activities/2026/am-run.md");
+    expect(pairs[`CP/Plans/${PLAN}/pm.md`]).toBe("CP/Activities/2026/pm-run.md");
+  });
+});
+
+describe("matching strength", () => {
+  it("pairs strength with strength and runs with runs on the same day", () => {
+    const result = matchActivities(
+      input(
+        [
+          s("run", { date: "2026-12-15", type: "easy", target_distance_m: 8000 }),
+          s("lift", {
+            date: "2026-12-15",
+            type: "strength",
+            target_distance_m: undefined,
+            target_pace_min_s_per_km: undefined,
+            target_pace_max_s_per_km: undefined,
+            target_duration_s: 2400,
+          }),
+        ],
+        [
+          w("gym", { date: "2026-12-15", sport: "strength", distance_m: 0, duration_s: 2400 }),
+          w("jog", { date: "2026-12-15", distance_m: 8000 }),
+        ]
+      )
+    );
+    const pairs = Object.fromEntries(result.sessions.map((m) => [m.path, [m.activity, m.status]]));
+    expect(pairs[`CP/Plans/${PLAN}/lift.md`]).toEqual(["CP/Activities/2026/gym.md", "done"]);
+    expect(pairs[`CP/Plans/${PLAN}/run.md`]).toEqual(["CP/Activities/2026/jog.md", "done"]);
+  });
+});

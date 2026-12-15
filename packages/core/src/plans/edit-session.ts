@@ -1,10 +1,11 @@
-import { addDays, daysBetween } from "../tracking/dates";
+import { addDays, daysBetween, DAYS_PER_WEEK } from "../tracking/dates";
 import { weekStart } from "../tracking/weekly";
 import { sessionNotePath, type VaultLayout } from "../vault/paths";
-import type { PlanNote, SessionNote } from "../vault/schema";
+import type { PlanNote, SessionNote, SessionSlot } from "../vault/schema";
 import { parseFrontmatter } from "../vault/frontmatter";
 import { type NotePatch, patchNote, renameNote, type Store } from "../vault/store";
 import { HARD_SESSION_TYPES } from "./methods";
+import { expandSteps, type WorkoutItem } from "../workouts/workout";
 import { checkPlan, type PlanShape, type PlanWeek, type RuleFinding } from "./rules";
 
 /** What the user may change on a session by hand (TSK-027). */
@@ -14,6 +15,10 @@ export interface SessionChanges {
   /** [fastest, slowest] s/km, or null to clear the target pace. */
   readonly pace_s_per_km?: readonly [number, number] | null;
   readonly status?: "planned" | "skipped";
+  /** The time of day, or null for any time. */
+  readonly slot?: SessionSlot | null;
+  /** The workout's steps, or null to clear them (D-024). */
+  readonly steps?: readonly WorkoutItem[] | null;
 }
 
 /**
@@ -44,9 +49,21 @@ export async function editSession(
   return target;
 }
 
-function patchFor({ pace_s_per_km: pace, status, ...rest }: SessionChanges): NotePatch<"session"> {
+function patchFor({
+  pace_s_per_km: pace,
+  status,
+  slot,
+  steps,
+  ...rest
+}: SessionChanges): NotePatch<"session"> {
   return {
     ...rest,
+    ...(steps === undefined
+      ? {}
+      : steps === null
+        ? { steps: undefined }
+        : { steps: [...steps], ...targetFrom(steps) }),
+    ...(slot === undefined ? {} : { slot: slot ?? undefined }),
     ...(pace === undefined
       ? {}
       : pace === null
@@ -57,6 +74,21 @@ function patchFor({ pace_s_per_km: pace, status, ...rest }: SessionChanges): Not
       : { status, skipped_by: status === "skipped" ? ("user" as const) : undefined }),
     authored: "user",
   };
+}
+
+/**
+ * The session's target from its steps when they measure it exactly: their distance when every
+ * step has one, their time when every step has one. Otherwise the target stays as it was.
+ */
+function targetFrom(steps: readonly WorkoutItem[]): NotePatch<"session"> {
+  const all = expandSteps(steps);
+  const sum = (values: ReadonlyArray<number | undefined>): number | undefined =>
+    values.every((v) => v !== undefined) ? values.reduce((a, b) => a + b, 0) : undefined;
+  const distance = sum(all.map((s) => s.distance_m));
+  if (distance !== undefined) return { target_distance_m: distance, target_duration_s: undefined };
+  const duration = sum(all.map((s) => s.duration_s));
+  if (duration !== undefined) return { target_duration_s: duration, target_distance_m: undefined };
+  return {};
 }
 
 /**
@@ -78,7 +110,6 @@ export async function swapSessions(
   return [newA, newB];
 }
 
-const DAYS_PER_WEEK = 7;
 const MAX_CHECKED_WEEKS = 60;
 
 /**

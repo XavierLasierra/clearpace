@@ -2,7 +2,7 @@ import type { Translate } from "../i18n/translator";
 import { type RunnerProfile, activityLoad } from "../paces/load";
 import type { NoteIndex } from "../vault/note-index";
 import { type VaultLayout, activityNotePath } from "../vault/paths";
-import type { ActivityNote } from "../vault/schema";
+import { type ActivityNote, isRun } from "../vault/schema";
 import { wikiLink } from "../vault/paths";
 import { createNote, type Store } from "../vault/store";
 import { type OffsetAt, runtimeOffset } from "./activity";
@@ -67,7 +67,9 @@ async function importOne(
       format === "fit"
         ? await parseFitActivity(file.bytes)
         : parseGpxActivity(decodeText(file.bytes), context.offsetAt ?? runtimeOffset);
-    if (!activity.isRun) return { status: "not-running", file: file.name, sport: activity.sport };
+    if (activity.type === undefined) {
+      return { status: "not-running", file: file.name, sport: activity.sport };
+    }
 
     const existing =
       seenInBatch.get(activity.sourceId) ?? index.findActivityBySource(activity.sourceId);
@@ -103,9 +105,12 @@ async function importOne(
 const message = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-/** Load is extra: a run whose load cannot be worked out is still imported, without it. */
+/**
+ * Load is extra: a run whose load cannot be worked out is still imported, without it. Strength
+ * gets none, since heart-rate and pace load describe endurance work, not lifting.
+ */
 function withLoad(note: ActivityNote, profile: RunnerProfile | undefined): ActivityNote {
-  if (!profile) return note;
+  if (!profile || !isRun(note)) return note;
   try {
     const load = activityLoad(note, profile);
     return load && Number.isFinite(load.value) ? { ...note, load: load.value } : note;

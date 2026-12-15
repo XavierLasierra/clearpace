@@ -3,7 +3,9 @@ import { FitBaseType, FitEncoder } from "fit-file-parser/encoder";
 /** FIT manufacturer ids from the FIT profile. */
 export const MANUFACTURER = { garmin: 1, coros: 294 } as const;
 /** FIT sport ids from the FIT profile. */
-export const SPORT = { running: 1, cycling: 2 } as const;
+export const SPORT = { running: 1, cycling: 2, training: 10 } as const;
+/** FIT sub-sport ids from the FIT profile. */
+const SUB_SPORT = { generic: 0, strength_training: 20 } as const;
 
 const SCALE_TIME = 1000;
 const SCALE_DISTANCE = 100;
@@ -12,6 +14,7 @@ export interface FitFixture {
   manufacturer: number;
   serial?: number;
   sport: number;
+  subSport?: number;
   startUtc: Date;
   /** Device clock offset in minutes, written to the activity message. */
   offsetMinutes?: number;
@@ -23,7 +26,7 @@ export interface FitFixture {
   records?: RecordTrack;
 }
 
-export interface RecordTrack {
+interface RecordTrack {
   /** Start of the loop in degrees. */
   readonly lat: number;
   readonly lon: number;
@@ -128,7 +131,7 @@ export function encodeFit(fixture: FitFixture): Uint8Array {
       u32(253, cursor),
       u32(2, start),
       en(5, fixture.sport),
-      en(6, 0),
+      en(6, fixture.subSport ?? SUB_SPORT.generic),
       u32(7, duration * SCALE_TIME),
       u32(8, duration * SCALE_TIME),
       u32(9, Math.round(distance * SCALE_DISTANCE)),
@@ -210,5 +213,20 @@ export const garminRun = (): Uint8Array =>
       { distance_m: 1000, duration_s: 330, hr_avg: 140, hr_max: 150 },
       { distance_m: 1000, duration_s: 230, hr_avg: 170, hr_max: 181 },
       { distance_m: 1000, duration_s: 340, hr_avg: 150, hr_max: 160 },
+    ],
+  });
+
+/** A 40-minute Garmin strength workout at 18:00 Madrid time; the watch records sets as laps. */
+export const garminStrength = (): Uint8Array =>
+  encodeFit({
+    manufacturer: MANUFACTURER.garmin,
+    serial: 3456789012,
+    sport: SPORT.training,
+    subSport: SUB_SPORT.strength_training,
+    startUtc: new Date("2026-12-15T17:00:00Z"),
+    offsetMinutes: 60,
+    laps: [
+      { distance_m: 0, duration_s: 1200, hr_avg: 110, hr_max: 140 },
+      { distance_m: 0, duration_s: 1200, hr_avg: 115, hr_max: 145 },
     ],
   });

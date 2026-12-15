@@ -149,3 +149,22 @@ describe("weeklyVolume", () => {
     ]);
   });
 });
+
+describe("weeklyVolume with strength", () => {
+  it("leaves strength out of distance, time and the run count, but counts its status", () => {
+    const [week] = weeklyVolume(
+      [{ ...session, type: "strength", target_distance_m: undefined, target_duration_s: 2400 }],
+      [
+        { ...activity, date: "2026-12-15", distance_m: 8000, duration_s: 2400 },
+        { ...activity, date: "2026-12-15", sport: "strength", distance_m: 0, duration_s: 2400 },
+      ]
+    );
+    expect(week).toMatchObject({
+      planned_duration_s: 0,
+      actual_distance_m: 8000,
+      actual_duration_s: 2400,
+      activities: 1,
+      sessions: { planned: 1 },
+    });
+  });
+});

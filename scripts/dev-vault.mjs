@@ -21,13 +21,15 @@ Run these manual tests:
 
 1. Import: run "Import activities" and check one activity note per file, no duplicates on a second run.
 2. Match: run "Match runs to plan"; sessions get \`status\` and a \`activity\` link, runs get \`session\`.
-3. Training view: "This week" shows the week; "Whole plan" weeks open and close; sessions open their notes.
+3. Training view: "Week" shows the week; "List" weeks open and close; "Month" moves with ‹ › and the arrow keys, a tapped day lists its rows; "Show" and plan buttons filter both; rows open their notes.
 4. New plan: on desktop and phone, date pickers, preview table and "Create plan" work.
 5. Profile and alerts: set resting, threshold and max heart rate and a recent race; read the alert cards.
 6. Edit sessions: move one onto the day after a hard session, skip one, swap two; note renamed, warnings clear, a run on a skipped day is outside the plan.
 7. Daily notes and weekly review: activity notes end with \`Day: [[...]]\`; "Create weekly review" table and sections.
 8. Link by hand: on an activity note run "Link this run to a session", pick another session; then "Unlink this run from the plan" and check matching leaves it out.
 9. Recalculate: with an alert showing on a generated plan, add a line to one future session's text, then "Recalculate remaining weeks"; that session stays, untouched ones are replaced, old ones are in the trash.
+10. Session card and builder: create a new plan; open an interval session and check the card's chart and steps; "Edit workout", add a repeat, save, and check the distance follows; "Save to library", then start another session from it; "New workout" makes a note under Workouts.
+11. Pencil: in a narrow Week grid, the pencil stays inside each session row and opens the edit form.
 `;
 
 function parseArgs(argv, repoRoot) {

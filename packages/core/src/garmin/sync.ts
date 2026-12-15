@@ -18,11 +18,15 @@ export interface SyncResult {
 
 const isoDate = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 
-/** Garmin type keys for runs: running, trail_running, treadmill_running, track_running… */
-export const isRunType = (typeKey: string): boolean => typeKey.includes("running");
+/**
+ * Garmin type keys ClearPace imports: runs (running, trail_running, treadmill_running…) and
+ * strength_training.
+ */
+export const isImportedType = (typeKey: string): boolean =>
+  typeKey.includes("running") || typeKey === "strength_training";
 
 /**
- * Pulls running activities since the last sync and imports them through the file import, so
+ * Pulls runs and strength workouts since the last sync and imports them through the file import, so
  * a run imported by hand and synced later is one activity (D-010).
  */
 export async function syncGarmin(
@@ -44,7 +48,7 @@ export async function syncGarmin(
       start: page * PAGE_SIZE,
       limit: PAGE_SIZE,
     });
-    for (const activity of activities.filter((a) => isRunType(a.typeKey))) {
+    for (const activity of activities.filter((a) => isImportedType(a.typeKey))) {
       const zip = await client.downloadActivity(activity.id);
       outcomes.push(
         ...(await importActivityFiles(context, [{ name: `garmin-${activity.id}.zip`, bytes: zip }]))

@@ -14,6 +14,7 @@ import {
   polarizedIntensity,
 } from "./methods";
 import { checkPlan, RULES } from "./rules";
+import { expandSteps } from "../workouts/workout";
 
 const base: PlanInput = {
   name: "Spring half",
@@ -171,6 +172,23 @@ describe("generatePlan", () => {
   });
 });
 
+describe("workout steps", () => {
+  it("gives every run steps that add up to its distance, and strength none", () => {
+    const next = random(15);
+    for (let i = 0; i < 200; i++) {
+      const plan = generatePlan({ ...randomInput(next), strengthPerWeek: 1 });
+      for (const s of plan.weeks.flatMap((w) => w.sessions)) {
+        if (s.type === "strength") {
+          expect(s.steps).toBeUndefined();
+          continue;
+        }
+        const total = expandSteps(s.steps ?? []).reduce((sum, st) => sum + (st.distance_m ?? 0), 0);
+        expect({ type: s.type, total }).toEqual({ type: s.type, total: s.distance_m });
+      }
+    }
+  });
+});
+
 describe("sample plan inputs", () => {
   /** A generated plan for a sample plan's race, length and first week lands near its peak. */
   function compare(reference: ReferencePlan) {
@@ -214,5 +232,60 @@ describe("methods", () => {
     expect(registry.get("pace", "polarized")).toBeUndefined();
     expect(() => registry.register(polarizedIntensity)).toThrow();
     expect(new MethodRegistry().list("structure")).toEqual([]);
+  });
+});
+
+describe("strength sessions", () => {
+  const LONG_DAY = 6;
+  const withStrength = generatePlan({ ...base, strengthPerWeek: 2 });
+  const strengthOf = (week: (typeof withStrength.weeks)[number]) =>
+    week.sessions.filter((s) => s.type === "strength");
+
+  it("adds none by default and keeps the method list as it was", () => {
+    const plain = generatePlan(base);
+    expect(plain.weeks.flatMap((w) => w.sessions).some((s) => s.type === "strength")).toBe(false);
+    expect(plain.method).not.toContain("strength");
+    expect(withStrength.method).toContain("strength");
+  });
+
+  it("shortens strength as the race nears and drops it in race week", () => {
+    const minutes = withStrength.weeks.map((w) =>
+      strengthOf(w).map((s) => (s.duration_s ?? 0) / 60)
+    );
+    withStrength.weeks.forEach((week, i) => {
+      const raceWeek = i === withStrength.weeks.length - 1;
+      if (raceWeek) expect(minutes[i]).toEqual([]);
+      else if (week.phase === "taper") expect(minutes[i]).toEqual([20]);
+      else if (week.phase === "specific") expect(minutes[i]).toEqual([40, 25]);
+      else expect(minutes[i]).toEqual([40, 40]);
+    });
+  });
+
+  it("puts strength in the afternoon of hard days, never on or before the long run or a hard day", () => {
+    for (const week of withStrength.weeks) {
+      const hardDays = new Set(
+        week.sessions.filter((s) => HARD_SESSION_TYPES.has(s.type)).map((s) => s.day % 7)
+      );
+      for (const s of strengthOf(week)) {
+        const day = s.day % 7;
+        expect(day).not.toBe(LONG_DAY);
+        expect(day + 1).not.toBe(LONG_DAY);
+        if (hardDays.has(day)) expect(s.slot).toBe("afternoon");
+        else expect(hardDays.has(day + 1)).toBe(false);
+      }
+    }
+  });
+
+  it("leaves distance and the safety rules as they were", () => {
+    const plain = generatePlan(base);
+    expect(planShape(withStrength)).toEqual(planShape(plain));
+    expect(checkPlan(planShape(withStrength))).toEqual(checkPlan(planShape(plain)));
+  });
+
+  it("accepts 0 to 2 a week", () => {
+    expect(planInputIssues({ ...base, strengthPerWeek: 3 }).map((i) => i.key)).toEqual([
+      "plan.input.strength",
+    ]);
+    expect(planInputIssues({ ...base, strengthPerWeek: GENERATOR.maxStrengthPerWeek })).toEqual([]);
   });
 });

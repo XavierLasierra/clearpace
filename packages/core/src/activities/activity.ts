@@ -1,3 +1,5 @@
+import type { ActivitySport } from "../vault/schema";
+
 /** A parsed activity file, before it becomes an activity note. Values are SI. */
 export interface LapSummary {
   readonly distance_m: number;
@@ -6,8 +8,8 @@ export interface LapSummary {
 }
 
 export interface ActivitySummary {
-  /** Running activities become activities; others are skipped (D-013). */
-  readonly isRun: boolean;
+  /** Runs and strength workouts become activities; other sports are skipped (D-013). */
+  readonly type: ActivitySport | undefined;
   /** Sport as the file names it, for messages ("cycling", "running"). */
   readonly sport: string;
   /** Local start with offset, e.g. 2026-12-15T07:30:00+01:00. */

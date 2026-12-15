@@ -1,3 +1,4 @@
+export const DAYS_PER_WEEK = 7;
 const MS_PER_DAY = 86_400_000;
 const ISO_DATE_LENGTH = 10;
 

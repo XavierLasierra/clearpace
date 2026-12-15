@@ -1,4 +1,11 @@
-import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
+import {
+  type ActivityNote,
+  isRun,
+  isStrength,
+  type PlanNote,
+  type SessionNote,
+} from "../vault/schema";
+import { activitySlot } from "./slots";
 import { type NotePatch, patchNote, type Store } from "../vault/store";
 import { addDays } from "./dates";
 
@@ -16,6 +23,8 @@ const NO_TARGET_COST = 0.5;
  * the reverse), so on a day with two sessions the laps decide.
  */
 const TYPE_MISMATCH_COST = 0.3;
+/** A run started in the other half of the day than the session's slot. */
+const SLOT_MISMATCH_COST = 0.2;
 const INTERVAL_TYPES: ReadonlySet<SessionNote["type"]> = new Set([
   "intervals",
   "repetition",
@@ -138,6 +147,8 @@ export function matchActivities(input: MatchInput): MatchResult {
   for (const [sessionPath, session] of inPlan) {
     if (pairs.has(sessionPath) || held.has(sessionPath) || session.skipped_by === "user") continue;
     for (const [activityPath, activity] of freeByDate.get(session.date) ?? []) {
+      // Strength pairs with strength and runs with runs; a hand-written link may cross.
+      if (isStrength(session) === isRun(activity)) continue;
       candidates.push({
         session: sessionPath,
         activity: activityPath,
@@ -308,12 +319,14 @@ function unmatchedStatus(
 function cost(session: SessionNote, activity: ActivityNote): number {
   const share = targetShare(session, activity);
   const distance = share === undefined ? NO_TARGET_COST : Math.abs(1 - share);
+  const ranAt = activitySlot(activity);
+  const slot = session.slot && ranAt && session.slot !== ranAt ? SLOT_MISMATCH_COST : 0;
   // Without laps (GPX, or a watch that records none) the structure is unknown: no penalty.
-  if (activity.laps === undefined) return distance;
+  if (activity.laps === undefined) return distance + slot;
   const intervalRun = activity.structure === "intervals";
   return intervalRun === INTERVAL_TYPES.has(session.type)
-    ? distance
-    : distance + TYPE_MISMATCH_COST;
+    ? distance + slot
+    : distance + slot + TYPE_MISMATCH_COST;
 }
 
 /** Reads note links against the indexed sessions and activities. */
@@ -353,6 +366,7 @@ function byDateThenPath<N extends { readonly date: string }>(a: Entry<N>, b: Ent
   return a[1].date.localeCompare(b[1].date) || a[0].localeCompare(b[0]);
 }
 
-function stripMarkdown(path: string): string {
+/** A vault path without its ".md", as links write it. */
+export function stripMarkdown(path: string): string {
   return path.endsWith(MARKDOWN) ? path.slice(0, -MARKDOWN.length) : path;
 }

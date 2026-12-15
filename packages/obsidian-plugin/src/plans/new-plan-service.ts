@@ -1,19 +1,14 @@
 import {
   type GeneratedPlan,
-  joinPath,
   PlanExistsError,
   writeGeneratedPlan,
   writeMethodNotes,
 } from "@clearpace/core";
-import { Notice } from "obsidian";
-import { VaultStore } from "@/adapters/vault-store";
 import { dailyNoteLinker } from "@/daily-notes";
 import { localToday } from "@/local-date";
 import { INTENSITY_IDS, INTENSITY_LABEL } from "@/settings/settings";
 import type ClearPacePlugin from "@/main";
 import { NewPlanModal } from "./new-plan-modal";
-
-const NOTICE_MS = 8000;
 
 /** "New plan": collects the generator's inputs and writes the plan notes (TSK-007, TSK-010). */
 export class NewPlanService {
@@ -42,8 +37,8 @@ export class NewPlanService {
     const { t } = plugin;
     let result: { planPath: string; created: number };
     try {
-      const store = new VaultStore(plugin.app);
-      const layout = { root: joinPath(plugin.settings.root) };
+      const store = plugin.store;
+      const layout = plugin.layout;
       result = await writeGeneratedPlan(
         store,
         layout,
@@ -60,8 +55,8 @@ export class NewPlanService {
     }
     // The plan exists now: whatever happens next, the form closes. The method notes the
     // sessions link to are copied after it; ones already there (perhaps edited) are kept.
-    await writeMethodNotes(new VaultStore(plugin.app), { root: joinPath(plugin.settings.root) });
-    new Notice(t("plan-new.done", { sessions: result.created }), NOTICE_MS);
+    await writeMethodNotes(plugin.store, plugin.layout);
+    plugin.notify(t("plan-new.done", { sessions: result.created }), "long");
     plugin.matcher.schedule();
     void plugin.app.workspace.openLinkText(result.planPath, "", false).catch(() => undefined);
     return undefined;

@@ -31,7 +31,6 @@ const week: CurrentWeek = {
     },
   ],
   unplanned: 0,
-  weeks: [],
 };
 
 describe("weeklyReviewBody", () => {

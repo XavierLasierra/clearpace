@@ -6,7 +6,7 @@ import { garminRun } from "../testing/fit-fixture";
 import { MemoryStore } from "../testing/memory-store";
 import { NoteIndex } from "../vault/note-index";
 import type { GarminActivity, GarminClient } from "./client";
-import { isRunType, syncGarmin } from "./sync";
+import { isImportedType, syncGarmin } from "./sync";
 
 const NOW = Date.parse("2026-12-15T08:00:00Z");
 
@@ -64,10 +64,11 @@ describe("syncGarmin", () => {
     expect(fake.listActivities.mock.calls[0]?.[0]).toMatchObject({ startDate: "2026-12-09" });
   });
 
-  it("recognises Garmin's run types", () => {
+  it("recognises Garmin's run and strength types", () => {
     expect(
-      ["running", "trail_running", "treadmill_running", "track_running"].every(isRunType)
+      ["running", "trail_running", "treadmill_running", "track_running"].every(isImportedType)
     ).toBe(true);
-    expect(isRunType("cycling")).toBe(false);
+    expect(isImportedType("strength_training")).toBe(true);
+    expect(isImportedType("cycling")).toBe(false);
   });
 });

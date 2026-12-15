@@ -1,11 +1,11 @@
 import type { PlanShape, PlanWeek } from "../plans/rules";
+import { METRES_PER_KM } from "../units/units";
+import { DAYS_PER_WEEK } from "../tracking/dates";
 
 /**
  * Made-up sample plans for testing the safety rules and generator without external or
  * copyrighted plans. The last week is race week, without the goal race distance.
  */
-const DAYS_PER_WEEK = 7;
-const METRES_PER_KM = 1000;
 
 type WeekSpec = readonly [distance_km: number, long_km: number, hardDaysOfWeek: readonly number[]];
 

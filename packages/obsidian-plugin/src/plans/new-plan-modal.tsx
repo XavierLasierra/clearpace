@@ -1,14 +1,12 @@
 import type { GeneratedPlan } from "@clearpace/core";
-import { type App, Modal } from "obsidian";
-import { StrictMode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { App } from "obsidian";
+import type { ReactNode } from "react";
 import type ClearPacePlugin from "@/main";
+import { ReactModal } from "@/react/mount";
 import { type NewPlanDefaults, NewPlanForm } from "./NewPlanForm";
 
 /** Hosts the React "New plan" form. */
-export class NewPlanModal extends Modal {
-  private root: Root | null = null;
-
+export class NewPlanModal extends ReactModal {
   constructor(
     app: App,
     private readonly plugin: ClearPacePlugin,
@@ -21,25 +19,20 @@ export class NewPlanModal extends Modal {
   onOpen(): void {
     this.setTitle(this.plugin.t("plan-new.title"));
     this.modalEl.addClass("clearpace-new-plan-modal");
-    this.root = createRoot(this.contentEl);
-    this.root.render(
-      <StrictMode>
-        <NewPlanForm
-          defaults={this.defaults}
-          t={this.plugin.t}
-          onCreate={async (plan) => {
-            const error = await this.create(plan);
-            if (error === undefined) this.close();
-            return error;
-          }}
-        />
-      </StrictMode>
-    );
+    super.onOpen();
   }
 
-  onClose(): void {
-    this.root?.unmount();
-    this.root = null;
-    this.contentEl.empty();
+  protected content(): ReactNode {
+    return (
+      <NewPlanForm
+        defaults={this.defaults}
+        t={this.plugin.t}
+        onCreate={async (plan) => {
+          const error = await this.create(plan);
+          if (error === undefined) this.close();
+          return error;
+        }}
+      />
+    );
   }
 }

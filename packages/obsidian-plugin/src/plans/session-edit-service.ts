@@ -1,10 +1,8 @@
-import { addDays, editSession, joinPath, type SessionNote, swapSessions } from "@clearpace/core";
-import { moment, Notice } from "obsidian";
-import { VaultStore } from "@/adapters/vault-store";
+import { addDays, editSession, type SessionNote, swapSessions } from "@clearpace/core";
 import type ClearPacePlugin from "@/main";
 import { type SessionEditResult, SessionEditModal } from "./session-edit-modal";
+import { showDate } from "@/date-format";
 
-const NOTICE_MS = 6000;
 /** Sessions this many days either side can swap with the one being edited. */
 const SWAP_WINDOW_DAYS = 14;
 
@@ -23,9 +21,14 @@ export class SessionEditService {
       .sessions(note.plan)
       .filter(([p, s]) => p !== path && s.type !== "race" && s.date >= from && s.date <= to)
       .sort(([, a], [, b]) => a.date.localeCompare(b.date))
-      .map(([p, s]) => [p, `${moment(s.date).format("ddd D MMM")} · ${s.title}`] as const);
-    new SessionEditModal(plugin.app, plugin, note, options, (result) =>
-      this.save(path, note, result)
+      .map(([p, s]) => [p, `${showDate(s.date, "weekdayDayMonth")} · ${s.title}`] as const);
+    new SessionEditModal(
+      plugin.app,
+      plugin,
+      note,
+      options,
+      (result) => this.save(path, note, result),
+      () => void plugin.workouts.editSession(path)
     ).open();
   }
 
@@ -36,8 +39,8 @@ export class SessionEditService {
     { changes, swapWith }: SessionEditResult
   ): Promise<string | undefined> {
     const { plugin } = this;
-    const store = new VaultStore(plugin.app);
-    const layout = { root: joinPath(plugin.settings.root) };
+    const store = plugin.store;
+    const layout = plugin.layout;
     try {
       const index = await plugin.readyIndex();
       const session = index.get(path);
@@ -49,14 +52,13 @@ export class SessionEditService {
         [current] = await swapSessions(store, layout, [path, session], [swapWith, other]);
       }
       if (Object.keys(changes).length > 0) await editSession(store, layout, current, changes);
-      new Notice(plugin.t("session-edit.saved"), NOTICE_MS);
+      plugin.notify(plugin.t("session-edit.saved"));
     } catch (error) {
       // Part of a change may be written already, so the form's view of the notes is stale.
-      new Notice(
+      plugin.notify(
         plugin.t("session-edit.failed", {
           reason: error instanceof Error ? error.message : String(error),
-        }),
-        NOTICE_MS
+        })
       );
     }
     plugin.matcher.schedule();

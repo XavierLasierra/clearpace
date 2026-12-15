@@ -12,6 +12,13 @@
   color: var(--text-normal);
 }
 
+.clearpace-panel__meta {
+  margin: calc(-1 * var(--size-4-2)) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
 .clearpace-panel__summary {
   margin: 0;
   color: var(--text-normal);
@@ -262,24 +269,112 @@
   }
 }
 
-.clearpace-toggle {
+/* Header: title and icon actions, set off from the content by a rule. */
+.clearpace-panel__header {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.clearpace-panel__header .clearpace-panel__title {
+  flex: 1;
+}
+
+.clearpace-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+/* Tabs: the view mode. Plain text, the chosen one underlined. */
+.clearpace-tabs {
+  display: flex;
+  gap: var(--size-4-4);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+
+.clearpace-tabs button[role="tab"] {
+  height: auto;
+  min-height: var(--input-height);
+  margin-bottom: calc(-1 * var(--border-width));
+  padding: 0 var(--size-2-1);
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-weight: var(--font-medium);
+}
+
+.clearpace-tabs button[role="tab"]:hover {
+  color: var(--text-normal);
+}
+
+.clearpace-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--interactive-accent);
+  color: var(--text-normal);
+}
+
+/* Segmented control: one filter choice, the chosen segment raised. */
+.clearpace-segmented {
   display: inline-flex;
-  flex-wrap: wrap;
+  align-self: flex-start;
+  padding: 2px;
+  border-radius: var(--radius-m);
+  background: var(--background-modifier-hover);
+}
+
+.clearpace-segmented button[role="radio"] {
+  height: auto;
+  min-height: calc(var(--input-height) - 4px);
+  padding: 0 var(--size-4-3);
+  background: transparent;
+  box-shadow: none;
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-segmented button[aria-checked="true"] {
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  color: var(--text-normal);
+}
+
+.clearpace-tabs button:focus-visible,
+.clearpace-segmented button:focus-visible,
+.clearpace-chip:focus-visible,
+.clearpace-period-nav__today:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+/* Period navigation: chevrons round the title, Today as a quiet link. */
+.clearpace-period-nav {
+  display: flex;
+  align-items: center;
   gap: var(--size-4-1);
 }
 
-.clearpace-toggle button:focus-visible {
-  outline: 2px solid var(--text-normal);
-  outline-offset: 2px;
+.clearpace-period-nav__title {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
 }
 
-.clearpace-toggle button {
+.clearpace-period-nav__today {
+  height: auto;
   min-height: var(--input-height);
+  margin-inline-start: auto;
+  padding: 0 var(--size-4-1);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-accent);
+  font-size: var(--font-ui-small);
 }
 
-.clearpace-toggle button[aria-pressed="true"] {
-  background: var(--interactive-accent);
-  color: var(--text-on-accent);
+.clearpace-period-nav__today:hover {
+  text-decoration: underline;
 }
 
 .clearpace-plan-weeks {
@@ -342,19 +437,49 @@
 
 .clearpace-week__sessions li {
   display: flex;
-  gap: var(--size-2-2);
-  align-items: stretch;
+  align-items: center;
+  border-radius: var(--radius-s);
+  background: var(--interactive-normal);
+  box-shadow: var(--input-shadow);
+}
+
+/* The row and its pencil are two buttons in one card: only the card draws a background. */
+.clearpace-week__sessions li > button {
+  background: transparent;
+  box-shadow: none;
 }
 
 .clearpace-week__row {
   flex: 1 1 auto;
+  min-width: 0;
   width: auto;
 }
 
-.clearpace-week__edit {
+.clearpace-week__row:hover {
+  background: var(--interactive-hover);
+}
+
+.clearpace-icon-button {
   flex: 0 0 auto;
-  height: auto;
+  min-width: var(--input-height);
   min-height: var(--input-height);
+}
+
+.clearpace-icon-button:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+
+.is-mobile .clearpace-tabs button[role="tab"],
+.is-mobile .clearpace-segmented button[role="radio"],
+.is-mobile .clearpace-chip,
+.is-mobile .clearpace-period-nav__today {
+  min-height: 44px;
+}
+
+.is-mobile .clearpace-icon-button {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .clearpace-plan-week__warning {
@@ -369,12 +494,7 @@
 
 .clearpace-panel__actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--size-4-2);
-}
-
-.clearpace-panel__actions button {
-  min-height: var(--input-height);
+  gap: var(--size-2-1);
 }
 
 .clearpace-connect__steps {
@@ -664,4 +784,476 @@
 
 .clearpace-card__route-off {
   align-self: end;
+}
+
+.clearpace-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2) var(--size-4-3);
+}
+
+.clearpace-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+
+.clearpace-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  height: auto;
+  min-height: calc(var(--input-height) - 4px);
+  padding: 0 var(--size-4-2);
+  background: transparent;
+  box-shadow: none;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-xl);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-chip__dot {
+  width: var(--size-4-2);
+  height: var(--size-4-2);
+  border-radius: 50%;
+  border: 2px solid var(--clearpace-plan, var(--text-muted));
+  background: var(--clearpace-plan, var(--text-muted));
+}
+
+.clearpace-chip[aria-pressed="false"] {
+  color: var(--text-faint);
+}
+
+.clearpace-chip[aria-pressed="false"] .clearpace-chip__dot {
+  background: transparent;
+}
+
+.clearpace-month button:focus-visible {
+  outline: 2px solid var(--text-normal);
+  outline-offset: 2px;
+}
+
+/* Plan colours; stripes show only when two or more plans are on screen. */
+.clearpace-plan--0 {
+  --clearpace-plan: var(--color-blue);
+}
+
+.clearpace-plan--1 {
+  --clearpace-plan: var(--color-purple);
+}
+
+.clearpace-plan--2 {
+  --clearpace-plan: var(--color-cyan);
+}
+
+.clearpace-plan--3 {
+  --clearpace-plan: var(--color-pink);
+}
+
+.clearpace-stripe {
+  border-inline-start: var(--size-4-1) solid var(--clearpace-plan, transparent);
+  padding-inline-start: var(--size-4-1);
+}
+
+.clearpace-plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  margin: 0 0 var(--size-4-2);
+  padding: 0;
+  list-style: none;
+}
+
+.clearpace-status--run {
+  color: var(--text-muted);
+}
+
+.clearpace-month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  container-type: inline-size;
+}
+
+.clearpace-month__grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.clearpace-month__grid th {
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+  color: var(--text-muted);
+}
+
+.clearpace-month__grid td {
+  padding: 1px;
+}
+
+.clearpace-month button.clearpace-month__day,
+.clearpace-month button.clearpace-month__warning {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: var(--size-2-1);
+  background: transparent;
+  box-shadow: none;
+  border-radius: var(--radius-s);
+}
+
+.clearpace-month button.clearpace-month__day:hover,
+.clearpace-month button.clearpace-month__warning:hover {
+  background: var(--background-modifier-hover);
+}
+
+.clearpace-month button.clearpace-month__day[aria-pressed="true"],
+.clearpace-month button.clearpace-month__warning[aria-pressed="true"] {
+  background: var(--background-modifier-active-hover);
+}
+
+.clearpace-month__day--today {
+  outline: var(--border-width) solid var(--interactive-accent);
+}
+
+.clearpace-month__day--outside {
+  opacity: 0.45;
+}
+
+.clearpace-month__date {
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-month__markers {
+  font-size: var(--font-ui-smaller);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.clearpace-marker.clearpace-stripe {
+  padding-inline-start: 1px;
+  border-inline-start-width: 2px;
+}
+
+.clearpace-marker--planned {
+  color: var(--text-muted);
+}
+
+.clearpace-marker--done {
+  color: var(--text-success);
+}
+
+.clearpace-marker--partial {
+  color: var(--text-warning);
+}
+
+.clearpace-marker--skipped {
+  color: var(--text-error);
+  opacity: 0.7;
+}
+
+.clearpace-marker--run {
+  color: var(--text-faint);
+}
+
+.clearpace-month__km {
+  display: none;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@container (min-width: 480px) {
+  .clearpace-month__km {
+    display: block;
+  }
+}
+
+.clearpace-month button.clearpace-month__warning {
+  justify-content: center;
+  color: var(--text-warning);
+}
+
+.clearpace-month__legend {
+  margin: 0;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.clearpace-month__details-title {
+  margin: 0 0 var(--size-4-1);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-week-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.clearpace-week-grid th,
+.clearpace-week-grid td {
+  padding: var(--size-2-2);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  vertical-align: top;
+  text-align: start;
+}
+
+.clearpace-week-grid thead th {
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+  color: var(--text-muted);
+}
+
+/* rem, not em: the header cell's smaller font would size the column too narrow for "Wed 16". */
+.clearpace-week-grid th:first-child {
+  width: 5rem;
+}
+
+.clearpace-week-grid tbody th {
+  font-weight: var(--font-normal);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.clearpace-week-grid__today th[scope="row"] {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+  box-shadow: inset var(--size-2-1) 0 0 var(--interactive-accent);
+}
+
+/* Planned workout: the shape of the steps, then the steps themselves. */
+.clearpace-card__spacer {
+  flex: 1 1 auto;
+}
+
+.clearpace-card__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--size-2-2) var(--size-4-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-workout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.clearpace-workout__chart {
+  display: block;
+  width: 100%;
+  height: 3.5em;
+}
+
+.clearpace-workout__bar {
+  fill: var(--text-faint);
+}
+
+.clearpace-workout__bar.clearpace-step--run {
+  fill: var(--interactive-accent);
+}
+
+.clearpace-workout__bar.clearpace-step--rest {
+  fill: var(--background-modifier-border);
+}
+
+.clearpace-workout__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clearpace-workout__step {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-4-2);
+  padding-inline-start: var(--size-4-2);
+  border-inline-start: var(--size-2-1) solid var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-workout__step.clearpace-step--run {
+  border-inline-start-color: var(--interactive-accent);
+}
+
+.clearpace-workout__kind {
+  min-width: 6em;
+  font-weight: var(--font-semibold);
+}
+
+.clearpace-workout__detail {
+  color: var(--text-muted);
+}
+
+.clearpace-workout__repeat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+}
+
+.clearpace-workout__repeat > .clearpace-workout__steps {
+  padding-inline-start: var(--size-4-4);
+}
+
+.clearpace-workout__count {
+  font-weight: var(--font-semibold);
+}
+
+.clearpace-workout__total {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+
+.clearpace-card__actions button {
+  min-height: var(--input-height);
+}
+
+/* Workout builder: one row of fields per step, wrapping on narrow screens. */
+.clearpace-builder-modal {
+  width: var(--dialog-width);
+  max-width: var(--dialog-max-width);
+}
+
+.clearpace-builder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+.clearpace-builder label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-builder__meta,
+.clearpace-builder__to-library {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--size-4-2);
+}
+
+.clearpace-builder__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clearpace-builder__step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2-2) var(--size-4-2);
+  padding: var(--size-4-2);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-inline-start: var(--size-4-1) solid var(--text-faint);
+  border-radius: var(--radius-s);
+}
+
+.clearpace-builder__step.clearpace-step--run {
+  border-inline-start-color: var(--interactive-accent);
+}
+
+.clearpace-builder__fields {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+}
+
+.clearpace-builder__fields input[type="text"] {
+  width: 7rem;
+}
+
+.clearpace-builder__fields .clearpace-builder__note {
+  flex: 1 1 8rem;
+}
+
+.clearpace-builder__fields input[aria-invalid="true"] {
+  border-color: var(--text-error);
+}
+
+.clearpace-builder__order {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+.clearpace-builder__repeat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  padding: var(--size-4-2);
+  border: var(--border-width) dashed var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.clearpace-builder__repeat-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--size-4-2);
+}
+
+.clearpace-builder__repeat-head input {
+  width: 5rem;
+}
+
+.clearpace-builder__repeat > button,
+.clearpace-builder__add button,
+.clearpace-builder__to-library button,
+.clearpace-builder__actions button {
+  min-height: var(--input-height);
+}
+
+.clearpace-builder__repeat > button {
+  align-self: flex-start;
+}
+
+.clearpace-builder__add,
+.clearpace-builder__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+
+.clearpace-builder__actions {
+  justify-content: flex-end;
+}
+
+.clearpace-builder__error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+}
+
+.is-mobile .clearpace-builder select,
+.is-mobile .clearpace-builder input,
+.is-mobile .clearpace-builder button {
+  min-height: 44px;
 }

@@ -2,18 +2,15 @@ import {
   applyRecalculation,
   checkFingerprints,
   formatKm,
-  joinPath,
   metres,
   planRecalculation,
 } from "@clearpace/core";
-import { type App, Modal, moment, Notice, Setting } from "obsidian";
-import { VaultStore } from "@/adapters/vault-store";
+import { type App, Modal, Setting } from "obsidian";
 import { dailyNoteLinker } from "@/daily-notes";
 import { localToday } from "@/local-date";
 import { profileFrom } from "@/settings/settings";
 import type ClearPacePlugin from "@/main";
-
-const NOTICE_MS = 8000;
+import { showDate } from "@/date-format";
 
 /** "Recalculate remaining weeks" from an alert (TSK-009, D-017). */
 export class RecalculateService {
@@ -24,7 +21,7 @@ export class RecalculateService {
     const { t } = plugin;
     const vdot = profileFrom(plugin.settings).vdot;
     if (vdot === undefined) {
-      new Notice(t("recalc.no-fitness"), NOTICE_MS);
+      plugin.notify(t("recalc.no-fitness"), "long");
       return;
     }
     const index = await plugin.readyIndex();
@@ -38,15 +35,15 @@ export class RecalculateService {
       vdot,
     });
     if (!result.ok) {
-      new Notice(result.issues.map((i) => t(i.key, i.vars)).join("\n"), NOTICE_MS);
+      plugin.notify(result.issues.map((i) => t(i.key, i.vars)).join("\n"), "long");
       return;
     }
-    const store = new VaultStore(plugin.app);
+    const store = plugin.store;
     const recalc = result.value;
     const checked = await checkFingerprints(store, recalc);
     const lines = [
       t("recalc.summary", {
-        start: moment(recalc.generated.startDate).format("D MMM"),
+        start: showDate(recalc.generated.startDate, "dayMonth"),
         weeks: recalc.generated.weeks.length,
         volume: formatKm(metres(recalc.generated.input.weeklyVolume_m)),
       }),
@@ -57,17 +54,17 @@ export class RecalculateService {
       try {
         const done = await applyRecalculation(
           store,
-          { root: joinPath(plugin.settings.root) },
+          plugin.layout,
           recalc,
           checked,
           t,
           dailyNoteLinker(plugin.app)
         );
-        new Notice(t("recalc.done", done), NOTICE_MS);
+        plugin.notify(t("recalc.done", done), "long");
       } catch (error) {
-        new Notice(
+        plugin.notify(
           t("recalc.failed", { reason: error instanceof Error ? error.message : String(error) }),
-          NOTICE_MS
+          "long"
         );
       }
       plugin.matcher.schedule();

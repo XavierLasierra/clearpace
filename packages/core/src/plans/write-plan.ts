@@ -5,6 +5,8 @@ import { planNotePath, sessionNotePath, type VaultLayout, wikiLink } from "../va
 import type { PlanNote, SessionNote } from "../vault/schema";
 import { createNote, type Store } from "../vault/store";
 import { hash53 } from "../activities/activity";
+import { withoutCardSection } from "../vault/card-block";
+import { SESSION_CARD, sessionCardSection } from "./session-card";
 import type { GeneratedPlan, GeneratedWeek } from "./generate";
 import { METHOD_NOTE_IDS, type MethodNoteId, methodNoteLink } from "./method-notes";
 import type { Phase } from "./methods";
@@ -105,13 +107,17 @@ export async function writeSessions(
         date: s.date,
         type: s.type,
         title,
-        target_distance_m: s.distance_m,
+        ...(s.slot ? { slot: s.slot } : {}),
+        ...(s.duration_s === undefined
+          ? { target_distance_m: s.distance_m }
+          : { target_duration_s: s.duration_s }),
         ...(s.pace_s_per_km
           ? {
               target_pace_min_s_per_km: Math.round(s.pace_s_per_km[0]),
               target_pace_max_s_per_km: Math.round(s.pace_s_per_km[1]),
             }
           : {}),
+        ...(s.steps ? { steps: [...s.steps] } : {}),
         authored: "generated",
         status: "planned",
       };
@@ -119,7 +125,7 @@ export async function writeSessions(
       const daily = dailyNote?.(s.date);
       const dailyLine =
         daily === undefined ? "" : `\n${t("daily.link", { link: wikiLink(daily) })}\n`;
-      const body = `${why}\n\n${footer}\n${dailyLine}`;
+      const body = sessionBody(`${why}\n\n${footer}\n${dailyLine}`, t);
       const session = { ...fields, fingerprint: sessionFingerprint(fields, body) };
       await createNote(store, sessionNotePath(layout, plan.id, s.date, title), session, body);
       created++;
@@ -141,8 +147,38 @@ export function sessionFingerprint(session: SessionNote, body: string): string {
     session.target_duration_s ?? null,
     session.target_pace_min_s_per_km ?? null,
     session.target_pace_max_s_per_km ?? null,
+    // Appended only when set, so sessions written before slots keep their fingerprint.
+    ...(session.slot === undefined ? [] : [session.slot]),
+    // Likewise for steps (D-024).
+    ...(session.steps === undefined ? [] : [session.steps]),
   ];
-  return hash53(`${JSON.stringify(fields)}\n${body.trim()}`);
+  return hash53(`${JSON.stringify(fields)}\n${fingerprintBody(body)}`);
+}
+
+/**
+ * A session note's body: the card, the text ClearPace writes, then an empty Notes section that
+ * is the runner's (TSK-034).
+ */
+export function sessionBody(text: string, t: Translate): string {
+  return [
+    ...sessionCardSection(t),
+    text.replace(/\s+$/, ""),
+    "",
+    `## ${t("session.notes")}`,
+    "",
+    "",
+  ].join("\n");
+}
+
+/**
+ * What of a body counts as written by ClearPace. The card and an empty heading at the end (the
+ * Notes section, until the runner writes in it) are left out, so adding the card to an older
+ * note keeps its fingerprint and a recalculation can still replace it (D-017).
+ */
+function fingerprintBody(body: string): string {
+  return withoutCardSection(body, SESSION_CARD)
+    .replace(/\r?\n## [^\n]*\s*$/, "")
+    .trim();
 }
 
 /** Links to the notes of the plan's methods ("block, polarized, vdot"), in that order. */

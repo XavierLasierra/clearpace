@@ -1,5 +1,6 @@
 import * as z from "zod/mini";
 import en from "zod/v4/locales/en.js";
+import { stepsSchema } from "../workouts/workout";
 
 // zod/mini ships no messages by default; English keeps validation issues readable.
 z.config(en());
@@ -23,10 +24,14 @@ export const SESSION_TYPES = [
   "fartlek",
   "test",
   "race",
+  "strength",
 ] as const;
+/** Morning is before 12:00 local time, afternoon from 12:00. */
+export const SESSION_SLOTS = ["morning", "afternoon"] as const;
 export const SESSION_STATUSES = ["planned", "done", "partial", "skipped"] as const;
 export const AUTHORS = ["generated", "user"] as const;
 export const ACTIVITY_ORIGINS = ["fit", "gpx", "garmin"] as const;
+export const ACTIVITY_SPORTS = ["run", "strength"] as const;
 
 const isoDate = z.iso.date();
 const nonNegative = z.number().check(z.minimum(0));
@@ -58,10 +63,14 @@ export const sessionSchema = z
     date: isoDate,
     type: z.enum(SESSION_TYPES),
     title: text,
+    /** Time of day the session is meant for; absent means any time. */
+    slot: z.optional(z.enum(SESSION_SLOTS)),
     target_distance_m: z.optional(nonNegative),
     target_duration_s: z.optional(nonNegative),
     target_pace_min_s_per_km: z.optional(nonNegative),
     target_pace_max_s_per_km: z.optional(nonNegative),
+    /** The workout as a watch runs it (D-024); absent runs the targets above as one effort. */
+    steps: z.optional(stepsSchema),
     authored: z.enum(AUTHORS),
     status: z.enum(SESSION_STATUSES),
     /** Set when the user skipped the session on purpose, as opposed to missing it. */
@@ -83,6 +92,8 @@ export const sessionSchema = z
 export const activitySchema = z.object({
   ...base,
   kind: z.literal("activity"),
+  /** Absent means a run, so notes written before strength stay runs. */
+  sport: z.optional(z.enum(ACTIVITY_SPORTS)),
   date: isoDate,
   start: z.optional(z.iso.datetime({ offset: true })),
   distance_m: nonNegative,
@@ -102,17 +113,39 @@ export const activitySchema = z.object({
   unplanned_by: z.optional(z.literal("user")),
 });
 
-export const noteSchema = z.discriminatedUnion("kind", [planSchema, sessionSchema, activitySchema]);
+/** A reusable workout in the library: a session copies its steps, so later edits never reach it. */
+export const workoutSchema = z.object({
+  ...base,
+  kind: z.literal("workout"),
+  name: text,
+  type: z.enum(SESSION_TYPES),
+  steps: stepsSchema,
+});
+
+export const noteSchema = z.discriminatedUnion("kind", [
+  planSchema,
+  sessionSchema,
+  activitySchema,
+  workoutSchema,
+]);
 
 export type PlanNote = z.infer<typeof planSchema>;
 export type SessionNote = z.infer<typeof sessionSchema>;
 export type ActivityNote = z.infer<typeof activitySchema>;
+export type WorkoutNote = z.infer<typeof workoutSchema>;
+export type ActivitySport = (typeof ACTIVITY_SPORTS)[number];
+export type SessionSlot = (typeof SESSION_SLOTS)[number];
 export type ClearPaceNote = z.infer<typeof noteSchema>;
 export type NoteKind = ClearPaceNote["kind"];
+
+/** Strength sits beside running: it never counts toward distance, load or the running rules. */
+export const isRun = (activity: ActivityNote): boolean => activity.sport !== "strength";
+export const isStrength = (session: SessionNote): boolean => session.type === "strength";
 
 /** Keys ClearPace writes for each kind; any other frontmatter key belongs to the user. */
 export const OWNED_KEYS: Readonly<Record<NoteKind, readonly string[]>> = {
   plan: Object.keys(planSchema.shape),
   session: Object.keys(sessionSchema.shape),
   activity: Object.keys(activitySchema.shape),
+  workout: Object.keys(workoutSchema.shape),
 };

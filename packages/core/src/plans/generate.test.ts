@@ -15,6 +15,7 @@ import {
 } from "./methods";
 import { checkPlan, RULES } from "./rules";
 import { expandSteps } from "../workouts/workout";
+import { weekdayOf } from "./week-pattern";
 
 const base: PlanInput = {
   name: "Spring half",
@@ -287,5 +288,49 @@ describe("strength sessions", () => {
       "plan.input.strength",
     ]);
     expect(planInputIssues({ ...base, strengthPerWeek: GENERATOR.maxStrengthPerWeek })).toEqual([]);
+  });
+});
+
+describe("chosen week", () => {
+  // Race on Sunday 14 March; long run Saturday, hard Tuesday and Thursday, gym Wednesday.
+  const week = {
+    run: ["tue", "thu", "sat", "sun"],
+    long: "sat",
+    hard: ["tue", "thu"],
+    strength: ["wed", "thu"],
+  } as const;
+  const plan = generatePlan({ ...base, runningDays: 0, hardPerWeek: 0, week });
+  const all = plan.weeks.flatMap((w) => w.sessions);
+
+  it("puts each kind of session on its chosen weekdays", () => {
+    const daysOf = (types: readonly string[]) =>
+      new Set(all.filter((s) => types.includes(s.type)).map((s) => weekdayOf(s.date)));
+    expect(daysOf(["long"])).toEqual(new Set(["sat"]));
+    for (const day of daysOf([...HARD_SESSION_TYPES].filter((t) => t !== "race"))) {
+      expect(["tue", "thu"]).toContain(day);
+    }
+    expect([...daysOf(["strength"])].every((d) => d === "wed" || d === "thu")).toBe(true);
+    const runDays = new Set(all.filter((s) => s.type !== "strength").map((s) => weekdayOf(s.date)));
+    expect([...runDays].every((d) => (week.run as readonly string[]).includes(d))).toBe(true);
+    expect(plan.week).toEqual(week);
+  });
+
+  it("puts strength in the afternoon only when it shares a day with a run", () => {
+    for (const s of all.filter((s) => s.type === "strength")) {
+      expect(s.slot).toBe(weekdayOf(s.date) === "thu" ? "afternoon" : undefined);
+    }
+  });
+
+  it("keeps race day for the race and makes the last long-run day easy", () => {
+    const raceWeek = plan.weeks.at(-1)?.sessions ?? [];
+    expect(raceWeek.filter((s) => s.date === base.raceDate).map((s) => s.type)).toEqual(["race"]);
+    expect(raceWeek.some((s) => s.type === "long")).toBe(false);
+  });
+
+  it("takes its counts from the chosen days", () => {
+    expect(planInputIssues({ ...base, runningDays: 0, hardPerWeek: 9, week })).toEqual([]);
+    expect(
+      planInputIssues({ ...base, week: { ...week, run: ["sat", "sun"] } }).map((i) => i.key)
+    ).toEqual(expect.arrayContaining(["plan.input.days", "plan.input.hard-days"]));
   });
 });

@@ -15,6 +15,7 @@ import type { Store } from "../vault/store";
 import { GENERATOR, type GeneratedPlan, generatePlan, planInputIssues } from "./generate";
 import { builtInMethods, HARD_SESSION_TYPES, type MethodRegistry } from "./methods";
 import { sessionFingerprint, writeSessions } from "./write-plan";
+import type { WeekPattern } from "./week-pattern";
 
 /** Weeks of actual running averaged to set the new starting volume. */
 const RECENT_WEEKS = 2;
@@ -46,8 +47,8 @@ export type RecalcResult =
   | { readonly ok: false; readonly issues: readonly Explanation[] };
 
 /**
- * A new plan for the weeks left before the race (TSK-009), with the same methods, running days,
- * hard sessions and strength sessions as the old one. It starts from the current fitness score and the lower of
+ * A new plan for the weeks left before the race (TSK-009), with the same methods and week
+ * (stored weekdays, else the most running, hard and strength sessions of any week) as the old one. It starts from the current fitness score and the lower of
  * the recent weekly distance and this week's planned distance, so missed weeks restart lower.
  */
 export function planRecalculation(
@@ -79,6 +80,7 @@ export function planRecalculation(
     runningDays: shape.runningDays,
     hardPerWeek: shape.hardPerWeek,
     strengthPerWeek: shape.strengthPerWeek,
+    ...weekFrom(plan),
     intensity,
     structure,
     pace,
@@ -161,6 +163,19 @@ function replaceable(session: SessionNote): boolean {
     session.skipped_by === undefined &&
     session.fingerprint !== undefined
   );
+}
+
+/** The week the plan was made with, for plans that stored it. */
+function weekFrom(plan: PlanNote): { week?: WeekPattern } {
+  if (plan.run_days === undefined || plan.long_day === undefined) return {};
+  return {
+    week: {
+      run: plan.run_days,
+      long: plan.long_day,
+      hard: plan.hard_days ?? [],
+      strength: plan.strength_days ?? [],
+    },
+  };
 }
 
 /** Most running days and hard sessions in any week of the plan, within the generator's limits. */

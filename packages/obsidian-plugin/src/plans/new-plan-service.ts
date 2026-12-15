@@ -6,7 +6,7 @@ import {
 } from "@clearpace/core";
 import { dailyNoteLinker } from "@/daily-notes";
 import { localToday } from "@/local-date";
-import { INTENSITY_IDS, INTENSITY_LABEL } from "@/settings/settings";
+import { INTENSITY_IDS, INTENSITY_SHORT_LABEL } from "@/settings/settings";
 import type ClearPacePlugin from "@/main";
 import { NewPlanModal } from "./new-plan-modal";
 
@@ -23,7 +23,10 @@ export class NewPlanService {
       {
         startDate: localToday(),
         intensity: settings.defaultIntensity,
-        intensities: INTENSITY_IDS.map((id) => ({ id, label: plugin.t(INTENSITY_LABEL[id]) })),
+        intensities: INTENSITY_IDS.map((id) => ({
+          id,
+          label: plugin.t(INTENSITY_SHORT_LABEL[id]),
+        })),
         recentDistance: settings.raceDistance,
         recentTime: settings.raceTime,
       },

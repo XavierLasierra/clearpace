@@ -8,6 +8,8 @@ import { DEFAULT_ROOT } from "../packages/core/src/vault/paths.ts";
 
 export const IMPORT_SUBPATH = [DEFAULT_ROOT, "Import"] as const;
 const GARMIN_SERIAL = 3_456_789_012;
+/** Sample runs loop around a public park (Retiro, Madrid), so the card has a route to draw. */
+const SAMPLE_TRACK = { lat: 40.4153, lon: -3.6845, altitude_m: 650 } as const;
 const INTERVAL_REPS = [
   { duration_s: 204, hr_avg: 173, hr_max: 181 },
   { duration_s: 203, hr_avg: 175, hr_max: 183 },
@@ -166,6 +168,7 @@ export function buildSampleRuns(now: Date = new Date()): SampleFitFile[] {
       startUtc,
       offsetMinutes,
       laps: spec.laps,
+      records: SAMPLE_TRACK,
     });
     return {
       filename: `${date}-${spec.device}-${spec.kind}.fit`,

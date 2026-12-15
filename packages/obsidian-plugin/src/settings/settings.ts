@@ -6,6 +6,8 @@ import {
   parseDuration,
   RACE_DISTANCES,
   readSourceSettings,
+  ROUTE_SHAPES,
+  type RouteShape,
   type RunnerProfile,
   type SourceSettings,
   runnerProfile,
@@ -14,6 +16,11 @@ import {
 /** Built-in intensity models (core plans/methods.ts). */
 export const INTENSITY_IDS = ["polarized", "pyramidal"] as const;
 export type IntensityId = (typeof INTENSITY_IDS)[number];
+export const ROUTE_SHAPE_LABEL: Record<RouteShape, MessageKey> = {
+  off: "settings.route.off",
+  trim: "settings.route.trim",
+  on: "settings.route.on",
+};
 export const INTENSITY_LABEL: Record<IntensityId, MessageKey> = {
   polarized: "method.polarized",
   pyramidal: "method.pyramidal",
@@ -26,6 +33,8 @@ export interface ClearPaceSettings {
   keepOriginal: boolean;
   /** Intensity model the "New plan" form starts with. */
   defaultIntensity: IntensityId;
+  /** How much of the route the activity card draws (D-022). */
+  routeShape: RouteShape;
   /** Connected services by source id; keys stay in Obsidian's secret storage (D-019). */
   sources: Record<string, SourceSettings>;
   /** Runner profile for load and paces (D-016); 0 means not set. */
@@ -44,6 +53,7 @@ export const DEFAULT_SETTINGS: ClearPaceSettings = {
   root: DEFAULT_ROOT,
   keepOriginal: true,
   defaultIntensity: "polarized",
+  routeShape: "trim",
   sources: {},
   hrRestBpm: 0,
   hrThresholdBpm: 0,
@@ -95,6 +105,8 @@ export function readSettings(data: unknown): ClearPaceSettings {
     defaultIntensity: (INTENSITY_IDS as readonly unknown[]).includes(raw.defaultIntensity)
       ? (raw.defaultIntensity as IntensityId)
       : DEFAULT_SETTINGS.defaultIntensity,
+    routeShape:
+      ROUTE_SHAPES.find((shape) => shape === raw.routeShape) ?? DEFAULT_SETTINGS.routeShape,
     sources: readSourceSettings(raw.sources),
     hrRestBpm: bpm(raw.hrRestBpm),
     hrThresholdBpm: bpm(raw.hrThresholdBpm),

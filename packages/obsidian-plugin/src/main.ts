@@ -8,7 +8,7 @@ import {
 } from "@clearpace/core";
 import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from "obsidian";
 import { addMissingCards } from "@/activities/card-backfill";
-import { LapsReader } from "@/activities/laps-reader";
+import { FitReader } from "@/activities/fit-reader";
 import { VaultStore } from "@/adapters/vault-store";
 import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
@@ -40,7 +40,7 @@ export default class ClearPacePlugin extends Plugin {
   readonly importer = new ImportService(this);
   readonly sources = new SourceService(this);
   readonly matcher = new MatchService(this);
-  readonly lapsReader = new LapsReader(this.app);
+  readonly fitReader = new FitReader(this.app);
   private readonly links = new LinkService(this);
   private readonly planImport = new PlanImportService(this);
   private readonly newPlan = new NewPlanService(this);

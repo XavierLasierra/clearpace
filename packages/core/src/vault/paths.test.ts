@@ -6,7 +6,7 @@ import {
   sessionNotePath,
   slugify,
   uniquePath,
-  workoutNotePath,
+  activityNotePath,
 } from "./paths";
 
 const layout = { root: "Areas/Running/ClearPace/" };
@@ -26,15 +26,15 @@ describe("paths", () => {
     expect(safeFileName("///")).toBe("Untitled");
   });
 
-  it("lays out plans, sessions and workouts under the root", () => {
+  it("lays out plans, sessions and activities under the root", () => {
     expect(planNotePath(layout, "half-2027", "Half 2027")).toBe(
       "Areas/Running/ClearPace/Plans/half-2027/Half 2027.md"
     );
     expect(sessionNotePath(layout, "half-2027", "2026-12-15", "Intervals")).toBe(
       "Areas/Running/ClearPace/Plans/half-2027/2026-12-15 Intervals.md"
     );
-    expect(workoutNotePath(layout, "2026-12-15", "Morning run")).toBe(
-      "Areas/Running/ClearPace/Workouts/2026/2026-12-15 Morning run.md"
+    expect(activityNotePath(layout, "2026-12-15", "Morning run")).toBe(
+      "Areas/Running/ClearPace/Activities/2026/2026-12-15 Morning run.md"
     );
   });
 

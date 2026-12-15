@@ -6,7 +6,7 @@ export interface VaultLayout {
 export const DEFAULT_ROOT = "ClearPace";
 
 const PLANS = "Plans";
-const WORKOUTS = "Workouts";
+const ACTIVITIES = "Activities";
 const MARKDOWN = ".md";
 const UNTITLED = "Untitled";
 
@@ -55,10 +55,10 @@ export const sessionNotePath = (
   title: string
 ): string => joinPath(planFolder(layout, planId), safeFileName(`${date} ${title}`) + MARKDOWN);
 
-/** "<root>/Workouts/2026/2026-12-15 Morning run.md" */
-export function workoutNotePath(layout: VaultLayout, date: string, title: string): string {
+/** "<root>/Activities/2026/2026-12-15 Morning run.md" */
+export function activityNotePath(layout: VaultLayout, date: string, title: string): string {
   const year = date.slice(0, 4);
-  return joinPath(layout.root, WORKOUTS, year, safeFileName(`${date} ${title}`) + MARKDOWN);
+  return joinPath(layout.root, ACTIVITIES, year, safeFileName(`${date} ${title}`) + MARKDOWN);
 }
 
 /** Appends " 2", " 3"… before the extension until `taken` says the path is free. */
@@ -76,7 +76,7 @@ export async function uniquePath(
 
 /** The weekly review note for the week starting on `weekStart` (TSK-011). */
 export function reviewNotePath(layout: VaultLayout, weekStart: string): string {
-  return joinPath(layout.root, "Reviews", `${weekStart} Weekly review.md`);
+  return joinPath(layout.root, "Reviews", weekStart.slice(0, 4), `${weekStart} Weekly review.md`);
 }
 
 /** A wikilink to a vault path or link target, with display text safe inside links and tables. */

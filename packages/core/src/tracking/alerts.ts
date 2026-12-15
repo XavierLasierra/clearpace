@@ -2,7 +2,7 @@ import type { MessageKey, Vars } from "../i18n/translator";
 import type { TrainingPaces } from "../paces/vdot";
 import { HARD_SESSION_TYPES } from "../plans/methods";
 import { formatKm, metres } from "../units/units";
-import type { SessionNote, WorkoutNote } from "../vault/schema";
+import type { SessionNote, ActivityNote } from "../vault/schema";
 import { addDays } from "./dates";
 import type { Entry, MatchResult } from "./match";
 
@@ -34,8 +34,8 @@ export interface WeekAlert {
 
 export interface AlertInput {
   readonly match: MatchResult;
-  /** Every workout in the vault, for the 30-day and previous-week history. */
-  readonly workouts: readonly Entry<WorkoutNote>[];
+  /** Every activity in the vault, for the 30-day and previous-week history. */
+  readonly activities: readonly Entry<ActivityNote>[];
   /** From the runner's VDOT; without it, pace-based intensity checks are skipped. */
   readonly paces?: TrainingPaces;
   readonly hrThresholdBpm?: number;
@@ -77,11 +77,11 @@ export function weekAlert(input: AlertInput, weekStart: string): WeekAlert {
 
   const sessions = input.match.sessions.filter((m) => thisWeek(m.session.date));
   const previousSessions = input.match.sessions.filter((m) => lastWeek(m.session.date));
-  const workouts = input.workouts.filter(([, w]) => thisWeek(w.date));
-  const previousWorkouts = input.workouts.filter(([, w]) => lastWeek(w.date));
+  const activities = input.activities.filter(([, w]) => thisWeek(w.date));
+  const previousActivities = input.activities.filter(([, w]) => lastWeek(w.date));
   const planned = sum(sessions.map((m) => m.session.target_distance_m ?? 0));
-  const actual = sum(workouts.map(([, w]) => w.distance_m));
-  const previousActual = sum(previousWorkouts.map(([, w]) => w.distance_m));
+  const actual = sum(activities.map(([, w]) => w.distance_m));
+  const previousActual = sum(previousActivities.map(([, w]) => w.distance_m));
   const due = (m: MatchResult["sessions"][number]) => m.session.date < input.today;
   const planStart = input.match.sessions.reduce<string | undefined>(
     (first, m) => (first === undefined || m.session.date < first ? m.session.date : first),
@@ -89,17 +89,17 @@ export function weekAlert(input: AlertInput, weekStart: string): WeekAlert {
   );
 
   const signals: AlertSignal[] = [
-    ...spikes(input.workouts, workouts),
+    ...spikes(input.activities, activities),
     ...volume(planned, actual),
     ...ramp(previousActual, actual),
-    ...intensity(input, sessions, workouts),
+    ...intensity(input, sessions, activities),
     ...missed(sessions.filter(due), previousSessions.filter(due), actual, previousActual),
     ...extra(
       input.match.unclaimed,
-      workouts.filter(([, w]) => planStart !== undefined && w.date >= planStart)
+      activities.filter(([, w]) => planStart !== undefined && w.date >= planStart)
     ),
   ];
-  const acwr = acuteChronic(input.workouts, end);
+  const acwr = acuteChronic(input.activities, end);
   return {
     week_start: weekStart,
     level: combine(signals),
@@ -109,8 +109,8 @@ export function weekAlert(input: AlertInput, weekStart: string): WeekAlert {
 }
 
 function spikes(
-  all: readonly Entry<WorkoutNote>[],
-  week: readonly Entry<WorkoutNote>[]
+  all: readonly Entry<ActivityNote>[],
+  week: readonly Entry<ActivityNote>[]
 ): AlertSignal[] {
   let worst: AlertSignal | undefined;
   let worstShare = 0;
@@ -192,11 +192,11 @@ function ramp(previous: number, actual: number): AlertSignal[] {
 function intensity(
   input: AlertInput,
   sessions: MatchResult["sessions"],
-  workouts: readonly Entry<WorkoutNote>[]
+  activities: readonly Entry<ActivityNote>[]
 ): AlertSignal[] {
   const { paces, hrThresholdBpm } = input;
-  const notes = new Map(input.workouts);
-  const tooHard = (run: WorkoutNote): boolean => {
+  const notes = new Map(input.activities);
+  const tooHard = (run: ActivityNote): boolean => {
     const fastEnd = paces?.easy_s_per_km[1];
     const fasterThanEasy =
       fastEnd !== undefined &&
@@ -208,7 +208,7 @@ function intensity(
       run.hr_avg_bpm >= hrThresholdBpm;
     return fasterThanEasy || aboveThreshold;
   };
-  const isHard = (run: WorkoutNote): boolean => {
+  const isHard = (run: ActivityNote): boolean => {
     const threshold = paces?.threshold_s_per_km;
     return (
       (threshold !== undefined &&
@@ -222,19 +222,19 @@ function intensity(
 
   const flagged = new Set(
     sessions.flatMap((m) => {
-      const run = m.workout === undefined ? undefined : notes.get(m.workout);
+      const run = m.activity === undefined ? undefined : notes.get(m.activity);
       return run !== undefined &&
-        m.workout !== undefined &&
+        m.activity !== undefined &&
         EASY_TYPES.has(m.session.type) &&
         tooHard(run)
-        ? [m.workout]
+        ? [m.activity]
         : [];
     })
   );
   const easyTooHard = flagged.size;
   const plannedHard = sessions.filter((m) => HARD_SESSION_TYPES.has(m.session.type)).length;
   // A run already flagged as an easy run done too hard is not counted a second time.
-  const doneHard = workouts.filter(([path, w]) => !flagged.has(path) && isHard(w)).length;
+  const doneHard = activities.filter(([path, w]) => !flagged.has(path) && isHard(w)).length;
 
   const result: AlertSignal[] = [];
   if (easyTooHard > 0) {
@@ -284,10 +284,10 @@ function missed(
 
 function extra(
   unplanned: readonly string[],
-  workouts: readonly Entry<WorkoutNote>[]
+  activities: readonly Entry<ActivityNote>[]
 ): AlertSignal[] {
   const outside = new Set(unplanned);
-  const count = workouts.filter(([path]) => outside.has(path)).length;
+  const count = activities.filter(([path]) => outside.has(path)).length;
   return count > 0 ? [{ kind: "extra", level: "low", key: "alert.extra", vars: { count } }] : [];
 }
 
@@ -307,10 +307,10 @@ function combine(signals: readonly AlertSignal[]): AlertLevel | undefined {
  * Last 7 days' load against the weekly average of the 21 days before them (uncoupled, so the
  * acute week is not part of its own baseline); undefined without loads.
  */
-function acuteChronic(workouts: readonly Entry<WorkoutNote>[], end: string): number | undefined {
+function acuteChronic(activities: readonly Entry<ActivityNote>[], end: string): number | undefined {
   const load = (fromDays: number, toDays: number) =>
     sum(
-      workouts
+      activities
         .filter(([, w]) => w.date >= addDays(end, -fromDays) && w.date < addDays(end, -toDays))
         .map(([, w]) => w.load ?? 0)
     );

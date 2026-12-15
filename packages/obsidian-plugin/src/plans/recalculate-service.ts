@@ -33,7 +33,7 @@ export class RecalculateService {
     const result = planRecalculation({
       plan,
       sessions: index.sessions(planId),
-      workouts: index.workouts(),
+      activities: index.activities(),
       today: localToday(),
       vdot,
     });

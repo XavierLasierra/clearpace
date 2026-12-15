@@ -1,21 +1,22 @@
 import type { Translate } from "../i18n/translator";
 import { formatDuration, formatKm, formatPace, metres, paceOf, seconds } from "../units/units";
-import type { WorkoutNote } from "../vault/schema";
+import type { ActivityNote } from "../vault/schema";
 import type { ActivitySummary } from "./activity";
+import { ACTIVITY_CARD_BLOCK, ACTIVITY_CARD_TEXT } from "./activity-card";
 import { lapStructure } from "./structure";
 
 const PACE_PRECISION = 10;
 
-export function workoutTitle(activity: ActivitySummary, t: Translate): string {
-  return t("workout.title", { distance: formatKm(metres(activity.distance_m)) });
+export function activityTitle(activity: ActivitySummary, t: Translate): string {
+  return t("activity.title", { distance: formatKm(metres(activity.distance_m)) });
 }
 
-export function toWorkoutNote(activity: ActivitySummary, sourceFile?: string): WorkoutNote {
+export function toActivityNote(activity: ActivitySummary, sourceFile?: string): ActivityNote {
   const pace = paceOf(metres(activity.distance_m), seconds(activity.duration_s));
   const structure = lapStructure(activity.laps);
   return {
     clearpace: 1,
-    kind: "workout",
+    kind: "activity",
     date: activity.date,
     start: activity.start,
     distance_m: Math.round(activity.distance_m),
@@ -33,9 +34,35 @@ export function toWorkoutNote(activity: ActivitySummary, sourceFile?: string): W
   };
 }
 
-/** Markdown body: a laps table when there are laps, then a place for the runner's notes. */
-export function workoutBody(activity: ActivitySummary, t: Translate): string {
-  const sections: string[] = [];
+/**
+ * The card's lines. A note opens with the cursor on its first body line, where Live Preview
+ * shows a code block as source, so the card goes under a heading.
+ */
+function cardSection(t: Translate): string[] {
+  return [
+    `## ${t("activity.summary")}`,
+    "",
+    "```" + ACTIVITY_CARD_BLOCK,
+    ACTIVITY_CARD_TEXT,
+    "```",
+    "",
+  ];
+}
+
+const CARD_FENCE = new RegExp("^```" + ACTIVITY_CARD_BLOCK + "\\s*$", "m");
+
+/**
+ * Puts the card at the top of an older note's body. Undefined when the body already has the
+ * card anywhere, so running it twice changes nothing and a card the runner moved stays put.
+ */
+export function withCardSection(body: string, t: Translate): string | undefined {
+  if (CARD_FENCE.test(body)) return undefined;
+  return [...cardSection(t), body.replace(/^(\r?\n)+/, "")].join("\n");
+}
+
+/** Markdown body: the ClearPace card, a laps table when there are laps, then the runner's notes. */
+export function activityBody(activity: ActivitySummary, t: Translate): string {
+  const sections = cardSection(t);
   if (activity.laps.length > 0) {
     const rows = activity.laps.map((lap, i) => {
       const pace = paceOf(metres(lap.distance_m), seconds(lap.duration_s));
@@ -44,14 +71,14 @@ export function workoutBody(activity: ActivitySummary, t: Translate): string {
       } | ${lap.hr_avg_bpm ?? "–"} |`;
     });
     sections.push(
-      `## ${t("workout.laps")}`,
+      `## ${t("activity.laps")}`,
       "",
-      `| # | ${t("workout.distance")} | ${t("workout.time")} | ${t("workout.pace")} | ${t("workout.hr")} |`,
+      `| # | ${t("activity.distance")} | ${t("activity.time")} | ${t("activity.pace")} | ${t("activity.hr")} |`,
       "| --: | --: | --: | --: | --: |",
       ...rows,
       ""
     );
   }
-  sections.push(`## ${t("workout.notes")}`, "", "");
+  sections.push(`## ${t("activity.notes")}`, "", "");
   return sections.join("\n");
 }

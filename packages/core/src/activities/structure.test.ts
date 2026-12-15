@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LapSummary } from "./activity";
-import { lapStructure } from "./structure";
+import { lapStructure, workLaps } from "./structure";
 
 /** A lap of `distance_m` at `pace` seconds per km. */
 const lap = (distance_m: number, pace: number): LapSummary => ({
@@ -40,5 +40,24 @@ describe("lapStructure", () => {
   it("needs enough laps to judge", () => {
     expect(lapStructure([])).toBeUndefined();
     expect(lapStructure([lap(400, 220), lap(400, 400), lap(400, 220)])).toBeUndefined();
+  });
+});
+
+describe("workLaps", () => {
+  it("marks the laps above the largest speed gap", () => {
+    const laps: LapSummary[] = [
+      { distance_m: 2000, duration_s: 685 },
+      { distance_m: 5000, duration_s: 1405 },
+      { distance_m: 2000, duration_s: 700 },
+    ];
+    expect(workLaps(laps)).toEqual([false, true, false]);
+  });
+
+  it("finds none in a run at one pace", () => {
+    const laps: LapSummary[] = [
+      { distance_m: 1000, duration_s: 300 },
+      { distance_m: 1000, duration_s: 305 },
+    ];
+    expect(workLaps(laps)).toBeUndefined();
   });
 });

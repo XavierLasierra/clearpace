@@ -1,4 +1,5 @@
 import {
+  ACTIVITY_CARD_BLOCK,
   createTranslator,
   dictionaryFor,
   NoteIndex,
@@ -6,6 +7,8 @@ import {
   type Translate,
 } from "@clearpace/core";
 import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from "obsidian";
+import { addMissingCards } from "@/activities/card-backfill";
+import { LapsReader } from "@/activities/laps-reader";
 import { VaultStore } from "@/adapters/vault-store";
 import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
@@ -21,6 +24,7 @@ import { IndexState } from "@/state/index-state";
 import { LinkService } from "@/tracking/link-service";
 import { MatchService } from "@/tracking/match-service";
 import { WeeklyReviewService } from "@/tracking/weekly-review-service";
+import { ActivityCardChild } from "@/views/activity-card-child";
 import { TrainingView, VIEW_ICON, VIEW_TYPE_TRAINING } from "@/views/training-view";
 
 const DAY_CHECK_MS = 60_000;
@@ -36,6 +40,7 @@ export default class ClearPacePlugin extends Plugin {
   readonly importer = new ImportService(this);
   readonly sources = new SourceService(this);
   readonly matcher = new MatchService(this);
+  readonly lapsReader = new LapsReader(this.app);
   private readonly links = new LinkService(this);
   private readonly planImport = new PlanImportService(this);
   private readonly newPlan = new NewPlanService(this);
@@ -52,6 +57,9 @@ export default class ClearPacePlugin extends Plugin {
     this.settings = readSettings(await this.loadData());
 
     this.registerView(VIEW_TYPE_TRAINING, (leaf) => new TrainingView(leaf, this));
+    this.registerMarkdownCodeBlockProcessor(ACTIVITY_CARD_BLOCK, (_source, el, ctx) => {
+      ctx.addChild(new ActivityCardChild(el, this, ctx.sourcePath));
+    });
     this.addRibbonIcon(VIEW_ICON, this.t("command.open-view"), () => void this.activateView());
     this.addCommand({
       id: "open-view",
@@ -100,25 +108,30 @@ export default class ClearPacePlugin extends Plugin {
       },
     });
     this.addCommand({
-      id: "match-workouts",
-      name: this.t("command.match-workouts"),
+      id: "match-activities",
+      name: this.t("command.match-activities"),
       callback: () => void this.matcher.run(true),
     });
     this.addCommand({
-      id: "link-workout",
-      name: this.t("command.link-workout"),
+      id: "link-activity",
+      name: this.t("command.link-activity"),
       checkCallback: (checking) =>
-        this.onActiveWorkout(checking, (path) => {
+        this.onActiveActivity(checking, (path) => {
           void this.links.chooseSession(path);
         }),
     });
     this.addCommand({
-      id: "unlink-workout",
-      name: this.t("command.unlink-workout"),
+      id: "unlink-activity",
+      name: this.t("command.unlink-activity"),
       checkCallback: (checking) =>
-        this.onActiveWorkout(checking, (path) => {
+        this.onActiveActivity(checking, (path) => {
           void this.links.unlink(path);
         }),
+    });
+    this.addCommand({
+      id: "add-activity-cards",
+      name: this.t("command.add-activity-cards"),
+      callback: () => void addMissingCards(this),
     });
     this.addCommand({
       id: "sync-services",
@@ -166,6 +179,10 @@ export default class ClearPacePlugin extends Plugin {
   openConnect(sourceId?: string, onClose?: () => void): void {
     const source = sourceId === undefined ? undefined : sourceById(sourceId);
     new ConnectModal(this.app, this, this.sources, source, onClose).open();
+  }
+
+  linkActivity(path: string): void {
+    void this.links.chooseSession(path);
   }
 
   editSession(path: string): void {
@@ -254,10 +271,10 @@ export default class ClearPacePlugin extends Plugin {
     );
   }
 
-  /** Command check for the open note being a workout; runs `action` when not just checking. */
-  private onActiveWorkout(checking: boolean, action: (path: string) => void): boolean {
+  /** Command check for the open note being an activity; runs `action` when not just checking. */
+  private onActiveActivity(checking: boolean, action: (path: string) => void): boolean {
     const file = this.app.workspace.getActiveFile();
-    if (!file || this.index?.get(file.path)?.kind !== "workout") return false;
+    if (!file || this.index?.get(file.path)?.kind !== "activity") return false;
     if (!checking) action(file.path);
     return true;
   }

@@ -75,14 +75,14 @@ export function TrainingPanel({
       )}
       {snapshot.status === "ready" && (
         <>
-          {snapshot.plans + snapshot.sessions + snapshot.workouts === 0 ? (
+          {snapshot.plans + snapshot.sessions + snapshot.activities === 0 ? (
             <p className="clearpace-panel__muted">{t("view.empty", { folder: importFolder })}</p>
           ) : (
             <p className="clearpace-panel__summary">
               {t("view.summary", {
                 plans: snapshot.plans,
                 sessions: snapshot.sessions,
-                workouts: snapshot.workouts,
+                activities: snapshot.activities,
               })}
             </p>
           )}

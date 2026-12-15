@@ -4,8 +4,8 @@ import { createTranslator, dictionaryFor } from "./translator";
 describe("translator", () => {
   it("interpolates variables", () => {
     const t = createTranslator();
-    expect(t("view.summary", { plans: 1, sessions: 40, workouts: 12 })).toBe(
-      "Plans: 1 · Sessions: 40 · Workouts: 12"
+    expect(t("view.summary", { plans: 1, sessions: 40, activities: 12 })).toBe(
+      "Plans: 1 · Sessions: 40 · Runs: 12"
     );
   });
 

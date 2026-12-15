@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { session, workout } from "../testing/fixtures";
-import type { SessionNote, WorkoutNote } from "../vault/schema";
+import { session, activity } from "../testing/fixtures";
+import type { SessionNote, ActivityNote } from "../vault/schema";
 import { weekStart, weeklyVolume } from "./weekly";
 
 const { target_distance_m: _unusedTargetDistance, ...sessionWithoutTargets } = session;
@@ -16,12 +16,12 @@ function makeSession(
   };
 }
 
-function makeWorkout(
+function makeActivity(
   date: string,
-  overrides: Partial<Omit<WorkoutNote, "clearpace" | "kind" | "date">> = {}
-): WorkoutNote {
+  overrides: Partial<Omit<ActivityNote, "clearpace" | "kind" | "date">> = {}
+): ActivityNote {
   return {
-    ...workout,
+    ...activity,
     date,
     ...overrides,
   };
@@ -75,19 +75,19 @@ describe("weeklyVolume", () => {
         status: "skipped",
       }),
     ];
-    const workouts: WorkoutNote[] = [
-      makeWorkout("2026-12-14", {
+    const activities: ActivityNote[] = [
+      makeActivity("2026-12-14", {
         distance_m: 8150,
         duration_s: 2430,
         session: "[[2026-12-14]]",
       }),
-      makeWorkout("2026-12-19", {
+      makeActivity("2026-12-19", {
         distance_m: 5000,
         duration_s: 1600,
       }),
     ];
 
-    expect(weeklyVolume(sessions, workouts)).toEqual([
+    expect(weeklyVolume(sessions, activities)).toEqual([
       {
         week_start: "2026-12-14",
         planned_distance_m: 20000,
@@ -95,7 +95,7 @@ describe("weeklyVolume", () => {
         actual_distance_m: 13150,
         actual_duration_s: 4030,
         sessions: { planned: 1, done: 1, partial: 1, skipped: 1 },
-        workouts: 2,
+        activities: 2,
       },
     ]);
   });
@@ -105,11 +105,11 @@ describe("weeklyVolume", () => {
       makeSession("2027-01-06", { target_distance_m: 10000, status: "planned" }),
       makeSession("2026-12-17", { target_distance_m: 5000, status: "done" }),
     ];
-    const workouts: WorkoutNote[] = [
-      makeWorkout("2026-12-30", { distance_m: 7500, duration_s: 2200 }),
+    const activities: ActivityNote[] = [
+      makeActivity("2026-12-30", { distance_m: 7500, duration_s: 2200 }),
     ];
 
-    expect(weeklyVolume(sessions, workouts)).toEqual([
+    expect(weeklyVolume(sessions, activities)).toEqual([
       {
         week_start: "2026-12-14",
         planned_distance_m: 5000,
@@ -117,7 +117,7 @@ describe("weeklyVolume", () => {
         actual_distance_m: 0,
         actual_duration_s: 0,
         sessions: { planned: 0, done: 1, partial: 0, skipped: 0 },
-        workouts: 0,
+        activities: 0,
       },
       {
         week_start: "2026-12-21",
@@ -126,7 +126,7 @@ describe("weeklyVolume", () => {
         actual_distance_m: 0,
         actual_duration_s: 0,
         sessions: { planned: 0, done: 0, partial: 0, skipped: 0 },
-        workouts: 0,
+        activities: 0,
       },
       {
         week_start: "2026-12-28",
@@ -135,7 +135,7 @@ describe("weeklyVolume", () => {
         actual_distance_m: 7500,
         actual_duration_s: 2200,
         sessions: { planned: 0, done: 0, partial: 0, skipped: 0 },
-        workouts: 1,
+        activities: 1,
       },
       {
         week_start: "2027-01-04",
@@ -144,7 +144,7 @@ describe("weeklyVolume", () => {
         actual_distance_m: 0,
         actual_duration_s: 0,
         sessions: { planned: 1, done: 0, partial: 0, skipped: 0 },
-        workouts: 0,
+        activities: 0,
       },
     ]);
   });

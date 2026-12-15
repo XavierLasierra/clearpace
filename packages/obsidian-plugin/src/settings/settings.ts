@@ -20,9 +20,9 @@ export const INTENSITY_LABEL: Record<IntensityId, MessageKey> = {
 };
 
 export interface ClearPaceSettings {
-  /** Vault folder that holds plans, sessions and workouts. */
+  /** Vault folder that holds plans, sessions and activities. */
   root: string;
-  /** Keep each imported FIT or GPX file next to its workout note (D-002, D-014). */
+  /** Keep each imported FIT or GPX file next to its activity note (D-002, D-014). */
   keepOriginal: boolean;
   /** Intensity model the "New plan" form starts with. */
   defaultIntensity: IntensityId;

@@ -3,7 +3,7 @@ import {
   applyMatchPatches,
   type MatchInput,
   matchPatches,
-  matchWorkouts,
+  matchActivities,
 } from "@clearpace/core";
 import { debounce, Notice } from "obsidian";
 import { VaultStore } from "@/adapters/vault-store";
@@ -15,12 +15,12 @@ const MAX_FAILURES_SHOWN = 3;
 /**
  * SHORTCUT(owner): waits a fixed delay after an import so the metadata cache has indexed the
  * new notes — ceiling: a slow vault may need more, and the run then misses the newest
- * workouts until the next one; upgrade: when imports return the notes they wrote and the
+ * activities until the next one; upgrade: when imports return the notes they wrote and the
  * index takes them directly.
  */
 const AFTER_IMPORT_DELAY_MS = 3000;
 
-/** Links workouts to the sessions of active plans and sets session status (TSK-009). */
+/** Links activities to the sessions of active plans and sets session status (TSK-009). */
 export class MatchService {
   private running = false;
   private stopped = false;
@@ -28,7 +28,7 @@ export class MatchService {
 
   constructor(private readonly plugin: ClearPacePlugin) {}
 
-  /** Matches again shortly, after new workouts or sessions were written. */
+  /** Matches again shortly, after new activities or sessions were written. */
   schedule(): void {
     if (!this.stopped) this.scheduled();
   }
@@ -49,7 +49,7 @@ export class MatchService {
       const { metadataCache } = plugin.app;
       const input: MatchInput = {
         sessions: index.sessions(),
-        workouts: index.workouts(),
+        activities: index.activities(),
         planIds: activePlanIds(
           index.plans().map(([, plan]) => plan),
           today
@@ -61,7 +61,7 @@ export class MatchService {
         if (notify) new Notice(plugin.t("match.no-plan"), NOTICE_MS);
         return;
       }
-      const result = matchWorkouts(input);
+      const result = matchActivities(input);
       const applied = await applyMatchPatches(
         new VaultStore(plugin.app),
         matchPatches(input, result)

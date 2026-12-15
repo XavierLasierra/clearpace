@@ -25,17 +25,17 @@ const ride = () =>
   });
 
 describe("importActivityFiles", () => {
-  it("writes a valid workout note with a laps table and keeps the original beside it", async () => {
+  it("writes a valid activity note with the card, a laps table and the original beside it", async () => {
     const ctx = context();
     const [outcome] = await importActivityFiles(ctx, [{ name: "run.fit", bytes: garminRun() }]);
 
-    const path = "CP/Workouts/2026/2026-12-15 Run 3.0 km.md";
+    const path = "CP/Activities/2026/2026-12-15 Run 3.0 km.md";
     expect(outcome).toEqual({ status: "imported", file: "run.fit", path });
     const note = ctx.store.notes.get(path);
     expect(parseFrontmatter(note?.frontmatter)).toMatchObject({
       ok: true,
       note: {
-        kind: "workout",
+        kind: "activity",
         distance_m: 3000,
         pace_s_per_km: 300,
         laps: 3,
@@ -43,8 +43,11 @@ describe("importActivityFiles", () => {
       },
     });
     expect(note?.body).toContain("| 2 | 1.00 km | 3:50 | 3:50 /km | 170 |");
+    expect(
+      note?.body.startsWith("## Summary\n\n```clearpace-activity\nClearPace activity card\n```\n")
+    ).toBe(true);
     expect(note?.body).toContain("## Notes");
-    expect(ctx.store.binaries.has("CP/Workouts/2026/2026-12-15 Run 3.0 km.fit")).toBe(true);
+    expect(ctx.store.binaries.has("CP/Activities/2026/2026-12-15 Run 3.0 km.fit")).toBe(true);
   });
 
   it("writes the training load when a profile allows it, and none without", async () => {
@@ -111,13 +114,13 @@ describe("importActivityFiles", () => {
     expect(outcomes.map((o) => o.status)).toEqual(["duplicate", "imported", "duplicate"]);
     // Same date and title as the first run: the second gets a suffix, and so does its original.
     const second = outcomes[1];
-    expect(second).toMatchObject({ path: "CP/Workouts/2026/2026-12-15 Run 3.0 km 2.md" });
+    expect(second).toMatchObject({ path: "CP/Activities/2026/2026-12-15 Run 3.0 km 2.md" });
     expect(
-      ctx.store.notes.get("CP/Workouts/2026/2026-12-15 Run 3.0 km 2.md")?.frontmatter
+      ctx.store.notes.get("CP/Activities/2026/2026-12-15 Run 3.0 km 2.md")?.frontmatter
     ).toMatchObject({
       source_file: "2026-12-15 Run 3.0 km 2.fit",
     });
-    expect(ctx.store.binaries.has("CP/Workouts/2026/2026-12-15 Run 3.0 km 2.fit")).toBe(true);
+    expect(ctx.store.binaries.has("CP/Activities/2026/2026-12-15 Run 3.0 km 2.fit")).toBe(true);
   });
 
   it("skips other sports and reports unreadable files", async () => {

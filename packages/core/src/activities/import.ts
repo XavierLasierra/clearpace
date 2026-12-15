@@ -1,15 +1,15 @@
 import type { Translate } from "../i18n/translator";
-import { type RunnerProfile, workoutLoad } from "../paces/load";
+import { type RunnerProfile, activityLoad } from "../paces/load";
 import type { NoteIndex } from "../vault/note-index";
-import { type VaultLayout, workoutNotePath } from "../vault/paths";
-import type { WorkoutNote } from "../vault/schema";
+import { type VaultLayout, activityNotePath } from "../vault/paths";
+import type { ActivityNote } from "../vault/schema";
 import { wikiLink } from "../vault/paths";
 import { createNote, type Store } from "../vault/store";
 import { type OffsetAt, runtimeOffset } from "./activity";
 import { type ActivityFile, activityFormat, decodeText, expandArchives } from "./archive";
 import { parseFitActivity } from "./fit";
 import { parseGpxActivity } from "./gpx";
-import { toWorkoutNote, workoutBody, workoutTitle } from "./workout-note";
+import { toActivityNote, activityBody, activityTitle } from "./activity-note";
 
 export type ImportOutcome =
   | { status: "imported"; file: string; path: string }
@@ -25,14 +25,14 @@ export interface ImportContext {
   /** Copy the original file next to its note (D-002); off drops it after import (D-014). */
   readonly keepOriginal: boolean;
   readonly offsetAt?: OffsetAt;
-  /** For the workout's training load (D-016); without it, no load is written. */
+  /** For the activity's training load (D-016); without it, no load is written. */
   readonly profile?: RunnerProfile;
   /** Link target of the daily note for a date, when the user keeps daily notes (TSK-011). */
   readonly dailyNote?: (date: string) => string | undefined;
 }
 
 /**
- * Imports activity files (FIT, GPX, or ZIPs of them) as workout notes. Each file gets one
+ * Imports activity files (FIT, GPX, or ZIPs of them) as activity notes. Each file gets one
  * outcome; a file already imported, here or in this batch, is reported as a duplicate.
  */
 export async function importActivityFiles(
@@ -70,17 +70,17 @@ async function importOne(
     if (!activity.isRun) return { status: "not-running", file: file.name, sport: activity.sport };
 
     const existing =
-      seenInBatch.get(activity.sourceId) ?? index.findWorkoutBySource(activity.sourceId);
+      seenInBatch.get(activity.sourceId) ?? index.findActivityBySource(activity.sourceId);
     if (existing !== undefined) return { status: "duplicate", file: file.name, path: existing };
 
-    const wanted = workoutNotePath(layout, activity.date, workoutTitle(activity, t));
+    const wanted = activityNotePath(layout, activity.date, activityTitle(activity, t));
     const stem = wanted.slice(0, -".md".length);
     const originalName = keepOriginal ? `${stem.split("/").pop() ?? stem}.${format}` : undefined;
     const path = await createNote(
       store,
       wanted,
-      withLoad(toWorkoutNote(activity, originalName), context.profile),
-      withDailyLink(workoutBody(activity, t), activity.date, context)
+      withLoad(toActivityNote(activity, originalName), context.profile),
+      withDailyLink(activityBody(activity, t), activity.date, context)
     );
     if (originalName !== undefined) {
       // createNote may have added a suffix; keep the original beside the note it ended up as.
@@ -104,10 +104,10 @@ const message = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /** Load is extra: a run whose load cannot be worked out is still imported, without it. */
-function withLoad(note: WorkoutNote, profile: RunnerProfile | undefined): WorkoutNote {
+function withLoad(note: ActivityNote, profile: RunnerProfile | undefined): ActivityNote {
   if (!profile) return note;
   try {
-    const load = workoutLoad(note, profile);
+    const load = activityLoad(note, profile);
     return load && Number.isFinite(load.value) ? { ...note, load: load.value } : note;
   } catch {
     return note;

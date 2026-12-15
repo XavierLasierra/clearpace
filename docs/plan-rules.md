@@ -36,7 +36,7 @@ These need fitness score paces, so they are documented now and enforced once pac
 
 ## Training load
 
-One number per workout, on the scale of Training Stress Score: 100 is one hour at threshold. The load for a workout is
+One number per activity, on the scale of Training Stress Score: 100 is one hour at threshold. The load for an activity is
 
 ```
 load = duration_h × IF² × 100
@@ -44,12 +44,12 @@ load = duration_h × IF² × 100
 
 where IF, the intensity factor, comes from heart rate or pace:
 
-- **Heart rate, when the workout has an average and the runner profile has resting and threshold heart rate.** IF = (HR_avg − HR_rest) / (HR_threshold − HR_rest), the heart-rate-reserve form of hrTSS. Heart rate reflects the runner's internal load, including heat and hills.
+- **Heart rate, when the activity has an average and the runner profile has resting and threshold heart rate.** IF = (HR_avg − HR_rest) / (HR_threshold − HR_rest), the heart-rate-reserve form of hrTSS. Heart rate reflects the runner's internal load, including heat and hills.
 - **Pace, otherwise.** IF = VO2(v) / VO2(v_T), where VO2(v) is the oxygen cost of the average speed from the Daniels and Gilbert equation, and v_T is the runner's threshold speed from the fitness score. At threshold pace the oxygen cost is 88% of the fitness score by definition, so IF = VO2(v) / (0.88 × fitness score). The fitness score comes from the recent race in the runner profile. This is a pace-based TSS (rTSS) without grade adjustment.
 
 IF is clamped at 0, with no upper cap, and the load is rounded to one decimal. A walk-paced run can score 0, which is still a load.
 
-Limits: average pace under-counts interval sessions, because recoveries pull the average down. Lap data can fix this later. Without a fitness score or a heart-rate profile, a workout has no load, and the alerts below fall back to distance.
+Limits: average pace under-counts interval sessions, because recoveries pull the average down. Lap data can fix this later. Without a fitness score or a heart-rate profile, an activity has no load, and the alerts below fall back to distance.
 
 ## Alerts
 

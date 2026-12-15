@@ -1,5 +1,6 @@
 import type { ActivityCard as Card, LapChart, PaceVerdict, Translate } from "@clearpace/core";
 import { useState } from "react";
+import { ProfileCharts } from "./ProfileCharts";
 import { STATUS_LABEL } from "./WeekSummary";
 
 const VERDICT_LABEL = {
@@ -21,7 +22,7 @@ interface ActivityCardProps {
   onLink: () => void;
 }
 
-/** Top of an activity note: planned against done, four numbers, and the laps. */
+/** Top of an activity note: planned against done, four numbers, the laps, then the run itself. */
 export function ActivityCard({ card, t, onOpenSession, onLink }: ActivityCardProps) {
   const { plan } = card;
   return (
@@ -72,6 +73,7 @@ export function ActivityCard({ card, t, onOpenSession, onLink }: ActivityCardPro
         <Metric label={t("activity.hr")} value={card.hr === undefined ? "–" : String(card.hr)} />
       </dl>
       {card.laps && <LapsChart laps={card.laps} t={t} />}
+      {card.profile && <ProfileCharts profile={card.profile} distance={card.distance} t={t} />}
     </div>
   );
 }

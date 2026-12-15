@@ -489,3 +489,179 @@
 .clearpace-card__bar--shown {
   opacity: 0.7;
 }
+
+/*
+ * Heart-rate zones: green to red, with lightness stepping evenly so the order still reads
+ * without hue (red-green colour blindness); zone names in the table carry the identity.
+ */
+.clearpace-card {
+  --clearpace-zone-1: #5bc663;
+  --clearpace-zone-2: #8ba401;
+  --clearpace-zone-3: #a97a00;
+  --clearpace-zone-4: #b34f00;
+  --clearpace-zone-5: #a9231e;
+}
+
+.theme-dark .clearpace-card {
+  --clearpace-zone-1: #89f58f;
+  --clearpace-zone-2: #b3d03d;
+  --clearpace-zone-3: #d6a20a;
+  --clearpace-zone-4: #de7515;
+  --clearpace-zone-5: #da4339;
+}
+
+.clearpace-zone-1 {
+  --clearpace-zone: var(--clearpace-zone-1);
+}
+
+.clearpace-zone-2 {
+  --clearpace-zone: var(--clearpace-zone-2);
+}
+
+.clearpace-zone-3 {
+  --clearpace-zone: var(--clearpace-zone-3);
+}
+
+.clearpace-zone-4 {
+  --clearpace-zone: var(--clearpace-zone-4);
+}
+
+.clearpace-zone-5 {
+  --clearpace-zone: var(--clearpace-zone-5);
+}
+
+.clearpace-card__profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+.clearpace-card__charts,
+.clearpace-card__zones,
+.clearpace-card__route {
+  margin: 0;
+}
+
+.clearpace-card__track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  touch-action: pan-y;
+  cursor: crosshair;
+  border-radius: var(--radius-s);
+}
+
+.clearpace-card__track:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.clearpace-card__chart svg {
+  display: block;
+  width: 100%;
+  height: 3.5em;
+  overflow: visible;
+}
+
+.clearpace-card__chart-label {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.clearpace-card__line {
+  fill: none;
+  stroke: var(--interactive-accent);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.clearpace-card__area {
+  fill: var(--text-faint);
+  opacity: 0.5;
+}
+
+.clearpace-card__zone-band {
+  fill: var(--clearpace-zone);
+  opacity: 0.25;
+}
+
+.clearpace-card__cursor {
+  stroke: var(--text-muted);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.clearpace-card__zone-bar {
+  display: flex;
+  gap: 2px;
+  height: 0.75em;
+  margin-block: var(--size-2-2);
+}
+
+.clearpace-card__zone-bar span {
+  flex-basis: 0;
+  min-width: 2px;
+  background: var(--clearpace-zone);
+  border-radius: 2px;
+}
+
+.clearpace-card__extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
+  gap: var(--size-4-4);
+  align-items: start;
+}
+
+.clearpace-card__zone-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-card__zone-table th,
+.clearpace-card__zone-table td {
+  padding: var(--size-2-1) 0;
+  border: none;
+  background: none;
+  font-weight: normal;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.clearpace-card__zone-table td:last-child {
+  text-align: end;
+}
+
+.clearpace-card__swatch {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-end: var(--size-2-2);
+  vertical-align: -0.05em;
+  background: var(--clearpace-zone);
+  border-radius: 2px;
+}
+
+.clearpace-card__route svg {
+  display: block;
+  width: 100%;
+  height: 9em;
+  overflow: visible;
+}
+
+.clearpace-card__fine-print {
+  margin: var(--size-2-2) 0 0;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  text-align: end;
+}
+
+.clearpace-card__route-off {
+  align-self: end;
+}

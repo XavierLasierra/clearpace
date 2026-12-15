@@ -26,7 +26,7 @@ export const SESSION_TYPES = [
 ] as const;
 export const SESSION_STATUSES = ["planned", "done", "partial", "skipped"] as const;
 export const AUTHORS = ["generated", "user"] as const;
-export const WORKOUT_ORIGINS = ["fit", "gpx", "garmin"] as const;
+export const ACTIVITY_ORIGINS = ["fit", "gpx", "garmin"] as const;
 
 const isoDate = z.iso.date();
 const nonNegative = z.number().check(z.minimum(0));
@@ -66,7 +66,7 @@ export const sessionSchema = z
     status: z.enum(SESSION_STATUSES),
     /** Set when the user skipped the session on purpose, as opposed to missing it. */
     skipped_by: z.optional(z.literal("user")),
-    workout: z.optional(text),
+    activity: z.optional(text),
     /** Hash of a generated session as written; a recalculation replaces it only if unchanged. */
     fingerprint: z.optional(text),
   })
@@ -80,9 +80,9 @@ export const sessionSchema = z
     )
   );
 
-export const workoutSchema = z.object({
+export const activitySchema = z.object({
   ...base,
-  kind: z.literal("workout"),
+  kind: z.literal("activity"),
   date: isoDate,
   start: z.optional(z.iso.datetime({ offset: true })),
   distance_m: nonNegative,
@@ -94,19 +94,19 @@ export const workoutSchema = z.object({
   /** "intervals" when the laps show repeated faster bursts; absent for steady runs. */
   structure: z.optional(z.literal("intervals")),
   load: z.optional(nonNegative),
-  origin: z.enum(WORKOUT_ORIGINS),
+  origin: z.enum(ACTIVITY_ORIGINS),
   source_id: text,
   source_file: z.optional(text),
   session: z.optional(text),
-  /** Set when the user unlinked the workout: matching then leaves it out of the plan. */
+  /** Set when the user unlinked the activity: matching then leaves it out of the plan. */
   unplanned_by: z.optional(z.literal("user")),
 });
 
-export const noteSchema = z.discriminatedUnion("kind", [planSchema, sessionSchema, workoutSchema]);
+export const noteSchema = z.discriminatedUnion("kind", [planSchema, sessionSchema, activitySchema]);
 
 export type PlanNote = z.infer<typeof planSchema>;
 export type SessionNote = z.infer<typeof sessionSchema>;
-export type WorkoutNote = z.infer<typeof workoutSchema>;
+export type ActivityNote = z.infer<typeof activitySchema>;
 export type ClearPaceNote = z.infer<typeof noteSchema>;
 export type NoteKind = ClearPaceNote["kind"];
 
@@ -114,5 +114,5 @@ export type NoteKind = ClearPaceNote["kind"];
 export const OWNED_KEYS: Readonly<Record<NoteKind, readonly string[]>> = {
   plan: Object.keys(planSchema.shape),
   session: Object.keys(sessionSchema.shape),
-  workout: Object.keys(workoutSchema.shape),
+  activity: Object.keys(activitySchema.shape),
 };

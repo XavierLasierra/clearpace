@@ -1,4 +1,4 @@
-import type { PlanNote, SessionNote, WorkoutNote } from "../vault/schema";
+import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 
 export const plan: PlanNote = {
   clearpace: 1,
@@ -26,9 +26,9 @@ export const session: SessionNote = {
   status: "planned",
 };
 
-export const workout: WorkoutNote = {
+export const activity: ActivityNote = {
   clearpace: 1,
-  kind: "workout",
+  kind: "activity",
   date: "2026-12-15",
   start: "2026-12-15T07:30:00+01:00",
   distance_m: 10120,

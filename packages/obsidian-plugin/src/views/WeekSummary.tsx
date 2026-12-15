@@ -10,7 +10,7 @@ import {
 import { moment } from "obsidian";
 import { useId } from "react";
 
-const STATUS_LABEL: Record<SessionNote["status"], MessageKey> = {
+export const STATUS_LABEL: Record<SessionNote["status"], MessageKey> = {
   planned: "week.status.planned",
   done: "week.status.done",
   partial: "week.status.partial",
@@ -66,9 +66,9 @@ interface SessionListProps {
 export function SessionList({ sessions, t, onOpen, onEdit }: SessionListProps) {
   return (
     <ul className="clearpace-week__sessions">
-      {sessions.map(({ path, session, status, workout }) => {
+      {sessions.map(({ path, session, status, activity }) => {
         const day = moment(session.date).format("ddd D");
-        const metresShown = workout?.distance_m ?? session.target_distance_m;
+        const metresShown = activity?.distance_m ?? session.target_distance_m;
         const km = metresShown === undefined ? "" : formatKm(metres(metresShown));
         const label = t("week.row-label", {
           day,

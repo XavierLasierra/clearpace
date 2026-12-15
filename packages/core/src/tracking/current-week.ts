@@ -1,4 +1,4 @@
-import type { PlanNote, SessionNote, WorkoutNote } from "../vault/schema";
+import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 import { addDays } from "./dates";
 import type { Entry, MatchInput, MatchResult } from "./match";
 import { weeklyVolume, weekStart, type WeekVolume } from "./weekly";
@@ -10,7 +10,7 @@ export interface WeekSession {
   readonly session: SessionNote;
   /** Status from matching, which may be ahead of the note until it is written. */
   readonly status: SessionNote["status"];
-  readonly workout?: WorkoutNote;
+  readonly activity?: ActivityNote;
 }
 
 export interface CurrentWeek {
@@ -56,36 +56,36 @@ export function currentWeek(
   const start = weekStart(input.today);
   const end = addDays(start, DAYS_PER_WEEK);
   const inWeek = (date: string) => date >= start && date < end;
-  const workouts = new Map(input.workouts);
+  const activities = new Map(input.activities);
 
   const planSessions = result.sessions
     .filter((m) => m.session.plan === plan.id)
     .map((m): WeekSession => {
-      const workout = m.workout === undefined ? undefined : workouts.get(m.workout);
+      const activity = m.activity === undefined ? undefined : activities.get(m.activity);
       return {
         path: m.path,
         session: m.session,
         status: m.status,
-        ...(workout ? { workout } : {}),
+        ...(activity ? { activity } : {}),
       };
     })
     .sort((a, b) => a.session.date.localeCompare(b.session.date));
   const sessions = planSessions.filter((s) => inWeek(s.session.date));
-  const weekWorkouts = input.workouts.filter(([, w]) => inWeek(w.date));
+  const weekActivities = input.activities.filter(([, w]) => inWeek(w.date));
   const unplanned = new Set(result.unclaimed);
   const [week] = weeklyVolume(
     sessions.map((s) => ({ ...s.session, status: s.status })),
-    weekWorkouts.map(([, w]) => w)
+    weekActivities.map(([, w]) => w)
   );
   return {
     planPath,
     plan,
     week: week ?? emptyWeek(start),
     sessions,
-    unplanned: weekWorkouts.filter(([path]) => unplanned.has(path)).length,
+    unplanned: weekActivities.filter(([path]) => unplanned.has(path)).length,
     weeks: planWeeks(
       planSessions.filter((s) => s.session.date <= plan.race_date),
-      input.workouts
+      input.activities
     ),
   };
 }
@@ -99,14 +99,14 @@ const MAX_PLAN_WEEKS = 60;
  */
 function planWeeks(
   sessions: readonly WeekSession[],
-  workouts: readonly Entry<WorkoutNote>[]
+  activities: readonly Entry<ActivityNote>[]
 ): PlanWeekView[] {
   const first = sessions[0]?.session.date;
   const last = sessions.at(-1)?.session.date;
   if (first === undefined || last === undefined) return [];
   const from = weekStart(first);
   const to = addDays(weekStart(last), DAYS_PER_WEEK);
-  const inPlan = workouts.filter(([, w]) => w.date >= from && w.date < to).map(([, w]) => w);
+  const inPlan = activities.filter(([, w]) => w.date >= from && w.date < to).map(([, w]) => w);
   const volumes = new Map(
     weeklyVolume(
       sessions.map((s) => ({ ...s.session, status: s.status })),
@@ -140,6 +140,6 @@ function emptyWeek(start: string): WeekVolume {
     actual_distance_m: 0,
     actual_duration_s: 0,
     sessions: { planned: 0, done: 0, partial: 0, skipped: 0 },
-    workouts: 0,
+    activities: 0,
   };
 }

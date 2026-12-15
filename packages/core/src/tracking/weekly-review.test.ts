@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "../i18n/translator";
-import { plan, session, workout } from "../testing/fixtures";
+import { plan, session, activity } from "../testing/fixtures";
 import type { WeekAlert } from "./alerts";
 import type { CurrentWeek } from "./current-week";
 import { weeklyReviewBody } from "./weekly-review";
@@ -15,14 +15,14 @@ const week: CurrentWeek = {
     actual_distance_m: 10100,
     actual_duration_s: 0,
     sessions: { planned: 1, done: 1, partial: 0, skipped: 0 },
-    workouts: 1,
+    activities: 1,
   },
   sessions: [
     {
       path: "CP/Plans/hm/2026-12-15 Easy 10 km.md",
       session: { ...session, date: "2026-12-15", title: "Easy | 10 km", target_distance_m: 10000 },
       status: "done",
-      workout: { ...workout, distance_m: 10100 },
+      activity: { ...activity, distance_m: 10100 },
     },
     {
       path: "CP/Plans/hm/2026-12-18 Long.md",

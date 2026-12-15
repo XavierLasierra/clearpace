@@ -1,4 +1,4 @@
-/** A parsed activity file, before it becomes a workout note. Values are SI. */
+/** A parsed activity file, before it becomes an activity note. Values are SI. */
 export interface LapSummary {
   readonly distance_m: number;
   readonly duration_s: number;
@@ -6,7 +6,7 @@ export interface LapSummary {
 }
 
 export interface ActivitySummary {
-  /** Running activities become workouts; others are skipped (D-013). */
+  /** Running activities become activities; others are skipped (D-013). */
   readonly isRun: boolean;
   /** Sport as the file names it, for messages ("cycling", "running"). */
   readonly sport: string;

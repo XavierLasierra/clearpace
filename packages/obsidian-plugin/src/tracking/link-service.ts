@@ -22,19 +22,19 @@ type Option = readonly [path: string, session: SessionNote];
 
 const notesOf = (index: NoteIndex): LinkInput => ({
   sessions: index.sessions(),
-  workouts: index.workouts(),
+  activities: index.activities(),
 });
 
-/** Links a workout to a session by hand, or unlinks it (TSK-009, rematch by hand). */
+/** Links an activity to a session by hand, or unlinks it (TSK-009, rematch by hand). */
 export class LinkService {
   constructor(private readonly plugin: ClearPacePlugin) {}
 
   /** Offers the active plans' sessions near the run's date, closest date first. */
-  async chooseSession(workoutPath: string): Promise<void> {
+  async chooseSession(activityPath: string): Promise<void> {
     const { plugin } = this;
     const index = await plugin.readyIndex();
-    const note = index.get(workoutPath);
-    if (note?.kind !== "workout") return;
+    const note = index.get(activityPath);
+    if (note?.kind !== "activity") return;
     const plans = activePlanIds(
       index.plans().map(([, plan]) => plan),
       localToday()
@@ -54,13 +54,13 @@ export class LinkService {
       plugin.app,
       plugin,
       options,
-      (path) => void this.apply(() => linkPatches(notesOf(index), workoutPath, path))
+      (path) => void this.apply(() => linkPatches(notesOf(index), activityPath, path))
     ).open();
   }
 
-  async unlink(workoutPath: string): Promise<void> {
+  async unlink(activityPath: string): Promise<void> {
     const index = await this.plugin.readyIndex();
-    await this.apply(() => unlinkPatches(notesOf(index), workoutPath));
+    await this.apply(() => unlinkPatches(notesOf(index), activityPath));
   }
 
   private async apply(patches: () => AnyMatchPatch[]): Promise<void> {

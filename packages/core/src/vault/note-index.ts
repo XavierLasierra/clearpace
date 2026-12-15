@@ -1,5 +1,5 @@
 import { type ParseFailure, parseFrontmatter } from "./frontmatter";
-import type { ClearPaceNote, PlanNote, SessionNote, WorkoutNote } from "./schema";
+import type { ClearPaceNote, PlanNote, SessionNote, ActivityNote } from "./schema";
 import type { Store } from "./store";
 
 export interface Skipped {
@@ -70,10 +70,10 @@ export class NoteIndex {
     return [...this.skipped.values()].sort((a, b) => a.path.localeCompare(b.path));
   }
 
-  /** Path of the workout imported from this recording, if any. */
-  findWorkoutBySource(sourceId: string): string | undefined {
+  /** Path of the activity imported from this recording, if any. */
+  findActivityBySource(sourceId: string): string | undefined {
     for (const [path, note] of this.notes) {
-      if (note.kind === "workout" && note.source_id === sourceId) return path;
+      if (note.kind === "activity" && note.source_id === sourceId) return path;
     }
     return undefined;
   }
@@ -88,8 +88,8 @@ export class NoteIndex {
       .sort(([, a], [, b]) => a.date.localeCompare(b.date));
   }
 
-  workouts(): Array<[string, WorkoutNote]> {
-    return this.ofKind("workout").sort(([, a], [, b]) => a.date.localeCompare(b.date));
+  activities(): Array<[string, ActivityNote]> {
+    return this.ofKind("activity").sort(([, a], [, b]) => a.date.localeCompare(b.date));
   }
 
   private ofKind<K extends ClearPaceNote["kind"]>(

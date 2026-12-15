@@ -36,6 +36,16 @@ export function lapStructure(laps: readonly LapSummary[]): "intervals" | undefin
     : undefined;
 }
 
+/**
+ * Which laps are the faster work laps, split at the largest speed gap as `lapStructure` does;
+ * undefined when the laps have no clear gap (a steady run, or auto-laps of a tempo run).
+ */
+export function workLaps(laps: readonly LapSummary[]): boolean[] | undefined {
+  const speeds = laps.map((lap) => (lap.duration_s > 0 ? lap.distance_m / lap.duration_s : 0));
+  const threshold = workThreshold(speeds.filter((speed) => speed > 0));
+  return threshold === undefined ? undefined : speeds.map((speed) => speed >= threshold);
+}
+
 /** The slowest work-lap speed: above the largest relative gap, if that gap is big enough. */
 function workThreshold(speeds: readonly number[]): number | undefined {
   const sorted = [...speeds].sort((a, b) => a - b);

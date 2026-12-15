@@ -1,4 +1,4 @@
-import type { PlanNote, SessionNote, WorkoutNote } from "../vault/schema";
+import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 import { type NotePatch, patchNote, type Store } from "../vault/store";
 import { addDays } from "./dates";
 
@@ -16,7 +16,6 @@ const NO_TARGET_COST = 0.5;
  * the reverse), so on a day with two sessions the laps decide.
  */
 const TYPE_MISMATCH_COST = 0.3;
-/** Session types whose run shows repeated faster bursts in its laps. */
 const INTERVAL_TYPES: ReadonlySet<SessionNote["type"]> = new Set([
   "intervals",
   "repetition",
@@ -47,7 +46,7 @@ export interface SessionMatch {
   readonly session: SessionNote;
   /** The status the session should have now. */
   readonly status: SessionNote["status"];
-  readonly workout?: string;
+  readonly activity?: string;
   /** True when the notes already link the pair (by hand or an earlier match); never overridden. */
   readonly explicit: boolean;
 }
@@ -55,21 +54,21 @@ export interface SessionMatch {
 export interface MatchResult {
   /** Every session of the plans considered, in date order. */
   readonly sessions: readonly SessionMatch[];
-  /** Workouts in the plans' date range that no session claims. */
+  /** Activities in the plans' date range that no session claims. */
   readonly unplanned: readonly string[];
-  /** Every workout no session claims, at any date. */
+  /** Every activity no session claims, at any date. */
   readonly unclaimed: readonly string[];
-  /** Past sessions with no workout. */
+  /** Past sessions with no activity. */
   readonly missed: readonly string[];
 }
 
 export interface MatchInput {
   /** Every session in the vault; links to sessions of other plans still count as links. */
   readonly sessions: readonly Entry<SessionNote>[];
-  readonly workouts: readonly Entry<WorkoutNote>[];
+  readonly activities: readonly Entry<ActivityNote>[];
   /** Only sessions of these plans are matched and given a status. */
   readonly planIds: ReadonlySet<string>;
-  /** Local date, YYYY-MM-DD: sessions before it without a workout are missed. */
+  /** Local date, YYYY-MM-DD: sessions before it without an activity are missed. */
   readonly today: string;
   /**
    * Whether any note in the vault answers to a link target (see linkTarget). A link counts as
@@ -90,47 +89,47 @@ type LinkState =
   | { readonly kind: "gone" };
 
 /**
- * Pairs workouts with planned sessions (TSK-009). Links already in the notes win.
- * Otherwise a workout goes to a session on the same date, the closest to its target distance
- * (or duration) first, with a penalty when its laps disagree with the session type. A workout
+ * Pairs activities with planned sessions (TSK-009). Links already in the notes win.
+ * Otherwise an activity goes to a session on the same date, the closest to its target distance
+ * (or duration) first, with a penalty when its laps disagree with the session type. An activity
  * the user unlinked stays out.
  */
-export function matchWorkouts(input: MatchInput): MatchResult {
+export function matchActivities(input: MatchInput): MatchResult {
   const { planIds, today } = input;
   const sessions = [...input.sessions].sort(byDateThenPath);
-  const workouts = [...input.workouts].sort(byDateThenPath);
+  const activities = [...input.activities].sort(byDateThenPath);
   const links = linkReader(input);
   const inPlan = sessions.filter(([, s]) => planIds.has(s.plan));
 
-  const pairs = new Map<string, { workout: string; explicit: boolean }>();
+  const pairs = new Map<string, { activity: string; explicit: boolean }>();
   const held = new Set<string>();
   const claimed = new Set<string>();
 
   for (const [path, session] of sessions) {
     // A session the user skipped on purpose stays out of matching.
     if (session.skipped_by === "user") continue;
-    const link = links.workout(session.workout);
+    const link = links.activity(session.activity);
     if (link.kind === "found") {
-      pairs.set(path, { workout: link.path, explicit: true });
+      pairs.set(path, { activity: link.path, explicit: true });
       claimed.add(link.path);
     } else if (link.kind === "held") {
       held.add(path);
     }
   }
-  for (const [path, workout] of workouts) {
-    const link = links.session(workout.session);
+  for (const [path, activity] of activities) {
+    const link = links.session(activity.session);
     if (link.kind === "held") claimed.add(path);
     if (link.kind !== "found" || claimed.has(path)) continue;
-    // A workout that points at a session already paired keeps its link and stays out of matching.
+    // An activity that points at a session already paired keeps its link and stays out of matching.
     claimed.add(path);
     if (!pairs.has(link.path) && !held.has(link.path)) {
-      pairs.set(link.path, { workout: path, explicit: true });
+      pairs.set(link.path, { activity: path, explicit: true });
     }
   }
 
-  const candidates: Array<{ session: string; workout: string; cost: number }> = [];
-  const freeByDate = new Map<string, Array<Entry<WorkoutNote>>>();
-  for (const entry of workouts) {
+  const candidates: Array<{ session: string; activity: string; cost: number }> = [];
+  const freeByDate = new Map<string, Array<Entry<ActivityNote>>>();
+  for (const entry of activities) {
     if (claimed.has(entry[0]) || entry[1].unplanned_by === "user") continue;
     const day = freeByDate.get(entry[1].date);
     if (day) day.push(entry);
@@ -138,36 +137,40 @@ export function matchWorkouts(input: MatchInput): MatchResult {
   }
   for (const [sessionPath, session] of inPlan) {
     if (pairs.has(sessionPath) || held.has(sessionPath) || session.skipped_by === "user") continue;
-    for (const [workoutPath, workout] of freeByDate.get(session.date) ?? []) {
-      candidates.push({ session: sessionPath, workout: workoutPath, cost: cost(session, workout) });
+    for (const [activityPath, activity] of freeByDate.get(session.date) ?? []) {
+      candidates.push({
+        session: sessionPath,
+        activity: activityPath,
+        cost: cost(session, activity),
+      });
     }
   }
   candidates.sort(
     (a, b) =>
-      a.cost - b.cost || a.session.localeCompare(b.session) || a.workout.localeCompare(b.workout)
+      a.cost - b.cost || a.session.localeCompare(b.session) || a.activity.localeCompare(b.activity)
   );
-  for (const { session, workout } of candidates) {
-    if (pairs.has(session) || claimed.has(workout)) continue;
-    pairs.set(session, { workout, explicit: false });
-    claimed.add(workout);
+  for (const { session, activity } of candidates) {
+    if (pairs.has(session) || claimed.has(activity)) continue;
+    pairs.set(session, { activity, explicit: false });
+    claimed.add(activity);
   }
 
-  const workoutNotes = new Map(workouts);
+  const activityNotes = new Map(activities);
   const results = inPlan.map(([path, session]): SessionMatch => {
     if (session.skipped_by === "user") return { path, session, status: "skipped", explicit: false };
     const pair = pairs.get(path);
-    const workout = pair && workoutNotes.get(pair.workout);
-    if (pair && workout) {
+    const activity = pair && activityNotes.get(pair.activity);
+    if (pair && activity) {
       return {
         path,
         session,
-        status: pairedStatus(session, workout, pair.explicit),
-        workout: pair.workout,
+        status: pairedStatus(session, activity, pair.explicit),
+        activity: pair.activity,
         explicit: pair.explicit,
       };
     }
     if (held.has(path)) return { path, session, status: session.status, explicit: false };
-    const gone = links.workout(session.workout).kind === "gone";
+    const gone = links.activity(session.activity).kind === "gone";
     return { path, session, status: unmatchedStatus(session, today, gone), explicit: false };
   });
 
@@ -177,25 +180,25 @@ export function matchWorkouts(input: MatchInput): MatchResult {
     first !== undefined && last !== undefined && date >= first && date <= last;
   return {
     sessions: results,
-    unplanned: workouts
+    unplanned: activities
       .filter(([path, w]) => !claimed.has(path) && inRange(w.date))
       .map(([path]) => path)
       .sort(),
-    unclaimed: workouts
+    unclaimed: activities
       .filter(([path]) => !claimed.has(path))
       .map(([path]) => path)
       .sort(),
-    missed: results.filter((r) => r.status === "skipped" && !r.workout).map((r) => r.path),
+    missed: results.filter((r) => r.status === "skipped" && !r.activity).map((r) => r.path),
   };
 }
 
-export interface MatchPatch<K extends "session" | "workout"> {
+export interface MatchPatch<K extends "session" | "activity"> {
   readonly path: string;
   readonly kind: K;
   readonly changes: NotePatch<K>;
 }
 
-export type AnyMatchPatch = MatchPatch<"session"> | MatchPatch<"workout">;
+export type AnyMatchPatch = MatchPatch<"session"> | MatchPatch<"activity">;
 
 /**
  * Frontmatter changes that bring notes in line with a match: session status and both links.
@@ -208,29 +211,29 @@ export function matchPatches(input: MatchInput, result: MatchResult): AnyMatchPa
 
   for (const match of result.sessions) {
     const { session } = match;
-    const link = links.workout(session.workout);
+    const link = links.activity(session.activity);
     const changes: NotePatch<"session"> = {};
     if (match.status !== session.status) changes.status = match.status;
-    if (match.workout !== undefined && !pairedSession.has(match.workout)) {
-      pairedSession.set(match.workout, match.path);
+    if (match.activity !== undefined && !pairedSession.has(match.activity)) {
+      pairedSession.set(match.activity, match.path);
     }
-    if (match.workout !== undefined && (link.kind === "none" || link.kind === "gone")) {
-      changes.workout = noteLink(match.workout);
-    } else if (match.workout === undefined && link.kind === "gone") {
-      changes.workout = undefined;
+    if (match.activity !== undefined && (link.kind === "none" || link.kind === "gone")) {
+      changes.activity = noteLink(match.activity);
+    } else if (match.activity === undefined && link.kind === "gone") {
+      changes.activity = undefined;
     }
     if (Object.keys(changes).length > 0) {
       patches.push({ path: match.path, kind: "session", changes });
     }
   }
 
-  for (const [path, workout] of input.workouts) {
+  for (const [path, activity] of input.activities) {
     const wanted = pairedSession.get(path);
-    const link = links.session(workout.session);
+    const link = links.session(activity.session);
     if (wanted !== undefined && (link.kind === "none" || link.kind === "gone")) {
-      patches.push({ path, kind: "workout", changes: { session: noteLink(wanted) } });
+      patches.push({ path, kind: "activity", changes: { session: noteLink(wanted) } });
     } else if (wanted === undefined && link.kind === "gone") {
-      patches.push({ path, kind: "workout", changes: { session: undefined } });
+      patches.push({ path, kind: "activity", changes: { session: undefined } });
     }
   }
   return patches;
@@ -252,7 +255,7 @@ export async function applyMatchPatches(
   for (const patch of patches) {
     try {
       if (patch.kind === "session") await patchNote(store, patch.path, "session", patch.changes);
-      else await patchNote(store, patch.path, "workout", patch.changes);
+      else await patchNote(store, patch.path, "activity", patch.changes);
       updated++;
     } catch (error) {
       failed.push({
@@ -270,51 +273,51 @@ export async function applyMatchPatches(
  */
 function pairedStatus(
   session: SessionNote,
-  workout: WorkoutNote,
+  activity: ActivityNote,
   explicit: boolean
 ): SessionNote["status"] {
   if (explicit && (session.status === "done" || session.status === "partial")) {
     return session.status;
   }
-  const share = targetShare(session, workout);
+  const share = targetShare(session, activity);
   return share !== undefined && share < PARTIAL_SHARE ? "partial" : "done";
 }
 
 /** Share of the target the run covered: distance when the session has one, else duration. */
-function targetShare(session: SessionNote, workout: WorkoutNote): number | undefined {
-  if (session.target_distance_m) return workout.distance_m / session.target_distance_m;
-  if (session.target_duration_s) return workout.duration_s / session.target_duration_s;
+function targetShare(session: SessionNote, activity: ActivityNote): number | undefined {
+  if (session.target_distance_m) return activity.distance_m / session.target_distance_m;
+  if (session.target_duration_s) return activity.duration_s / session.target_duration_s;
   return undefined;
 }
 
 /**
- * A session without a workout: past and still planned means missed. A status set by hand
- * (done without a watch, say) stays, unless it came from a workout that is now gone.
+ * A session without an activity: past and still planned means missed. A status set by hand
+ * (done without a watch, say) stays, unless it came from an activity that is now gone.
  */
 function unmatchedStatus(
   session: SessionNote,
   today: string,
-  lostWorkout: boolean
+  lostActivity: boolean
 ): SessionNote["status"] {
-  const fromLostWorkout =
-    lostWorkout && (session.status === "done" || session.status === "partial");
-  const status = fromLostWorkout ? "planned" : session.status;
+  const fromLostActivity =
+    lostActivity && (session.status === "done" || session.status === "partial");
+  const status = fromLostActivity ? "planned" : session.status;
   return status === "planned" && session.date < today ? "skipped" : status;
 }
 
-function cost(session: SessionNote, workout: WorkoutNote): number {
-  const share = targetShare(session, workout);
+function cost(session: SessionNote, activity: ActivityNote): number {
+  const share = targetShare(session, activity);
   const distance = share === undefined ? NO_TARGET_COST : Math.abs(1 - share);
   // Without laps (GPX, or a watch that records none) the structure is unknown: no penalty.
-  if (workout.laps === undefined) return distance;
-  const intervalRun = workout.structure === "intervals";
+  if (activity.laps === undefined) return distance;
+  const intervalRun = activity.structure === "intervals";
   return intervalRun === INTERVAL_TYPES.has(session.type)
     ? distance
     : distance + TYPE_MISMATCH_COST;
 }
 
-/** Reads note links against the indexed sessions and workouts. */
-export function linkReader(input: Pick<MatchInput, "sessions" | "workouts" | "noteExists">) {
+/** Reads note links against the indexed sessions and activities. */
+export function linkReader(input: Pick<MatchInput, "sessions" | "activities" | "noteExists">) {
   const exists = input.noteExists ?? (() => true);
   const read = <N>(entries: readonly Entry<N>[]) => {
     const find = resolver(entries);
@@ -325,7 +328,7 @@ export function linkReader(input: Pick<MatchInput, "sessions" | "workouts" | "no
       return exists(linkTarget(link)) ? { kind: "held" } : { kind: "gone" };
     };
   };
-  return { session: read(input.sessions), workout: read(input.workouts) };
+  return { session: read(input.sessions), activity: read(input.activities) };
 }
 
 /** Finds the indexed note a link points to: by full path, or by file name when that is unique. */

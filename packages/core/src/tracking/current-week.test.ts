@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { plan, session, workout } from "../testing/fixtures";
-import type { PlanNote, SessionNote, WorkoutNote } from "../vault/schema";
+import { plan, session, activity } from "../testing/fixtures";
+import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 import { currentWeek } from "./current-week";
-import { activePlanIds, type Entry, type MatchInput, matchWorkouts } from "./match";
+import { activePlanIds, type Entry, type MatchInput, matchActivities } from "./match";
 
 const TODAY = "2026-12-16"; // a Wednesday; the week runs 2026-12-14 to 2026-12-20
 const plans: Entry<PlanNote>[] = [["CP/Plans/hm/HM.md", plan]];
@@ -10,22 +10,22 @@ const s = (date: string, changes: Partial<SessionNote> = {}): Entry<SessionNote>
   `CP/Plans/hm/${date}.md`,
   { ...session, date, ...changes },
 ];
-const w = (date: string, changes: Partial<WorkoutNote> = {}): Entry<WorkoutNote> => [
-  `CP/Workouts/${date}.md`,
-  { ...workout, date, ...changes },
+const w = (date: string, changes: Partial<ActivityNote> = {}): Entry<ActivityNote> => [
+  `CP/Activities/${date}.md`,
+  { ...activity, date, ...changes },
 ];
 
-function run(sessions: Entry<SessionNote>[], workouts: Entry<WorkoutNote>[], today = TODAY) {
+function run(sessions: Entry<SessionNote>[], activities: Entry<ActivityNote>[], today = TODAY) {
   const input: MatchInput = {
     sessions,
-    workouts,
+    activities,
     planIds: activePlanIds(
       plans.map(([, p]) => p),
       today
     ),
     today,
   };
-  return currentWeek(plans, input, matchWorkouts(input));
+  return currentWeek(plans, input, matchActivities(input));
 }
 
 describe("currentWeek", () => {
@@ -40,7 +40,7 @@ describe("currentWeek", () => {
       [w("2026-12-14", { distance_m: 10100 }), w("2026-12-16", { distance_m: 5000 })]
     );
     expect(week?.planPath).toBe("CP/Plans/hm/HM.md");
-    expect(week?.sessions.map((x) => [x.session.date, x.status, x.workout?.distance_m])).toEqual([
+    expect(week?.sessions.map((x) => [x.session.date, x.status, x.activity?.distance_m])).toEqual([
       ["2026-12-14", "done", 10100],
       ["2026-12-15", "skipped", undefined],
       ["2026-12-18", "planned", undefined],
@@ -49,7 +49,7 @@ describe("currentWeek", () => {
       week_start: "2026-12-14",
       planned_distance_m: 34000,
       actual_distance_m: 15100,
-      workouts: 2,
+      activities: 2,
     });
     expect(week?.unplanned).toBe(1);
   });
@@ -100,14 +100,14 @@ describe("currentWeek", () => {
         s("2026-12-15"),
         ["CP/Plans/10k/x.md", { ...session, date: "2026-12-15", plan: "10k" }],
       ],
-      workouts: [],
+      activities: [],
       planIds: activePlanIds(
         both.map(([, p]) => p),
         TODAY
       ),
       today: TODAY,
     };
-    expect(currentWeek(both, input, matchWorkouts(input))?.plan.id).toBe(plan.id);
+    expect(currentWeek(both, input, matchActivities(input))?.plan.id).toBe(plan.id);
   });
 
   it("is undefined without an active plan", () => {

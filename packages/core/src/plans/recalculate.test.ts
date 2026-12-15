@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "../i18n/translator";
-import { workout } from "../testing/fixtures";
+import { activity } from "../testing/fixtures";
 import { MemoryStore } from "../testing/memory-store";
 import type { Entry } from "../tracking/match";
 import { parseFrontmatter } from "../vault/frontmatter";
 import { NoteIndex } from "../vault/note-index";
-import type { PlanNote, SessionNote, WorkoutNote } from "../vault/schema";
+import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 import { generatePlan } from "./generate";
 import { applyRecalculation, checkFingerprints, planRecalculation } from "./recalculate";
 import { sessionFingerprint, writeGeneratedPlan } from "./write-plan";
@@ -34,10 +34,10 @@ async function setup() {
   return { store, index, plan };
 }
 
-const runs = (km: number): Entry<WorkoutNote>[] =>
+const runs = (km: number): Entry<ActivityNote>[] =>
   ["2027-02-02", "2027-02-04", "2027-02-09", "2027-02-11"].map((date) => [
-    `CP/Workouts/${date}.md`,
-    { ...workout, date, distance_m: km * 1000 },
+    `CP/Activities/${date}.md`,
+    { ...activity, date, distance_m: km * 1000 },
   ]);
 
 describe("sessionFingerprint", () => {
@@ -60,7 +60,7 @@ describe("planRecalculation", () => {
     const result = planRecalculation({
       plan,
       sessions: index.sessions(plan.id),
-      workouts: runs(4),
+      activities: runs(4),
       today: TODAY,
       vdot: 46,
     });
@@ -82,7 +82,7 @@ describe("planRecalculation", () => {
     const result = planRecalculation({
       plan: { ...plan, authored: "user" },
       sessions: index.sessions(plan.id),
-      workouts: [],
+      activities: [],
       today: TODAY,
       vdot: 46,
     });
@@ -94,7 +94,7 @@ describe("planRecalculation", () => {
     const result = planRecalculation({
       plan,
       sessions: index.sessions(plan.id),
-      workouts: [],
+      activities: [],
       today: "2027-04-08",
       vdot: 46,
     });
@@ -108,7 +108,7 @@ describe("checkFingerprints and applyRecalculation", () => {
     const first = planRecalculation({
       plan,
       sessions: index.sessions(plan.id),
-      workouts: runs(5),
+      activities: runs(5),
       today: TODAY,
       vdot: 46,
     });
@@ -120,7 +120,7 @@ describe("checkFingerprints and applyRecalculation", () => {
     if (editedNote) editedNote.body += "\nFelt heavy.";
     await store.updateFrontmatter(run[0], (fm) => {
       fm.status = "done";
-      fm.workout = "[[run]]";
+      fm.activity = "[[run]]";
     });
     await store.updateFrontmatter(user[0], (fm) => {
       fm.authored = "user";
@@ -130,7 +130,7 @@ describe("checkFingerprints and applyRecalculation", () => {
     const result = planRecalculation({
       plan,
       sessions: index.sessions(plan.id),
-      workouts: runs(5),
+      activities: runs(5),
       today: TODAY,
       vdot: 46,
     });

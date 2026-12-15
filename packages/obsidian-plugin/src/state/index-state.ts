@@ -13,7 +13,7 @@ import {
   type CurrentWeek,
   currentWeek,
   type MatchInput,
-  matchWorkouts,
+  matchActivities,
   type NoteIndex,
   type Skipped,
 } from "@clearpace/core";
@@ -25,7 +25,7 @@ export type IndexSnapshot =
       status: "ready";
       plans: number;
       sessions: number;
-      workouts: number;
+      activities: number;
       problems: readonly Skipped[];
       /** This week of the next race's plan; undefined when no plan is active. */
       week: CurrentWeek | undefined;
@@ -96,20 +96,20 @@ export class IndexState {
     // Matching here only reads: the view shows the up-to-date status before it is written.
     const input: MatchInput = {
       sessions: index.sessions(),
-      workouts: index.workouts(),
+      activities: index.activities(),
       planIds: activePlanIds(
         plans.map(([, plan]) => plan),
         today
       ),
       today,
     };
-    const match = matchWorkouts(input);
+    const match = matchActivities(input);
     const week = currentWeek(plans, input, match);
     this.set({
       status: "ready",
       plans: plans.length,
       sessions: input.sessions.length,
-      workouts: input.workouts.length,
+      activities: input.activities.length,
       problems: index.problems(),
       week,
       alerts: week ? this.alerts(week.plan.id, input, match, today) : [],
@@ -125,7 +125,7 @@ export class IndexState {
   private alerts(
     planId: string,
     input: MatchInput,
-    match: ReturnType<typeof matchWorkouts>,
+    match: ReturnType<typeof matchActivities>,
     today: string
   ): ShownAlert[] {
     const { profile, hrThresholdBpm, kept } = this.context();
@@ -140,7 +140,7 @@ export class IndexState {
       const alert = weekAlert(
         {
           match: planMatch,
-          workouts: input.workouts,
+          activities: input.activities,
           ...(paces ? { paces } : {}),
           ...(hrThresholdBpm ? { hrThresholdBpm } : {}),
           today,

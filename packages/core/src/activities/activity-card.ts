@@ -9,6 +9,8 @@ import {
 } from "../units/units";
 import type { ActivityNote, SessionNote } from "../vault/schema";
 import type { LapSummary } from "./activity";
+import { type ActivityProfile, activityProfile, type ProfileOptions } from "./activity-profile";
+import type { ActivityStreams } from "./streams";
 import { workLaps } from "./structure";
 
 /** Name of the fenced code block that shows the card at the top of an activity note. */
@@ -91,14 +93,18 @@ export interface ActivityCard {
   readonly hr?: number;
   /** Undefined without at least two laps. */
   readonly laps?: LapChart;
+  /** Charts along the run; undefined without per-second records. */
+  readonly profile?: ActivityProfile;
 }
 
 /** What a runner needs at a glance: planned against done, and the laps against the target. */
 export function activityCard(
   activity: ActivityNote,
   laps: readonly LapSummary[] | undefined,
-  session: SessionNote | undefined
+  session: SessionNote | undefined,
+  detail?: { readonly streams: ActivityStreams | undefined } & ProfileOptions
 ): ActivityCard {
+  const profile = detail?.streams ? activityProfile(detail.streams, detail) : undefined;
   const range = session ? targetRange(session) : undefined;
   const lapChart = laps
     ? chart(laps, range, session !== undefined && CONTINUOUS_TYPES.has(session.type))
@@ -112,6 +118,7 @@ export function activityCard(
       : { pace: formatPace(secondsPerKm(activity.pace_s_per_km)) }),
     ...(activity.hr_avg_bpm === undefined ? {} : { hr: activity.hr_avg_bpm }),
     ...(lapChart ? { laps: lapChart } : {}),
+    ...(profile ? { profile } : {}),
   };
 }
 

@@ -16,7 +16,28 @@ export interface FitFixture {
   /** Device clock offset in minutes, written to the activity message. */
   offsetMinutes?: number;
   laps: Array<{ distance_m: number; duration_s: number; hr_avg?: number; hr_max?: number }>;
+  /**
+   * Writes one record per second along a loop that starts and ends at this point, as a watch
+   * does; without it the file has laps and a session only.
+   */
+  records?: RecordTrack;
 }
+
+export interface RecordTrack {
+  /** Start of the loop in degrees. */
+  readonly lat: number;
+  readonly lon: number;
+  /** Altitude at the start in metres; the loop climbs and descends around it. */
+  readonly altitude_m: number;
+}
+
+const SCALE_SPEED = 1000;
+const ALTITUDE_SCALE = 5;
+const ALTITUDE_OFFSET = 500;
+const SEMICIRCLES_PER_DEGREE = 2 ** 31 / 180;
+const METRES_PER_DEGREE = 111_320;
+const HILL_AMPLITUDE_M = 15;
+const HR_WAVE_BPM = 3;
 
 const u32 = (number: number, value: number) => ({
   number,
@@ -34,6 +55,12 @@ const u8 = (number: number, value: number) => ({
   number,
   size: 1,
   baseType: FitBaseType.Uint8,
+  value,
+});
+const s32 = (number: number, value: number) => ({
+  number,
+  size: 4,
+  baseType: FitBaseType.Sint32,
   value,
 });
 const en = (number: number, value: number) => ({
@@ -81,6 +108,9 @@ export function encodeFit(fixture: FitFixture): Uint8Array {
       ],
       1
     );
+    if (fixture.records) {
+      writeRecords(encoder, fixture.records, cursor, distance, lap, totalDistance(fixture));
+    }
     cursor = end;
     distance += lap.distance_m;
     duration += lap.duration_s;
@@ -122,6 +152,50 @@ export function encodeFit(fixture: FitFixture): Uint8Array {
     3
   );
   return encoder.close();
+}
+
+const totalDistance = (fixture: FitFixture): number =>
+  fixture.laps.reduce((sum, lap) => sum + lap.distance_m, 0);
+
+/**
+ * One record a second through a lap: steady speed, heart rate around the lap's average, and a
+ * position on a circle whose circumference is the whole run, so the track ends where it began.
+ */
+function writeRecords(
+  encoder: FitEncoder,
+  track: RecordTrack,
+  lapStart: number,
+  distanceBefore: number,
+  lap: FitFixture["laps"][number],
+  runDistance: number
+): void {
+  const speed = lap.distance_m / lap.duration_s;
+  const radius = runDistance / (2 * Math.PI);
+  const metresPerLonDegree = METRES_PER_DEGREE * Math.cos((track.lat * Math.PI) / 180);
+  for (let second = 0; second < lap.duration_s; second++) {
+    const distance = distanceBefore + speed * second;
+    const angle = (distance / runDistance) * 2 * Math.PI;
+    const north = radius * (1 - Math.cos(angle));
+    const east = radius * Math.sin(angle);
+    const lat = track.lat + north / METRES_PER_DEGREE;
+    const lon = track.lon + east / metresPerLonDegree;
+    const altitude = track.altitude_m + HILL_AMPLITUDE_M * Math.sin(angle);
+    const hr =
+      lap.hr_avg === undefined ? undefined : lap.hr_avg + HR_WAVE_BPM * Math.sin(second / 30);
+    encoder.writeMessage(
+      20,
+      [
+        u32(253, lapStart + second),
+        s32(0, Math.round(lat * SEMICIRCLES_PER_DEGREE)),
+        s32(1, Math.round(lon * SEMICIRCLES_PER_DEGREE)),
+        u16(2, Math.round((altitude + ALTITUDE_OFFSET) * ALTITUDE_SCALE)),
+        u8(3, hr === undefined ? 0xff : Math.round(hr)),
+        u32(5, Math.round(distance * SCALE_DISTANCE)),
+        u16(6, Math.round(speed * SCALE_SPEED)),
+      ],
+      4
+    );
+  }
 }
 
 /** A 3-lap Garmin run in Madrid winter time (UTC+1), 7:30 local. */

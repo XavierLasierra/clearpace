@@ -4,6 +4,7 @@ import {
   isIsoDate,
   type MessageKey,
   RACE_DISTANCES,
+  ROUTE_SHAPES,
   SOURCES,
 } from "@clearpace/core";
 import {
@@ -29,6 +30,7 @@ import {
   INTENSITY_IDS,
   INTENSITY_LABEL,
   isRaceTime,
+  ROUTE_SHAPE_LABEL,
 } from "./settings";
 
 const SAVE_DELAY_MS = 800;
@@ -138,6 +140,16 @@ export class ClearPaceSettingTab extends PluginSettingTab {
         },
       },
       {
+        name: t("settings.route.name"),
+        desc: t("settings.route.desc"),
+        control: {
+          type: "dropdown",
+          key: "routeShape",
+          options: this.routeOptions(),
+          defaultValue: DEFAULT_SETTINGS.routeShape,
+        },
+      },
+      {
         type: "group",
         heading: t("settings.sources.heading"),
         items: SOURCES.flatMap((source) => this.sourceDefinitions(source)),
@@ -225,6 +237,16 @@ export class ClearPaceSettingTab extends PluginSettingTab {
           .addOptions(this.intensityOptions())
           .setValue(settings.defaultIntensity)
           .onChange((value) => void this.save("defaultIntensity", value));
+      });
+    new Setting(containerEl)
+      .setName(t("settings.route.name"))
+      .setDesc(t("settings.route.desc"))
+      .addDropdown((dropdown) => {
+        dropdown.selectEl.setAttribute("aria-label", t("settings.route.name"));
+        dropdown
+          .addOptions(this.routeOptions())
+          .setValue(settings.routeShape)
+          .onChange((value) => void this.save("routeShape", value));
       });
 
     new Setting(containerEl).setName(t("settings.sources.heading")).setHeading();
@@ -366,6 +388,11 @@ export class ClearPaceSettingTab extends PluginSettingTab {
   private intensityOptions(): Record<string, string> {
     const { t } = this.plugin;
     return Object.fromEntries(INTENSITY_IDS.map((id) => [id, t(INTENSITY_LABEL[id])]));
+  }
+
+  private routeOptions(): Record<string, string> {
+    const { t } = this.plugin;
+    return Object.fromEntries(ROUTE_SHAPES.map((shape) => [shape, t(ROUTE_SHAPE_LABEL[shape])]));
   }
 
   private distanceOptions(): Record<string, string> {

@@ -6,6 +6,7 @@ import {
   localTime,
   runtimeOffset,
 } from "./activity";
+import { type ActivityStreams, activityStreams } from "./streams";
 
 const MS_PER_MINUTE = 60_000;
 const RUNNING = "running";
@@ -28,7 +29,28 @@ function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
  * FIT activity.
  */
 export async function parseFitActivity(bytes: Uint8Array): Promise<ActivitySummary> {
-  const fit = await new FitParser({ force: true, mode: "list" }).parseAsync(toArrayBuffer(bytes));
+  return summaryOf(await readFit(bytes), bytes);
+}
+
+/**
+ * The summary and the per-second streams of a FIT activity, from one parse. Streams are
+ * undefined when the file has no records with a distance (some exports keep laps only).
+ */
+export async function parseFitDetail(
+  bytes: Uint8Array
+): Promise<{ activity: ActivitySummary; streams?: ActivityStreams }> {
+  const fit = await readFit(bytes);
+  const activity = summaryOf(fit, bytes);
+  const streams = activityStreams(fit.records ?? []);
+  return streams ? { activity, streams } : { activity };
+}
+
+type ParsedFit = Awaited<ReturnType<FitParser["parseAsync"]>>;
+
+const readFit = (bytes: Uint8Array): Promise<ParsedFit> =>
+  new FitParser({ force: true, mode: "list" }).parseAsync(toArrayBuffer(bytes));
+
+function summaryOf(fit: ParsedFit, bytes: Uint8Array): ActivitySummary {
   const session = fit.sessions?.[0];
   const startDate = session?.start_time;
   if (!session || !(startDate instanceof Date) || Number.isNaN(startDate.getTime())) {

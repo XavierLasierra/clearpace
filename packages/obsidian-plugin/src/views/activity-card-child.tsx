@@ -1,7 +1,8 @@
-import { activityCard, type LapSummary, linkReader } from "@clearpace/core";
+import { activityCard, linkReader } from "@clearpace/core";
 import { MarkdownRenderChild } from "obsidian";
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import type { FitDetail } from "@/activities/fit-reader";
 import type ClearPacePlugin from "@/main";
 import { ActivityCard } from "./ActivityCard";
 
@@ -11,7 +12,7 @@ import { ActivityCard } from "./ActivityCard";
  */
 export class ActivityCardChild extends MarkdownRenderChild {
   private root: Root | null = null;
-  private laps: readonly LapSummary[] | undefined;
+  private detail: FitDetail = {};
   private unsubscribe: () => void = () => undefined;
 
   constructor(
@@ -25,7 +26,7 @@ export class ActivityCardChild extends MarkdownRenderChild {
   onload(): void {
     this.root = createRoot(this.containerEl);
     this.unsubscribe = this.plugin.indexState.subscribe(() => void this.render());
-    void this.loadLaps();
+    void this.loadDetail();
   }
 
   onunload(): void {
@@ -34,11 +35,11 @@ export class ActivityCardChild extends MarkdownRenderChild {
     this.root = null;
   }
 
-  private async loadLaps(): Promise<void> {
+  private async loadDetail(): Promise<void> {
     const index = await this.plugin.readyIndex();
     const note = index.get(this.notePath);
     if (note?.kind === "activity") {
-      this.laps = await this.plugin.lapsReader.laps(this.notePath, note);
+      this.detail = await this.plugin.fitReader.detail(this.notePath, note);
     }
     await this.render();
   }
@@ -59,12 +60,23 @@ export class ActivityCardChild extends MarkdownRenderChild {
     }).session(note.session);
     const sessionPath = link.kind === "found" ? link.path : undefined;
     const session = sessionPath === undefined ? undefined : index.get(sessionPath);
-    const card = activityCard(note, this.laps, session?.kind === "session" ? session : undefined);
+    const { hrThresholdBpm, routeShape } = plugin.settings;
+    const card = activityCard(
+      note,
+      this.detail.laps,
+      session?.kind === "session" ? session : undefined,
+      {
+        streams: this.detail.streams,
+        route: routeShape,
+        ...(hrThresholdBpm > 0 ? { thresholdHr: hrThresholdBpm } : {}),
+      }
+    );
     this.root.render(
       <StrictMode>
         <ActivityCard
           card={card}
           t={plugin.t}
+          routeTrimmed={routeShape === "trim"}
           onOpenSession={
             sessionPath === undefined
               ? undefined

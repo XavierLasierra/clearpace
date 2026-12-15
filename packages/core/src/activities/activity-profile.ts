@@ -54,6 +54,8 @@ export interface RouteShapeView {
   readonly points: ReadonlyArray<readonly [x: number, y: number]>;
   readonly width: number;
   readonly height: number;
+  /** True when the first and last stretch are left out. */
+  readonly trimmed: boolean;
 }
 
 export interface ActivityProfile {
@@ -66,6 +68,8 @@ export interface ActivityProfile {
   readonly altitude?: Series & { readonly gain_m: number };
   readonly zones?: readonly ZoneTime[];
   readonly route?: RouteShapeView;
+  /** The file has a route but the runner turned its drawing off. */
+  readonly routeOff?: true;
 }
 
 export interface ProfileOptions {
@@ -116,6 +120,7 @@ export function activityProfile(
       : {}),
     ...(zoneTimes ? { zones: zoneTimes } : {}),
     ...(route ? { route } : {}),
+    ...(options.route === "off" && streams.route ? { routeOff: true as const } : {}),
   };
 }
 
@@ -202,5 +207,6 @@ function routeShape(
     points: kept.map((p) => [(p.east_m - minE) / size, (maxN - p.north_m) / size] as const),
     width: width / size,
     height: height / size,
+    trimmed: shape === "trim",
   };
 }

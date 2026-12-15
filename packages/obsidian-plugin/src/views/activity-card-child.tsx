@@ -76,7 +76,6 @@ export class ActivityCardChild extends MarkdownRenderChild {
         <ActivityCard
           card={card}
           t={plugin.t}
-          routeTrimmed={routeShape === "trim"}
           onOpenSession={
             sessionPath === undefined
               ? undefined

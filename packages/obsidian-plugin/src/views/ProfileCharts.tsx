@@ -11,7 +11,6 @@ interface ProfileChartsProps {
   profile: ActivityProfile;
   distance: string;
   t: Translate;
-  routeTrimmed: boolean;
 }
 
 /**
@@ -19,7 +18,7 @@ interface ProfileChartsProps {
  * scale per chart, never two), with one readout for the point under the pointer. Then time in
  * zones and the route's shape.
  */
-export function ProfileCharts({ profile, distance, t, routeTrimmed }: ProfileChartsProps) {
+export function ProfileCharts({ profile, distance, t }: ProfileChartsProps) {
   const [shown, setShown] = useState<number | undefined>(undefined);
 
   const pick = (event: PointerEvent<HTMLDivElement>) => {
@@ -39,7 +38,7 @@ export function ProfileCharts({ profile, distance, t, routeTrimmed }: ProfileCha
   const caption =
     shown === undefined ? t("card.profile.summary", { distance }) : readout(profile, shown, t);
   const cursor = shown === undefined ? undefined : (profile.at[shown] ?? 0) * WIDTH;
-  const { hr, altitude, zones, route } = profile;
+  const { hr, altitude, zones, route, routeOff } = profile;
 
   return (
     <div className="clearpace-card__profile">
@@ -90,7 +89,7 @@ export function ProfileCharts({ profile, distance, t, routeTrimmed }: ProfileCha
           {caption}
         </figcaption>
       </figure>
-      {(zones || route) && (
+      {(zones || route || routeOff) && (
         <div className="clearpace-card__extras">
           {zones && (
             <figure className="clearpace-card__zones">
@@ -124,16 +123,27 @@ export function ProfileCharts({ profile, distance, t, routeTrimmed }: ProfileCha
           )}
           {route && (
             <figure className="clearpace-card__route">
-              <figcaption className="clearpace-card__chart-label">
-                {t(routeTrimmed ? "card.route.trimmed" : "card.route")}
-              </figcaption>
-              <svg viewBox={`0 0 ${route.width} ${route.height}`} aria-hidden="true">
+              <svg
+                viewBox={`0 0 ${route.width} ${route.height}`}
+                role="img"
+                aria-label={t("card.route")}
+              >
                 <path
                   className="clearpace-card__line"
                   d={route.points.map(([x, py], i) => `${i === 0 ? "M" : "L"}${x},${py}`).join("")}
                 />
               </svg>
+              {route.trimmed && (
+                <figcaption className="clearpace-card__fine-print">
+                  {t("card.route.trimmed")}
+                </figcaption>
+              )}
             </figure>
+          )}
+          {routeOff && (
+            <p className="clearpace-card__route-off clearpace-card__fine-print">
+              {t("card.route.off")}
+            </p>
           )}
         </div>
       )}

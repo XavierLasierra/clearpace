@@ -20,12 +20,10 @@ interface ActivityCardProps {
   /** Opens the linked session; undefined for an unplanned run. */
   onOpenSession: (() => void) | undefined;
   onLink: () => void;
-  /** The route is drawn without its first and last stretch (the route setting). */
-  routeTrimmed: boolean;
 }
 
 /** Top of an activity note: planned against done, four numbers, the laps, then the run itself. */
-export function ActivityCard({ card, t, onOpenSession, onLink, routeTrimmed }: ActivityCardProps) {
+export function ActivityCard({ card, t, onOpenSession, onLink }: ActivityCardProps) {
   const { plan } = card;
   return (
     <div className="clearpace-card">
@@ -75,14 +73,7 @@ export function ActivityCard({ card, t, onOpenSession, onLink, routeTrimmed }: A
         <Metric label={t("activity.hr")} value={card.hr === undefined ? "–" : String(card.hr)} />
       </dl>
       {card.laps && <LapsChart laps={card.laps} t={t} />}
-      {card.profile && (
-        <ProfileCharts
-          profile={card.profile}
-          distance={card.distance}
-          t={t}
-          routeTrimmed={routeTrimmed}
-        />
-      )}
+      {card.profile && <ProfileCharts profile={card.profile} distance={card.distance} t={t} />}
     </div>
   );
 }

@@ -490,21 +490,24 @@
   opacity: 0.7;
 }
 
-/* Heart-rate zones: one blue ramp, light to dark as effort rises (validated ordinal ramp). */
+/*
+ * Heart-rate zones: green to red, with lightness stepping evenly so the order still reads
+ * without hue (red-green colour blindness); zone names in the table carry the identity.
+ */
 .clearpace-card {
-  --clearpace-zone-1: #84b9f3;
-  --clearpace-zone-2: #519ced;
-  --clearpace-zone-3: #257de0;
-  --clearpace-zone-4: #1b64be;
-  --clearpace-zone-5: #0f4a96;
+  --clearpace-zone-1: #5bc663;
+  --clearpace-zone-2: #8ba401;
+  --clearpace-zone-3: #a97a00;
+  --clearpace-zone-4: #b34f00;
+  --clearpace-zone-5: #a9231e;
 }
 
 .theme-dark .clearpace-card {
-  --clearpace-zone-1: #1757ac;
-  --clearpace-zone-2: #2370cd;
-  --clearpace-zone-3: #338ced;
-  --clearpace-zone-4: #6aabf1;
-  --clearpace-zone-5: #9dc8f7;
+  --clearpace-zone-1: #89f58f;
+  --clearpace-zone-2: #b3d03d;
+  --clearpace-zone-3: #d6a20a;
+  --clearpace-zone-4: #de7515;
+  --clearpace-zone-5: #da4339;
 }
 
 .clearpace-zone-1 {
@@ -649,6 +652,16 @@
   display: block;
   width: 100%;
   height: 9em;
-  margin-block-start: var(--size-2-2);
   overflow: visible;
+}
+
+.clearpace-card__fine-print {
+  margin: var(--size-2-2) 0 0;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  text-align: end;
+}
+
+.clearpace-card__route-off {
+  align-self: end;
 }

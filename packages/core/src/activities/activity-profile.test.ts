@@ -47,10 +47,13 @@ describe("activityProfile", () => {
 
   it("draws the route only when asked, and trims its ends by default", async () => {
     const streams = await streamsOf();
-    expect(activityProfile(streams, { route: "off" })?.route).toBeUndefined();
+    const off = activityProfile(streams, { route: "off" });
+    expect(off?.route).toBeUndefined();
+    expect(off?.routeOff).toBe(true);
     const full = activityProfile(streams, { route: "on" })?.route;
     const trimmed = activityProfile(streams, { route: "trim" })?.route;
-    expect(full && trimmed).toBeTruthy();
+    expect(full?.trimmed).toBe(false);
+    expect(trimmed?.trimmed).toBe(true);
     const kept = streams.route?.filter(
       (p) => p.distance_m >= ROUTE_TRIM_M && p.distance_m <= 4000 - ROUTE_TRIM_M
     );

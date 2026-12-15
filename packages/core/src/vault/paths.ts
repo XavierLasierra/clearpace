@@ -7,6 +7,7 @@ export const DEFAULT_ROOT = "ClearPace";
 
 const PLANS = "Plans";
 const ACTIVITIES = "Activities";
+const WORKOUTS = "Workouts";
 const MARKDOWN = ".md";
 const UNTITLED = "Untitled";
 
@@ -60,6 +61,12 @@ export function activityNotePath(layout: VaultLayout, date: string, title: strin
   const year = date.slice(0, 4);
   return joinPath(layout.root, ACTIVITIES, year, safeFileName(`${date} ${title}`) + MARKDOWN);
 }
+
+export const workoutsFolder = (layout: VaultLayout): string => joinPath(layout.root, WORKOUTS);
+
+/** "<root>/Workouts/6 x 800 m.md" */
+export const workoutNotePath = (layout: VaultLayout, name: string): string =>
+  joinPath(workoutsFolder(layout), safeFileName(name) + MARKDOWN);
 
 /** Appends " 2", " 3"… before the extension until `taken` says the path is free. */
 export async function uniquePath(

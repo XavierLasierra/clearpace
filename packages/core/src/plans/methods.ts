@@ -1,6 +1,7 @@
 import type { MessageKey } from "../i18n/translator";
 import { predictRaceTime, type TrainingPaces, trainingPaces } from "../paces/vdot";
 import type { PlanNote, SessionNote } from "../vault/schema";
+import { METRES_PER_KM } from "../units/units";
 
 /**
  * Training methods as three separate layers (D-003), registered through one internal registry
@@ -156,8 +157,6 @@ export const BLOCK = {
   minWeeks: { "5k": 6, "10k": 6, half: 8, marathon: 12 },
 } as const;
 
-const KM = 1000;
-
 /** Base, build, race-specific and taper blocks, with 3:1 loading and a fixed taper. */
 export const blockStructure: StructureModel = {
   kind: "structure",
@@ -170,7 +169,8 @@ export const blockStructure: StructureModel = {
     // A cap of one long run a day keeps an even split under the long-run limit.
     const cap = Math.max(
       weeklyVolume_m,
-      Math.min(BLOCK.peakCap_km[raceDistance], runningDays * LONG_RUN_CAP_KM[raceDistance]) * KM
+      Math.min(BLOCK.peakCap_km[raceDistance], runningDays * LONG_RUN_CAP_KM[raceDistance]) *
+        METRES_PER_KM
     );
     const baseWeeks = Math.max(1, Math.round(build * BLOCK.baseShare));
     const buildWeeks = Math.max(1, Math.round(build * BLOCK.buildShare));

@@ -1,17 +1,18 @@
 import {
-  formatPace,
+  formatPaceRange,
   isIsoDate,
-  paceRange,
+  isPaceRangeText,
+  METRES_PER_KM,
+  parseKm,
+  parsePaceRange,
   type SessionChanges,
   type SessionNote,
-  secondsPerKm,
+  type SessionSlot,
+  sessionPaceRange,
+  workoutView,
 } from "@clearpace/core";
 import { type App, Modal, Setting } from "obsidian";
 import type ClearPacePlugin from "@/main";
-
-const KM = 1000;
-const DECIMAL = /^\d+([.,]\d+)?$/;
-const PACE_TEXT = /^\s*\d{1,2}:[0-5]\d(\s*[-–]\s*\d{1,2}:[0-5]\d)?\s*$/;
 
 export interface SessionEditResult {
   readonly changes: SessionChanges;
@@ -25,6 +26,7 @@ export class SessionEditModal extends Modal {
   private distance: string;
   private pace: string;
   private skipped: boolean;
+  private slot: SessionSlot | "";
   private swapWith = "";
 
   constructor(
@@ -33,14 +35,19 @@ export class SessionEditModal extends Modal {
     private readonly session: SessionNote,
     /** Other sessions of the plan that can swap with this one: [path, label]. */
     private readonly swapOptions: ReadonlyArray<readonly [string, string]>,
-    private readonly onSubmit: (result: SessionEditResult) => Promise<string | undefined>
+    private readonly onSubmit: (result: SessionEditResult) => Promise<string | undefined>,
+    /** Opens the workout builder for this session. */
+    private readonly onEditWorkout: () => void
   ) {
     super(app);
     this.date = session.date;
     this.distance =
-      session.target_distance_m === undefined ? "" : String(session.target_distance_m / KM);
-    this.pace = formatPaceRange(session);
+      session.target_distance_m === undefined
+        ? ""
+        : String(session.target_distance_m / METRES_PER_KM);
+    this.pace = paceText(session);
     this.skipped = session.status === "skipped";
+    this.slot = session.slot ?? "";
   }
 
   onOpen(): void {
@@ -66,24 +73,57 @@ export class SessionEditModal extends Modal {
         });
       }
     }
-    new Setting(contentEl)
-      .setName(t("session-edit.distance"))
-      .setDesc(t("session-edit.distance-desc"))
-      .addText((text) => {
-        text.inputEl.inputMode = "decimal";
-        text.inputEl.setAttribute("aria-label", t("session-edit.distance"));
-        text.setValue(this.distance).onChange((value) => (this.distance = value.trim()));
-      });
-    new Setting(contentEl)
-      .setName(t("session-edit.pace"))
-      .setDesc(t("session-edit.pace-desc"))
-      .addText((text) => {
-        text.inputEl.setAttribute("aria-label", t("session-edit.pace"));
-        text
-          .setPlaceholder("4:30-4:40")
-          .setValue(this.pace)
-          .onChange((v) => (this.pace = v));
-      });
+    // Strength is measured in time: distance and pace do not apply.
+    if (this.session.type !== "strength") {
+      const { steps } = this.session;
+      new Setting(contentEl)
+        .setName(t("session.workout"))
+        .setDesc(
+          steps
+            ? workoutView(steps, sessionPaceRange(this.session), t).total
+            : t("session-card.no-workout")
+        )
+        .addButton((button) =>
+          button
+            .setButtonText(t(steps ? "session-card.edit-workout" : "session-card.add-workout"))
+            .onClick(() => {
+              this.close();
+              this.onEditWorkout();
+            })
+        );
+    }
+    // With steps, the steps set the distance: one place to change it.
+    if (this.session.type !== "strength" && !this.session.steps) {
+      new Setting(contentEl)
+        .setName(t("session-edit.distance"))
+        .setDesc(t("session-edit.distance-desc"))
+        .addText((text) => {
+          text.inputEl.inputMode = "decimal";
+          text.inputEl.setAttribute("aria-label", t("session-edit.distance"));
+          text.setValue(this.distance).onChange((value) => (this.distance = value.trim()));
+        });
+    }
+    if (this.session.type !== "strength") {
+      new Setting(contentEl)
+        .setName(t("session-edit.pace"))
+        .setDesc(t("session-edit.pace-desc"))
+        .addText((text) => {
+          text.inputEl.setAttribute("aria-label", t("session-edit.pace"));
+          text
+            .setPlaceholder("4:30-4:40")
+            .setValue(this.pace)
+            .onChange((v) => (this.pace = v));
+        });
+    }
+    new Setting(contentEl).setName(t("session-edit.slot")).addDropdown((dropdown) => {
+      dropdown.selectEl.setAttribute("aria-label", t("session-edit.slot"));
+      dropdown
+        .addOption("", t("slot.any"))
+        .addOption("morning", t("slot.morning"))
+        .addOption("afternoon", t("slot.afternoon"))
+        .setValue(this.slot)
+        .onChange((value) => (this.slot = value as SessionSlot | ""));
+    });
     if (!isRace) {
       new Setting(contentEl).setName(t("session-edit.skip")).addToggle((toggle) => {
         toggle.toggleEl.setAttribute("aria-label", t("session-edit.skip"));
@@ -120,20 +160,20 @@ export class SessionEditModal extends Modal {
     if (this.swapWith !== "" && this.date !== this.session.date) {
       return t("session-edit.error.swap-and-date");
     }
-    if (this.distance !== "" && !DECIMAL.test(this.distance))
+    if (this.distance !== "" && parseKm(this.distance) === undefined)
       return t("session-edit.error.distance");
-    if (this.pace.trim() !== "" && !PACE_TEXT.test(this.pace)) return t("session-edit.error.pace");
-    const range = this.pace.trim() === "" ? undefined : paceRange(this.pace);
+    if (this.pace.trim() !== "" && !isPaceRangeText(this.pace)) return t("session-edit.error.pace");
+    const range = this.pace.trim() === "" ? undefined : parsePaceRange(this.pace);
     const s = this.session;
     const changes: { -readonly [K in keyof SessionChanges]: SessionChanges[K] } = {};
     if (this.swapWith === "" && this.date !== s.date) changes.date = this.date;
-    const distance =
-      this.distance === "" ? undefined : Math.round(Number(this.distance.replace(",", ".")) * KM);
+    const distance = this.distance === "" ? undefined : parseKm(this.distance);
     if (distance !== undefined && distance !== s.target_distance_m)
       changes.target_distance_m = distance;
-    if (this.pace !== formatPaceRange(s)) {
-      changes.pace_s_per_km = range ? ([range.min, range.max] as const) : null;
+    if (this.pace !== paceText(s)) {
+      changes.pace_s_per_km = range ?? null;
     }
+    if (this.slot !== (s.slot ?? "")) changes.slot = this.slot === "" ? null : this.slot;
     if ((s.status === "skipped") !== this.skipped)
       changes.status = this.skipped ? "skipped" : "planned";
     return {
@@ -147,9 +187,8 @@ export class SessionEditModal extends Modal {
   }
 }
 
-function formatPaceRange(session: SessionNote): string {
-  const { target_pace_min_s_per_km: min, target_pace_max_s_per_km: max } = session;
-  if (min === undefined || max === undefined) return "";
-  const pace = (s: number) => formatPace(secondsPerKm(s)).replace(" /km", "");
-  return min === max ? pace(min) : `${pace(min)}-${pace(max)}`;
+/** The form's pace text: "4:10–4:20" without the unit, or empty without a target. */
+function paceText(session: SessionNote): string {
+  const range = sessionPaceRange(session);
+  return range ? formatPaceRange(range, { unit: false }) : "";
 }

@@ -1,6 +1,6 @@
-import type { SessionNote, ActivityNote } from "../vault/schema";
+import { type ActivityNote, isRun, isStrength, type SessionNote } from "../vault/schema";
+import { DAYS_PER_WEEK } from "./dates";
 
-const DAYS_PER_WEEK = 7;
 const ISO_DATE_LENGTH = 10;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -117,13 +117,13 @@ export function weeklyVolume(
     if (session.target_distance_m !== undefined) {
       bucket.planned_distance_m += session.target_distance_m;
     }
-    if (session.target_duration_s !== undefined) {
+    if (session.target_duration_s !== undefined && !isStrength(session)) {
       bucket.planned_duration_s += session.target_duration_s;
     }
     bucket.sessions[session.status] += 1;
   }
 
-  for (const activity of activities) {
+  for (const activity of activities.filter(isRun)) {
     const bucket = getBucket(activity.date);
     bucket.actual_distance_m += activity.distance_m;
     bucket.actual_duration_s += activity.duration_s;

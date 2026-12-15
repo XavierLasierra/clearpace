@@ -1,18 +1,11 @@
-import {
-  type ActivityFile,
-  importActivityFiles,
-  type ImportOutcome,
-  joinPath,
-} from "@clearpace/core";
-import { debounce, Notice, Platform, type TAbstractFile, TFile } from "obsidian";
-import { VaultStore } from "@/adapters/vault-store";
+import { type ActivityFile, importActivityFiles, type ImportOutcome } from "@clearpace/core";
+import { debounce, Platform, type TAbstractFile, TFile } from "obsidian";
 import { dailyNoteOption } from "@/daily-notes";
 import type ClearPacePlugin from "@/main";
 import { importFolder, profileFrom } from "@/settings/settings";
 
 const ACTIVITY_EXTENSIONS = ["fit", "gpx", "zip"];
 const WATCH_DELAY_MS = 1500;
-const NOTICE_MS = 8000;
 
 /** Imports activity files picked by the user or dropped into the watched Import folder. */
 export class ImportService {
@@ -94,8 +87,8 @@ export class ImportService {
     const index = await plugin.readyIndex();
     const outcomes = await importActivityFiles(
       {
-        store: new VaultStore(plugin.app),
-        layout: { root: joinPath(plugin.settings.root) },
+        store: plugin.store,
+        layout: plugin.layout,
         index,
         t: plugin.t,
         keepOriginal: plugin.settings.keepOriginal,
@@ -111,7 +104,7 @@ export class ImportService {
 
   private fail(error: unknown): void {
     const reason = error instanceof Error ? error.message : String(error);
-    new Notice(this.plugin.t("import.failed", { reason }), NOTICE_MS);
+    this.plugin.notify(this.plugin.t("import.failed", { reason }), "long");
   }
 
   report(outcomes: readonly ImportOutcome[]): void {
@@ -129,6 +122,6 @@ export class ImportService {
         o.status === "failed" ? [t("import.failed-file", { file: o.file, reason: o.reason })] : []
       ),
     ];
-    new Notice(lines.join("\n"), NOTICE_MS);
+    this.plugin.notify(lines.join("\n"), "long");
   }
 }

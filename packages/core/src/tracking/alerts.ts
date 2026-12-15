@@ -2,8 +2,8 @@ import type { MessageKey, Vars } from "../i18n/translator";
 import type { TrainingPaces } from "../paces/vdot";
 import { HARD_SESSION_TYPES } from "../plans/methods";
 import { formatKm, metres } from "../units/units";
-import type { SessionNote, ActivityNote } from "../vault/schema";
-import { addDays } from "./dates";
+import { type ActivityNote, isRun, isStrength, type SessionNote } from "../vault/schema";
+import { addDays, DAYS_PER_WEEK } from "./dates";
 import type { Entry, MatchResult } from "./match";
 
 /**
@@ -63,12 +63,17 @@ export const ALERTS = {
   acwrChronicDays: 28,
 } as const;
 
-const DAYS_PER_WEEK = 7;
 const EASY_TYPES: ReadonlySet<SessionNote["type"]> = new Set(["easy", "recovery", "long"]);
 const RATIO_DIGITS = 100;
 
 /** The alert for the week starting on `weekStart` (a Monday), from the notes as they are. */
-export function weekAlert(input: AlertInput, weekStart: string): WeekAlert {
+export function weekAlert(all: AlertInput, weekStart: string): WeekAlert {
+  // Alerts read running only: strength never counts toward distance, load or missed runs.
+  const input: AlertInput = {
+    ...all,
+    activities: all.activities.filter(([, a]) => isRun(a)),
+    match: { ...all.match, sessions: all.match.sessions.filter((m) => !isStrength(m.session)) },
+  };
   const end = addDays(weekStart, DAYS_PER_WEEK);
   const previousStart = addDays(weekStart, -DAYS_PER_WEEK);
   const inRange = (from: string, to: string) => (date: string) => date >= from && date < to;

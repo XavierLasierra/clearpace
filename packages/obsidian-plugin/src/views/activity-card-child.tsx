@@ -1,59 +1,32 @@
-import { activityCard, linkReader } from "@clearpace/core";
-import { MarkdownRenderChild } from "obsidian";
-import { StrictMode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { activityCard, linkReader, type NoteIndex } from "@clearpace/core";
+import type { ReactNode } from "react";
 import type { FitDetail } from "@/activities/fit-reader";
-import type ClearPacePlugin from "@/main";
+import { IndexBlock } from "@/react/mount";
 import { ActivityCard } from "./ActivityCard";
 
-/**
- * Draws the card where an activity note has its `clearpace-activity` block, and redraws it
- * when the index changes, so linking or unlinking shows at once.
- */
-export class ActivityCardChild extends MarkdownRenderChild {
-  private root: Root | null = null;
+/** Draws the card where an activity note has its `clearpace-activity` block. */
+export class ActivityCardChild extends IndexBlock {
   private detail: FitDetail = {};
-  private unsubscribe: () => void = () => undefined;
-
-  constructor(
-    containerEl: HTMLElement,
-    private readonly plugin: ClearPacePlugin,
-    private readonly notePath: string
-  ) {
-    super(containerEl);
-  }
 
   onload(): void {
-    this.root = createRoot(this.containerEl);
-    this.unsubscribe = this.plugin.indexState.subscribe(() => void this.render());
+    super.onload();
     void this.loadDetail();
   }
 
-  onunload(): void {
-    this.unsubscribe();
-    this.root?.unmount();
-    this.root = null;
-  }
-
+  /** Laps and per-second records come from the FIT file, read once, then the card redraws. */
   private async loadDetail(): Promise<void> {
     const index = await this.plugin.readyIndex();
     const note = index.get(this.notePath);
-    if (note?.kind === "activity") {
-      this.detail = await this.plugin.fitReader.detail(this.notePath, note);
-    }
-    await this.render();
+    if (note?.kind !== "activity") return;
+    this.detail = await this.plugin.fitReader.detail(this.notePath, note);
+    await this.update();
   }
 
-  private async render(): Promise<void> {
-    const { plugin } = this;
-    const index = await plugin.readyIndex();
-    const note = index.get(this.notePath);
-    if (!this.root) return;
-    if (note?.kind !== "activity") {
-      // Copied into another note, or the note is invalid: the training view lists why.
-      this.root.render(null);
-      return;
-    }
+  protected content(index: NoteIndex): ReactNode {
+    const { plugin, notePath } = this;
+    const note = index.get(notePath);
+    // Copied into another note, or the note is invalid: the training view lists why.
+    if (note?.kind !== "activity") return null;
     const link = linkReader({
       sessions: index.sessions(),
       activities: index.activities(),
@@ -71,19 +44,17 @@ export class ActivityCardChild extends MarkdownRenderChild {
         ...(hrThresholdBpm > 0 ? { thresholdHr: hrThresholdBpm } : {}),
       }
     );
-    this.root.render(
-      <StrictMode>
-        <ActivityCard
-          card={card}
-          t={plugin.t}
-          onOpenSession={
-            sessionPath === undefined
-              ? undefined
-              : () => void plugin.app.workspace.openLinkText(sessionPath, this.notePath, false)
-          }
-          onLink={() => plugin.linkActivity(this.notePath)}
-        />
-      </StrictMode>
+    return (
+      <ActivityCard
+        card={card}
+        t={plugin.t}
+        onOpenSession={
+          sessionPath === undefined
+            ? undefined
+            : () => void plugin.app.workspace.openLinkText(sessionPath, notePath, false)
+        }
+        onLink={() => plugin.linkActivity(notePath)}
+      />
     );
   }
 }

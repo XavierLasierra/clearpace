@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { createTranslator } from "../i18n/translator";
 import { MemoryStore } from "../testing/memory-store";
 import { parseFrontmatter } from "../vault/frontmatter";
 import { NoteIndex } from "../vault/note-index";
 import { importPlan } from "./import-plan";
 import type { PlanRow } from "./plan-table";
 
+const t = createTranslator();
 const rows: PlanRow[] = [
   {
     line: 3,
@@ -29,7 +31,7 @@ describe("importPlan", () => {
   it("creates a user-authored plan and sessions with valid frontmatter", async () => {
     const store = new MemoryStore();
     const index = new NoteIndex(store, "CP");
-    const result = await importPlan(store, { root: "CP" }, index, details, rows);
+    const result = await importPlan(store, { root: "CP" }, index, details, rows, t);
 
     expect(result).toEqual({
       planId: "half-marathon-2027",
@@ -48,14 +50,14 @@ describe("importPlan", () => {
   it("adds only new sessions when imported again", async () => {
     const store = new MemoryStore();
     const index = new NoteIndex(store, "CP");
-    await importPlan(store, { root: "CP" }, index, details, rows);
+    await importPlan(store, { root: "CP" }, index, details, rows, t);
     await index.rebuild();
 
     const more: PlanRow[] = [
       ...rows,
       { line: 5, date: "2026-12-20", type: "long", title: "Long", distance_m: 16000 },
     ];
-    const result = await importPlan(store, { root: "CP" }, index, details, more);
+    const result = await importPlan(store, { root: "CP" }, index, details, more, t);
     expect(result).toMatchObject({ created: 1, existing: 2 });
     expect([...store.notes.keys()].filter((p) => p.endsWith("Half Marathon 2027.md"))).toHaveLength(
       1
@@ -70,7 +72,8 @@ describe("importPlan", () => {
         { root: "CP" },
         new NoteIndex(store, "CP"),
         { ...details, name: "!!!" },
-        rows
+        rows,
+        t
       )
     ).rejects.toThrow(/needs a name/);
   });

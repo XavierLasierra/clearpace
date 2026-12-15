@@ -1,8 +1,10 @@
+import type { Translate } from "../i18n/translator";
 import type { NoteIndex } from "../vault/note-index";
 import { planNotePath, sessionNotePath, slugify, type VaultLayout } from "../vault/paths";
 import type { PlanNote, SessionNote } from "../vault/schema";
 import { createNote, type Store } from "../vault/store";
 import type { PlanRow } from "./plan-table";
+import { sessionBody } from "./write-plan";
 
 export interface PlanDetails {
   readonly name: string;
@@ -30,7 +32,8 @@ export async function importPlan(
   layout: VaultLayout,
   index: NoteIndex,
   details: PlanDetails,
-  rows: readonly PlanRow[]
+  rows: readonly PlanRow[],
+  t: Translate
 ): Promise<PlanImportResult> {
   const planId = slugify(details.name);
   if (planId === "") throw new Error("The plan needs a name with letters or numbers.");
@@ -69,6 +72,7 @@ export async function importPlan(
       date: row.date,
       type: row.type,
       title: row.title,
+      ...(row.slot === undefined ? {} : { slot: row.slot }),
       ...(row.distance_m === undefined ? {} : { target_distance_m: row.distance_m }),
       ...(row.duration_s === undefined ? {} : { target_duration_s: row.duration_s }),
       ...(row.pace_min_s_per_km === undefined
@@ -80,7 +84,12 @@ export async function importPlan(
       authored: "user",
       status: "planned",
     };
-    await createNote(store, sessionNotePath(layout, planId, row.date, row.title), session, "");
+    await createNote(
+      store,
+      sessionNotePath(layout, planId, row.date, row.title),
+      session,
+      sessionBody("", t)
+    );
     known.add(key);
     created++;
   }

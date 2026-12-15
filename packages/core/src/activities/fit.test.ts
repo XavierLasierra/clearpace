@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { encodeFit, garminRun, MANUFACTURER, SPORT } from "../testing/fit-fixture";
+import { encodeFit, garminRun, garminStrength, MANUFACTURER, SPORT } from "../testing/fit-fixture";
 import { parseFitActivity } from "./fit";
 
 describe("parseFitActivity", () => {
   it("reads a Garmin run with local time, laps and heart rate", async () => {
     const run = await parseFitActivity(garminRun());
     expect(run).toMatchObject({
-      isRun: true,
+      type: "run",
       sport: "running",
       start: "2026-12-15T07:30:00+01:00",
       date: "2026-12-15",
@@ -54,10 +54,22 @@ describe("parseFitActivity", () => {
         laps: [{ distance_m: 20000, duration_s: 2400 }],
       })
     );
-    expect(ride).toMatchObject({ isRun: false, sport: "cycling" });
+    expect(ride).toMatchObject({ type: undefined, sport: "cycling" });
   });
 
   it("rejects bytes that are not a FIT activity", async () => {
     await expect(parseFitActivity(new Uint8Array([1, 2, 3]))).rejects.toBeDefined();
+  });
+
+  it("reads a strength workout as strength, with time and heart rate but no distance or laps", async () => {
+    const lift = await parseFitActivity(garminStrength());
+    expect(lift).toMatchObject({
+      type: "strength",
+      sport: "training",
+      start: "2026-12-15T18:00:00+01:00",
+      distance_m: 0,
+      duration_s: 2400,
+      laps: [],
+    });
   });
 });

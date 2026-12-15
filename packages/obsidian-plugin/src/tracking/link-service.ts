@@ -9,12 +9,11 @@ import {
   type SessionNote,
   unlinkPatches,
 } from "@clearpace/core";
-import { type App, moment, Notice, SuggestModal } from "obsidian";
-import { VaultStore } from "@/adapters/vault-store";
+import { type App, moment, SuggestModal } from "obsidian";
 import { localToday } from "@/local-date";
 import type ClearPacePlugin from "@/main";
+import { showDate } from "@/date-format";
 
-const NOTICE_MS = 6000;
 /** Sessions this many days either side of the run are offered. */
 const LINK_WINDOW_DAYS = 7;
 
@@ -47,7 +46,7 @@ export class LinkService {
       .filter(([, s]) => plans.has(s.plan) && s.date >= from && s.date <= to)
       .sort(([pa, a], [pb, b]) => distance(a.date) - distance(b.date) || pa.localeCompare(pb));
     if (options.length === 0) {
-      new Notice(plugin.t("link.no-sessions"), NOTICE_MS);
+      plugin.notify(plugin.t("link.no-sessions"));
       return;
     }
     new SessionSuggestModal(
@@ -65,13 +64,12 @@ export class LinkService {
 
   private async apply(patches: () => AnyMatchPatch[]): Promise<void> {
     const { plugin } = this;
-    const result = await applyMatchPatches(new VaultStore(plugin.app), patches());
+    const result = await applyMatchPatches(plugin.store, patches());
     const failure = result.failed[0];
-    new Notice(
+    plugin.notify(
       failure === undefined
         ? plugin.t("link.saved")
-        : plugin.t("match.failed-note", { path: failure.path, reason: failure.reason }),
-      NOTICE_MS
+        : plugin.t("match.failed-note", { path: failure.path, reason: failure.reason })
     );
     plugin.matcher.schedule();
   }
@@ -104,7 +102,7 @@ class SessionSuggestModal extends SuggestModal<Option> {
   }
 
   private label(session: SessionNote): string {
-    return `${moment(session.date).format("ddd D MMM")} · ${session.title} (${this.plugin.t(
+    return `${showDate(session.date, "weekdayDayMonth")} · ${session.title} (${this.plugin.t(
       `session-type.${session.type}`
     )})`;
   }

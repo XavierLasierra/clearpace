@@ -77,6 +77,39 @@ describe("planRecalculation", () => {
     expect(candidates.every(([, s]) => s.date >= generated.startDate)).toBe(true);
   });
 
+  it("keeps the strength sessions a week of the plan", async () => {
+    const generated = generatePlan({
+      name: "Strong 10K",
+      raceDistance: "10k",
+      raceDate: "2027-04-11",
+      startDate: "2027-02-01",
+      vdot: 45,
+      weeklyVolume_m: 25_000,
+      runningDays: 4,
+      hardPerWeek: 1,
+      strengthPerWeek: 2,
+      intensity: "pyramidal",
+    });
+    const store = new MemoryStore();
+    const index = new NoteIndex(store, ROOT);
+    await writeGeneratedPlan(store, { root: ROOT }, index, generated, t);
+    await index.rebuild();
+    const plan = index.plans()[0]?.[1] as PlanNote;
+    const strength = index.sessions(plan.id).filter(([, s]) => s.type === "strength");
+    expect(strength[0]?.[1]).toMatchObject({ target_duration_s: 2400 });
+    expect(strength[0]?.[1].target_distance_m).toBeUndefined();
+    const result = planRecalculation({
+      plan,
+      sessions: index.sessions(plan.id),
+      activities: runs(4),
+      today: TODAY,
+      vdot: 46,
+    });
+    if (!result.ok) throw new Error(result.issues.map((i) => i.key).join());
+    expect(result.value.generated.input.strengthPerWeek).toBe(2);
+    expect(result.value.generated.input.runningDays).toBe(4);
+  });
+
   it("refuses a plan that was not generated", async () => {
     const { index, plan } = await setup();
     const result = planRecalculation({

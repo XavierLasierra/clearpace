@@ -1,7 +1,7 @@
 import type { ActivityCard as Card, LapChart, PaceVerdict, Translate } from "@clearpace/core";
 import { useState } from "react";
 import { ProfileCharts } from "./ProfileCharts";
-import { STATUS_LABEL } from "./WeekSummary";
+import { StatusChip } from "./rows";
 
 const VERDICT_LABEL = {
   "on-target": "card.pace.on-target",
@@ -34,13 +34,13 @@ export function ActivityCard({ card, t, onOpenSession, onLink }: ActivityCardPro
             <button type="button" className="clearpace-link" onClick={onOpenSession}>
               {plan.title}
             </button>
-            <span className={`clearpace-status clearpace-status--${plan.status}`}>
-              {t(STATUS_LABEL[plan.status])}
-            </span>
+            <StatusChip status={plan.status} />
           </>
         ) : (
           <>
-            <span className="clearpace-card__label">{t("card.unplanned")}</span>
+            <span className="clearpace-card__label">
+              {t(card.strength ? "card.unplanned-strength" : "card.unplanned")}
+            </span>
             <button type="button" className="clearpace-link" onClick={onLink}>
               {t("card.link")}
             </button>
@@ -48,28 +48,34 @@ export function ActivityCard({ card, t, onOpenSession, onLink }: ActivityCardPro
         )}
       </div>
       <dl className="clearpace-card__metrics">
-        <Metric
-          label={t("activity.distance")}
-          value={card.distance}
-          {...(plan?.targetDistance ? { note: t("card.of", { target: plan.targetDistance }) } : {})}
-        />
+        {!card.strength && (
+          <Metric
+            label={t("activity.distance")}
+            value={card.distance}
+            {...(plan?.targetDistance
+              ? { note: t("card.of", { target: plan.targetDistance }) }
+              : {})}
+          />
+        )}
         <Metric
           label={t("activity.time")}
           value={card.time}
           {...(plan?.targetTime ? { note: t("card.of", { target: plan.targetTime }) } : {})}
         />
-        <Metric
-          label={t("activity.pace")}
-          value={card.pace ?? "–"}
-          {...(plan?.targetPace
-            ? {
-                note: plan.paceVerdict
-                  ? t(VERDICT_LABEL[plan.paceVerdict])
-                  : t("card.target", { pace: plan.targetPace }),
-                ...(plan.paceVerdict ? { tone: plan.paceVerdict } : {}),
-              }
-            : {})}
-        />
+        {!card.strength && (
+          <Metric
+            label={t("activity.pace")}
+            value={card.pace ?? "–"}
+            {...(plan?.targetPace
+              ? {
+                  note: plan.paceVerdict
+                    ? t(VERDICT_LABEL[plan.paceVerdict])
+                    : t("card.target", { pace: plan.targetPace }),
+                  ...(plan.paceVerdict ? { tone: plan.paceVerdict } : {}),
+                }
+              : {})}
+          />
+        )}
         <Metric label={t("activity.hr")} value={card.hr === undefined ? "–" : String(card.hr)} />
       </dl>
       {card.laps && <LapsChart laps={card.laps} t={t} />}

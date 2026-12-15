@@ -2,9 +2,13 @@ import {
   ACTIVITY_CARD_BLOCK,
   createTranslator,
   dictionaryFor,
+  joinPath,
   NoteIndex,
+  SESSION_CARD,
+  WORKOUT_CARD,
   sourceById,
   type Translate,
+  type VaultLayout,
 } from "@clearpace/core";
 import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from "obsidian";
 import { addMissingCards } from "@/activities/card-backfill";
@@ -16,6 +20,8 @@ import { NewPlanService } from "@/plans/new-plan-service";
 import { PlanImportService } from "@/plans/plan-import-service";
 import { RecalculateService } from "@/plans/recalculate-service";
 import { SessionEditService } from "@/plans/session-edit-service";
+import { WorkoutService } from "@/plans/workout-service";
+import type { ViewActions } from "@/react/view-context";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { ConnectModal } from "@/sources/connect-modal";
 import { SourceService } from "@/sources/source-service";
@@ -25,9 +31,13 @@ import { LinkService } from "@/tracking/link-service";
 import { MatchService } from "@/tracking/match-service";
 import { WeeklyReviewService } from "@/tracking/weekly-review-service";
 import { ActivityCardChild } from "@/views/activity-card-child";
+import { SessionCardChild } from "@/views/session-card-child";
+import { WorkoutCardChild } from "@/views/workout-card-child";
 import { TrainingView, VIEW_ICON, VIEW_TYPE_TRAINING } from "@/views/training-view";
 
 const DAY_CHECK_MS = 60_000;
+/** Short for a confirmation, long for a summary or an error worth reading. */
+const NOTICE_MS = { short: 6000, long: 10_000 } as const;
 
 export default class ClearPacePlugin extends Plugin {
   settings: ClearPaceSettings = readSettings(undefined);
@@ -37,6 +47,8 @@ export default class ClearPacePlugin extends Plugin {
     ...(this.settings.hrThresholdBpm > 0 ? { hrThresholdBpm: this.settings.hrThresholdBpm } : {}),
     kept: this.settings.keptAlerts,
   }));
+  /** The core Store over this vault; stateless, so one serves every caller. */
+  readonly store = new VaultStore(this.app);
   readonly importer = new ImportService(this);
   readonly sources = new SourceService(this);
   readonly matcher = new MatchService(this);
@@ -45,6 +57,7 @@ export default class ClearPacePlugin extends Plugin {
   private readonly planImport = new PlanImportService(this);
   private readonly newPlan = new NewPlanService(this);
   private readonly sessionEdit = new SessionEditService(this);
+  readonly workouts = new WorkoutService(this);
   private readonly recalc = new RecalculateService(this);
   private readonly weeklyReview = new WeeklyReviewService(this);
   private index: NoteIndex | null = null;
@@ -60,6 +73,12 @@ export default class ClearPacePlugin extends Plugin {
     this.registerMarkdownCodeBlockProcessor(ACTIVITY_CARD_BLOCK, (_source, el, ctx) => {
       ctx.addChild(new ActivityCardChild(el, this, ctx.sourcePath));
     });
+    this.registerMarkdownCodeBlockProcessor(SESSION_CARD.name, (_source, el, ctx) => {
+      ctx.addChild(new SessionCardChild(el, this, ctx.sourcePath));
+    });
+    this.registerMarkdownCodeBlockProcessor(WORKOUT_CARD.name, (_source, el, ctx) => {
+      ctx.addChild(new WorkoutCardChild(el, this, ctx.sourcePath));
+    });
     this.addRibbonIcon(VIEW_ICON, this.t("command.open-view"), () => void this.activateView());
     this.addCommand({
       id: "open-view",
@@ -70,6 +89,11 @@ export default class ClearPacePlugin extends Plugin {
       id: "new-plan",
       name: this.t("command.new-plan"),
       callback: () => this.openNewPlan(),
+    });
+    this.addCommand({
+      id: "new-workout",
+      name: this.t("command.new-workout"),
+      callback: () => void this.workouts.create(),
     });
     this.addCommand({
       id: "weekly-review",
@@ -171,6 +195,25 @@ export default class ClearPacePlugin extends Plugin {
     if (this.settings.root !== previousRoot) await this.rebuildIndex(false);
   }
 
+  /** Where ClearPace writes, from the current settings. */
+  get layout(): VaultLayout {
+    return { root: joinPath(this.settings.root) };
+  }
+
+  /** What views need from the plugin; links resolve from `sourcePath`. */
+  viewActions(sourcePath = ""): ViewActions {
+    return {
+      t: this.t,
+      open: (path) => void this.app.workspace.openLinkText(path, sourcePath, false),
+      edit: (path) => this.editSession(path),
+      editWorkout: (path) => void this.workouts.editSession(path),
+    };
+  }
+
+  notify(message: string, length: keyof typeof NOTICE_MS = "short"): void {
+    new Notice(message, NOTICE_MS[length]);
+  }
+
   openNewPlan(): void {
     this.newPlan.open();
   }
@@ -209,7 +252,7 @@ export default class ClearPacePlugin extends Plugin {
   }
 
   private async rebuildIndex(notify: boolean): Promise<void> {
-    const index = new NoteIndex(new VaultStore(this.app), this.settings.root);
+    const index = new NoteIndex(this.store, this.settings.root);
     this.index = index;
     this.indexBuild = index.rebuild().then(() => index);
     this.indexReady = false;
@@ -219,7 +262,7 @@ export default class ClearPacePlugin extends Plugin {
       if (this.index !== index) return; // a newer rebuild started meanwhile
       this.indexReady = true;
       this.indexState.ready(index);
-      if (notify) new Notice(this.t("notice.index-rebuilt", { count: index.size }));
+      if (notify) this.notify(this.t("notice.index-rebuilt", { count: index.size }));
     } catch (error) {
       if (this.index === index) this.indexState.failed(error);
     }

@@ -1,7 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "../i18n/translator";
-import { encodeFit, garminRun, MANUFACTURER, SPORT } from "../testing/fit-fixture";
+import { encodeFit, garminRun, garminStrength, MANUFACTURER, SPORT } from "../testing/fit-fixture";
 import { MemoryStore } from "../testing/memory-store";
 import { NoteIndex } from "../vault/note-index";
 import { parseFrontmatter } from "../vault/frontmatter";
@@ -73,6 +73,23 @@ describe("importActivityFiles", () => {
     const without = context();
     await importActivityFiles(without, [{ name: "run.fit", bytes: garminRun() }]);
     expect([...without.store.notes.values()][0]?.frontmatter).not.toHaveProperty("load");
+  });
+
+  it("imports a strength workout as a strength note without load or laps", async () => {
+    const ctx = { ...context(), profile: { hr_rest_bpm: 50, hr_threshold_bpm: 170 } };
+    const [outcome] = await importActivityFiles(ctx, [
+      { name: "lift.fit", bytes: garminStrength() },
+    ]);
+    const path = "CP/Activities/2026/2026-12-15 Strength 40 min.md";
+    expect(outcome).toEqual({ status: "imported", file: "lift.fit", path });
+    const note = ctx.store.notes.get(path);
+    expect(parseFrontmatter(note?.frontmatter)).toMatchObject({
+      ok: true,
+      note: { kind: "activity", sport: "strength", distance_m: 0, duration_s: 2400 },
+    });
+    expect(note?.frontmatter).not.toHaveProperty("load");
+    expect(note?.frontmatter).not.toHaveProperty("pace_s_per_km");
+    expect(note?.body).not.toContain("| # |");
   });
 
   it("drops the original when asked", async () => {

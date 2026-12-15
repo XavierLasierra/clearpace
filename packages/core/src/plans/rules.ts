@@ -1,4 +1,5 @@
 import type { PlanNote } from "../vault/schema";
+import { DAYS_PER_WEEK } from "../tracking/dates";
 
 /**
  * Safety rules every plan is checked against (D-011, TSK-003). Thresholds and their sources
@@ -147,8 +148,6 @@ function hardSessions({ weeks }: PlanShape): RuleFinding[] {
     return [];
   });
 }
-
-const DAYS_PER_WEEK = 7;
 
 /** Hard sessions on back-to-back days leave no easy day between them. */
 function hardSpacing({ weeks }: PlanShape): RuleFinding[] {

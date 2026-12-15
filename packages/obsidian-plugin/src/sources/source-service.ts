@@ -2,7 +2,6 @@ import {
   type ActivitySource,
   addDays,
   expiryStatus,
-  joinPath,
   SOURCES,
   SourceError,
   type SourceSettings,
@@ -10,13 +9,10 @@ import {
 } from "@clearpace/core";
 import { Notice } from "obsidian";
 import { requestHttp } from "@/adapters/request-http";
-import { VaultStore } from "@/adapters/vault-store";
 import { dailyNoteOption } from "@/daily-notes";
 import { localToday } from "@/local-date";
 import type ClearPacePlugin from "@/main";
 import { profileFrom } from "@/settings/settings";
-
-const NOTICE_MS = 10_000;
 
 /** Connects services runs come from, keeps their keys in secret storage and syncs them (D-019). */
 export class SourceService {
@@ -53,7 +49,7 @@ export class SourceService {
       ...(previous?.syncedThrough === undefined ? {} : { syncedThrough: previous.syncedThrough }),
     };
     await plugin.updateSettings({ sources: { ...plugin.settings.sources, [id]: settings } });
-    new Notice(plugin.t("connect.done", { service: plugin.t(source.name) }), NOTICE_MS);
+    plugin.notify(plugin.t("connect.done", { service: plugin.t(source.name) }), "long");
     // The form closes now; the first sync reports through its own notices.
     void this.sync(source);
   }
@@ -67,9 +63,9 @@ export class SourceService {
     await plugin.updateSettings({ sources: rest });
     const source = sourceById(id);
     if (source) {
-      new Notice(
+      plugin.notify(
         plugin.t("settings.sources.disconnected", { service: plugin.t(source.name) }),
-        NOTICE_MS
+        "long"
       );
     }
   }
@@ -79,7 +75,7 @@ export class SourceService {
       (s) => !onlyOnStartup || this.plugin.settings.sources[s.id]?.syncOnStartup === true
     );
     if (sources.length === 0) {
-      if (!onlyOnStartup) new Notice(this.plugin.t("source.none"), NOTICE_MS);
+      if (!onlyOnStartup) this.plugin.notify(this.plugin.t("source.none"), "long");
       return;
     }
     for (const source of sources) await this.sync(source);
@@ -92,9 +88,9 @@ export class SourceService {
       const status = expiryStatus(plugin.settings.sources[source.id]?.expires ?? "", localToday());
       const service = plugin.t(source.name);
       if (status.kind === "expired") {
-        new Notice(plugin.t("source.key-expired", { service }), NOTICE_MS);
+        plugin.notify(plugin.t("source.key-expired", { service }), "long");
       } else if (status.kind === "expiring") {
-        new Notice(plugin.t("source.key-expiring", { service, days: status.days }), NOTICE_MS);
+        plugin.notify(plugin.t("source.key-expiring", { service, days: status.days }), "long");
       }
     }
   }
@@ -124,7 +120,7 @@ export class SourceService {
     const { t, settings } = plugin;
     const key = this.secret(source.id);
     if (!key) {
-      new Notice(t("source.no-key", { service: t(source.name) }), NOTICE_MS);
+      plugin.notify(t("source.no-key", { service: t(source.name) }), "long");
       return;
     }
     if (this.running.has(source.id)) return;
@@ -136,8 +132,8 @@ export class SourceService {
         requestHttp,
         key,
         {
-          store: new VaultStore(plugin.app),
-          layout: { root: joinPath(settings.root) },
+          store: plugin.store,
+          layout: plugin.layout,
           index,
           t,
           keepOriginal: settings.keepOriginal,
@@ -158,7 +154,7 @@ export class SourceService {
       plugin.importer.report(result.outcomes);
       if (result.outcomes.some((o) => o.status === "imported")) plugin.matcher.schedule();
     } catch (error) {
-      new Notice(this.explain(source, error), NOTICE_MS);
+      plugin.notify(this.explain(source, error), "long");
     } finally {
       notice.hide();
       this.running.delete(source.id);

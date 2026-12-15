@@ -19,17 +19,19 @@ import {
   seconds,
   type Translate,
   vdotFromRace,
+  METRES_PER_KM,
+  SECONDS_PER_MINUTE,
+  DAYS_PER_WEEK,
+  parseKm,
 } from "@clearpace/core";
-import { moment } from "obsidian";
 import { type SyntheticEvent, useId, useMemo, useState } from "react";
+import { showDate } from "@/date-format";
 
-const KM = 1000;
-const DAYS_PER_WEEK = 7;
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const RUNNING_DAYS = range(GENERATOR.minRunningDays, GENERATOR.maxRunningDays);
 const HARD_PER_WEEK = range(0, GENERATOR.maxHardPerWeek);
-const DECIMAL = /^\d+([.,]\d+)?$/;
+const STRENGTH_PER_WEEK = range(0, GENERATOR.maxStrengthPerWeek);
 
 const PHASE: Record<GeneratedPlan["weeks"][number]["phase"], MessageKey> = {
   base: "plan.phase.base",
@@ -50,9 +52,10 @@ const SESSION_TYPE: Record<SessionType, MessageKey> = {
   fartlek: "session-type.fartlek",
   test: "session-type.test",
   race: "session-type.race",
+  strength: "session-type.strength",
 };
 
-export interface IntensityOption {
+interface IntensityOption {
   readonly id: string;
   readonly label: string;
 }
@@ -85,6 +88,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
   const [weeklyKm, setWeeklyKm] = useState("");
   const [runningDays, setRunningDays] = useState(4);
   const [hardPerWeek, setHardPerWeek] = useState(1);
+  const [strengthPerWeek, setStrengthPerWeek] = useState(0);
   const [intensity, setIntensity] = useState(defaults.intensity);
   const [goalTime, setGoalTime] = useState("");
   const [busy, setBusy] = useState(false);
@@ -108,11 +112,10 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
     raceDate,
     startDate,
     vdot,
-    weeklyVolume_m: DECIMAL.test(weeklyKm.trim())
-      ? Number(weeklyKm.trim().replace(",", ".")) * KM
-      : Number.NaN,
+    weeklyVolume_m: parseKm(weeklyKm) ?? Number.NaN,
     runningDays,
     hardPerWeek,
+    strengthPerWeek,
     intensity,
     ...(goal === undefined ? {} : { goalTime_s: goal }),
   };
@@ -260,6 +263,23 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
               </option>
             ))}
           </select>
+          <label htmlFor={field("strength")}>{t("plan-new.strength")}</label>
+          <select
+            id={field("strength")}
+            className="dropdown"
+            value={strengthPerWeek}
+            aria-describedby={field("strength-desc")}
+            onChange={(e) => setStrengthPerWeek(Number(e.target.value))}
+          >
+            {STRENGTH_PER_WEEK.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+          <p id={field("strength-desc")} className="clearpace-new-plan__hint">
+            {t("plan-new.strength-desc")}
+          </p>
           <label htmlFor={field("intensity")}>{t("settings.intensity.name")}</label>
           <select
             id={field("intensity")}
@@ -324,17 +344,18 @@ function summary(plan: GeneratedPlan, t: Translate): string {
   const race = plan.weeks.at(-1)?.sessions.at(-1);
   const raceTime =
     race?.pace_s_per_km && race.distance_m > 0
-      ? formatDuration(seconds((race.pace_s_per_km[0] * race.distance_m) / KM))
+      ? formatDuration(seconds((race.pace_s_per_km[0] * race.distance_m) / METRES_PER_KM))
       : "";
   return t("plan-new.summary", {
     weeks: plan.weeks.length,
-    start: moment(plan.startDate).format("D MMM YYYY"),
+    start: showDate(plan.startDate, "dayMonthYear"),
     peak: formatKm(metres(peak)),
     time: raceTime,
   });
 }
 
 function Preview({ plan, t }: { plan: GeneratedPlan; t: Translate }) {
+  const strength = (plan.input.strengthPerWeek ?? 0) > 0;
   return (
     <>
       <div className="clearpace-new-plan__table-wrap">
@@ -345,6 +366,7 @@ function Preview({ plan, t }: { plan: GeneratedPlan; t: Translate }) {
               <th scope="col">{t("plan-new.col.phase")}</th>
               <th scope="col">{t("plan-new.col.distance")}</th>
               <th scope="col">{t("plan-new.col.quality")}</th>
+              {strength && <th scope="col">{t("plan-new.col.strength")}</th>}
             </tr>
           </thead>
           <tbody>
@@ -353,7 +375,7 @@ function Preview({ plan, t }: { plan: GeneratedPlan; t: Translate }) {
                 <th scope="row">
                   {t("plan-new.week-of", {
                     n: i + 1,
-                    date: moment(addDays(plan.startDate, i * DAYS_PER_WEEK)).format("D MMM"),
+                    date: showDate(addDays(plan.startDate, i * DAYS_PER_WEEK), "dayMonth"),
                   })}
                 </th>
                 <td>{t(PHASE[week.phase])}</td>
@@ -364,6 +386,16 @@ function Preview({ plan, t }: { plan: GeneratedPlan; t: Translate }) {
                     .map((s) => t(SESSION_TYPE[s.type]))
                     .join(", ") || "—"}
                 </td>
+                {strength && (
+                  <td className="clearpace-num">
+                    {week.sessions
+                      .filter((s) => s.type === "strength")
+                      .map((s) =>
+                        t("rows.minutes", { minutes: (s.duration_s ?? 0) / SECONDS_PER_MINUTE })
+                      )
+                      .join(", ") || "—"}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

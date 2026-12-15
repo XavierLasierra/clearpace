@@ -47,7 +47,10 @@ describe("writeGeneratedPlan", () => {
     const race = [...store.notes.entries()].find(([, n]) => n.frontmatter?.type === "race");
     expect(race?.[0]).toBe("CP/Plans/spring-10k/2027-04-11 Race 10.0 km.md");
     expect(race?.[1].frontmatter).toMatchObject({ authored: "generated", status: "planned" });
-    expect(race?.[1].body).toMatch(/^Race day\. The predicted pace is \d:\d\d \/km/);
+    expect(race?.[1].body).toMatch(
+      /^## Workout\n\n```clearpace-session\n[^\n]*\n```\n\nRace day\. The predicted pace is \d:\d\d \/km/
+    );
+    expect(race?.[1].body.trimEnd().endsWith("## Notes")).toBe(true);
     expect(race?.[1].body).toContain(
       "How this works: [[ClearPace - Block periodization]] · [[ClearPace - Pyramidal training]] · [[ClearPace - Fitness score paces]]"
     );
@@ -66,7 +69,7 @@ describe("writeGeneratedPlan", () => {
       (date) => `Journal/${date}`
     );
     const race = [...store.notes.values()].find((n) => n.frontmatter?.type === "race");
-    expect(race?.body.trimEnd().endsWith("Day: [[Journal/2027-04-11]]")).toBe(true);
+    expect(race?.body).toContain("Day: [[Journal/2027-04-11]]\n\n## Notes");
   });
 
   it("never overwrites a plan with the same id", async () => {

@@ -7,7 +7,9 @@ import {
   seconds,
   secondsPerKm,
 } from "../units/units";
-import type { ActivityNote, SessionNote } from "../vault/schema";
+import { formatPaceRange, type PaceRange } from "../units/pace-range";
+import type { CardBlock } from "../vault/card-block";
+import { type ActivityNote, isRun, type SessionNote } from "../vault/schema";
 import type { LapSummary } from "./activity";
 import { type ActivityProfile, activityProfile, type ProfileOptions } from "./activity-profile";
 import type { ActivityStreams } from "./streams";
@@ -21,6 +23,8 @@ export const ACTIVITY_CARD_BLOCK = "clearpace-activity";
  * content; without the plugin this line says what the block is for.
  */
 export const ACTIVITY_CARD_TEXT = "ClearPace activity card";
+
+export const ACTIVITY_CARD: CardBlock = { name: ACTIVITY_CARD_BLOCK, text: ACTIVITY_CARD_TEXT };
 
 /** A pace this close to the target range still counts as on target. */
 export const PACE_TOLERANCE_S_PER_KM = 5;
@@ -95,6 +99,8 @@ export interface ActivityCard {
   readonly laps?: LapChart;
   /** Charts along the run; undefined without per-second records. */
   readonly profile?: ActivityProfile;
+  /** A strength workout: time and heart rate only, no distance, pace, laps or charts. */
+  readonly strength?: true;
 }
 
 /** What a runner needs at a glance: planned against done, and the laps against the target. */
@@ -104,8 +110,17 @@ export function activityCard(
   session: SessionNote | undefined,
   detail?: { readonly streams: ActivityStreams | undefined } & ProfileOptions
 ): ActivityCard {
+  if (!isRun(activity)) {
+    return {
+      ...(session ? { plan: cardPlan(activity, session, undefined) } : {}),
+      distance: "",
+      time: formatDuration(seconds(activity.duration_s)),
+      ...(activity.hr_avg_bpm === undefined ? {} : { hr: activity.hr_avg_bpm }),
+      strength: true,
+    };
+  }
   const profile = detail?.streams ? activityProfile(detail.streams, detail) : undefined;
-  const range = session ? targetRange(session) : undefined;
+  const range = session ? sessionPaceRange(session) : undefined;
   const lapChart = laps
     ? chart(laps, range, session !== undefined && CONTINUOUS_TYPES.has(session.type))
     : undefined;
@@ -123,7 +138,7 @@ export function activityCard(
 }
 
 /** Fastest and slowest target pace in seconds per km, when the session sets one. */
-function targetRange(session: SessionNote): readonly [number, number] | undefined {
+export function sessionPaceRange(session: SessionNote): PaceRange | undefined {
   const fast = session.target_pace_min_s_per_km ?? session.target_pace_max_s_per_km;
   const slow = session.target_pace_max_s_per_km ?? session.target_pace_min_s_per_km;
   return fast === undefined || slow === undefined ? undefined : [fast, slow];
@@ -132,7 +147,7 @@ function targetRange(session: SessionNote): readonly [number, number] | undefine
 function cardPlan(
   activity: ActivityNote,
   session: SessionNote,
-  range: readonly [number, number] | undefined
+  range: PaceRange | undefined
 ): CardPlan {
   const verdict =
     range && activity.pace_s_per_km !== undefined && CONTINUOUS_TYPES.has(session.type)
@@ -147,26 +162,20 @@ function cardPlan(
     ...(!session.target_distance_m && session.target_duration_s
       ? { targetTime: formatDuration(seconds(session.target_duration_s)) }
       : {}),
-    ...(range ? { targetPace: formatRange(range) } : {}),
+    ...(range ? { targetPace: formatPaceRange(range) } : {}),
     ...(verdict ? { paceVerdict: verdict } : {}),
   };
 }
 
-export function paceVerdict(pace: number, [fast, slow]: readonly [number, number]): PaceVerdict {
+export function paceVerdict(pace: number, [fast, slow]: PaceRange): PaceVerdict {
   if (pace < fast - PACE_TOLERANCE_S_PER_KM) return "faster";
   if (pace > slow + PACE_TOLERANCE_S_PER_KM) return "slower";
   return "on-target";
 }
 
-function formatRange([fast, slow]: readonly [number, number]): string {
-  if (Math.round(fast) === Math.round(slow)) return formatPace(secondsPerKm(fast));
-  // "4:10–4:20 /km": the unit once, after the slow end.
-  return `${formatPace(secondsPerKm(fast)).replace(" /km", "")}–${formatPace(secondsPerKm(slow))}`;
-}
-
 function chart(
   laps: readonly LapSummary[],
-  range: readonly [number, number] | undefined,
+  range: PaceRange | undefined,
   continuous: boolean
 ): LapChart | undefined {
   const timed = laps.filter((lap) => lap.distance_m > 0 && lap.duration_s > 0);

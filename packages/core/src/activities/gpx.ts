@@ -70,7 +70,7 @@ export function parseGpxActivity(gpx: string, offsetAt: OffsetAt = runtimeOffset
 
   const type = TYPE.exec(gpx)?.[1]?.toLowerCase();
   return {
-    isRun: type === undefined || RUN_TYPES.has(type),
+    type: type === undefined || RUN_TYPES.has(type) ? "run" : undefined,
     sport: type ?? "running",
     ...localTime(first.timeMs, offsetAt(first.timeMs)),
     distance_m: Math.round(distance * 10) / 10,

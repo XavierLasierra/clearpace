@@ -1,6 +1,7 @@
-import type { AlertLevel, MessageKey, Translate, WeekAlert } from "@clearpace/core";
-import { moment } from "obsidian";
+import type { AlertLevel, MessageKey, WeekAlert } from "@clearpace/core";
 import { useId } from "react";
+import { useView } from "@/react/view-context";
+import { showDate } from "@/date-format";
 
 const TITLE: Record<AlertLevel, MessageKey> = {
   low: "alert.title.low",
@@ -10,14 +11,14 @@ const TITLE: Record<AlertLevel, MessageKey> = {
 
 interface AlertCardProps {
   alert: WeekAlert & { level: AlertLevel };
-  t: Translate;
   onKeep: () => void;
   /** Present when the plan can be recalculated (a generated plan). */
   onRecalculate?: () => void;
 }
 
 /** One week's drift alert: its level, every reason, and the choice to keep the plan. */
-export function AlertCard({ alert, t, onKeep, onRecalculate }: AlertCardProps) {
+export function AlertCard({ alert, onKeep, onRecalculate }: AlertCardProps) {
+  const { t } = useView();
   const titleId = useId();
   return (
     <section
@@ -25,7 +26,7 @@ export function AlertCard({ alert, t, onKeep, onRecalculate }: AlertCardProps) {
       aria-labelledby={titleId}
     >
       <h4 id={titleId} className="clearpace-alert__title">
-        {t(TITLE[alert.level], { week: moment(alert.week_start).format("D MMM") })}
+        {t(TITLE[alert.level], { week: showDate(alert.week_start, "dayMonth") })}
       </h4>
       <ul className="clearpace-alert__reasons">
         {alert.signals.map((signal, i) => (

@@ -14,6 +14,7 @@ ClearPace makes a race plan from a few answers, with no AI (vault decisions D-00
 | Goal time              | Optional, stored in the plan note only; paces come from fitness score                                 |
 | Running days a week    | 3 to 7                                                                                                |
 | Hard sessions a week   | 0 to 2                                                                                                |
+| Strength a week        | 0 to 2, default 0                                                                                     |
 | Intensity model        | Polarized or pyramidal                                                                                |
 
 ## Methods
@@ -46,6 +47,21 @@ Weeks end on the race's weekday, so race week is always whole and the long run f
 
 A week's volume is split by weight: easy 1, quality 1.2, long run 2. No run takes more than 34% of its week. The long run is also capped at 14, 18, 22 or 32 km by distance. Distances are rounded to 100 m in a way that keeps the week's total. In race week, runs come only before the race day, and none is longer than half the long-run cap (7, 9, 11 or 16 km), so the race-week total can come out lower than planned. Quality sessions carry their pace for the fast parts only; their distance includes an easy warm-up and cool-down.
 
+Each run also gets `steps` (`packages/core/src/workouts/templates.ts`) that add up to its distance exactly. Easy, recovery, long, steady and race runs are one step at their pace. Other sessions start with a warm-up of 20% of the distance (at most 2 km) and end with a cool-down of 15% (at most 1.5 km), both at easy pace, rounded down to 100 m. In between, intervals run 1 km at interval pace with 400 m jogs, repetitions 400 m with 400 m jogs, and fartlek 500 m hard with 500 m easy, as many sets as fit; what is left over is added to the cool-down. When fewer than two sets fit, or for tempo, threshold and test runs, the middle is one block at the session's pace. A session too short for a warm-up and cool-down is one step.
+
+### Strength
+
+With **Strength sessions a week** above 0, each week gets strength sessions measured in time (`target_duration_s`), with no distance:
+
+| Phase          | Sessions                                        |
+| :------------- | :---------------------------------------------- |
+| Base and build | 40 min each                                     |
+| Race-specific  | 40 min, plus a light 25 min with two a week     |
+| Taper          | One light 20 min, on the earliest day that fits |
+| Race week      | None                                            |
+
+Days, in order of preference: the afternoon of a hard-run day (`slot: afternoon`), so the run comes first and hard days stay hard; then a rest day; then the afternoon of an easy day. Never the long-run day, and never the day before the long run or a hard session. Strength adds `strength` to the plan's `method`, links the "Strength training" method note, and changes nothing in the running weeks or the safety rules. Recalculation keeps the plan's strength sessions a week. Sources: Balsalobre-Fernández et al. 2016, Llanos-Lagos et al. 2024 and Robineau et al. 2016, cited in the method note.
+
 ## Checks
 
 - Property test: 1,000 random valid inputs, on every race weekday, a quarter of them at the volume limit for their running days. Each plan passes every safety rule in `docs/plan-rules.md` with no warning, and no week would raise the week-to-week ramp alert if run as planned.
@@ -53,7 +69,7 @@ A week's volume is split by weight: easy 1, quality 1.2, long run 2. No run take
 
 ## Method notes
 
-The first generated plan also copies six notes into `<root>/Methods/`: fitness score paces, polarized training, pyramidal training, block periodization, the safety rules in plain language, and a "not medical advice" note. Each explains the method, its rules, what the evidence says and its limits, with sources. The plan note links to all of them; each session note links to the notes of its plan's methods. A note that is already there is never overwritten, so they can be edited. They are English only for now, because their titles are the link targets. Their text is in `packages/core/src/plans/method-notes.ts`.
+The first generated plan also copies seven notes into `<root>/Methods/`: fitness score paces, polarized training, pyramidal training, block periodization, strength training, the safety rules in plain language, and a "not medical advice" note. Each explains the method, its rules, what the evidence says and its limits, with sources. The plan note links to all of them; each session note links to the notes of its plan's methods. A note that is already there is never overwritten, so they can be edited. They are English only for now, because their titles are the link targets. Their text is in `packages/core/src/plans/method-notes.ts`.
 
 ## Writing to the vault
 

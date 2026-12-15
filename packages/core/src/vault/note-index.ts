@@ -1,5 +1,5 @@
 import { type ParseFailure, parseFrontmatter } from "./frontmatter";
-import type { ClearPaceNote, PlanNote, SessionNote, ActivityNote } from "./schema";
+import type { ActivityNote, ClearPaceNote, PlanNote, SessionNote, WorkoutNote } from "./schema";
 import type { Store } from "./store";
 
 export interface Skipped {
@@ -90,6 +90,10 @@ export class NoteIndex {
 
   activities(): Array<[string, ActivityNote]> {
     return this.ofKind("activity").sort(([, a], [, b]) => a.date.localeCompare(b.date));
+  }
+
+  workouts(): Array<[string, WorkoutNote]> {
+    return this.ofKind("workout").sort(([, a], [, b]) => a.name.localeCompare(b.name));
   }
 
   private ofKind<K extends ClearPaceNote["kind"]>(

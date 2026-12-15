@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paceRange, parseDuration, parsePlanTable, sessionType } from "./plan-table";
+import { parseDuration, parsePlanTable, sessionType } from "./plan-table";
 
 const NOTE = `# Half 2027
 
@@ -79,9 +79,7 @@ describe("helpers", () => {
     expect(sessionType("Swim")).toBeUndefined();
   });
 
-  it("parses paces and durations", () => {
-    expect(paceRange("4:10 to 4:05")).toEqual({ min: 245, max: 250 });
-    expect(paceRange("easy")).toBeUndefined();
+  it("parses durations", () => {
     expect(parseDuration("45")).toBe(2700);
     expect(parseDuration("1:27:00")).toBe(5220);
     expect(parseDuration("soon")).toBeUndefined();
@@ -89,5 +87,17 @@ describe("helpers", () => {
     expect(parseDuration("25:75")).toBeUndefined();
     expect(parseDuration("1:60:00")).toBeUndefined();
     expect(parseDuration("25:5")).toBeUndefined();
+  });
+});
+
+describe("slot column", () => {
+  it("reads AM/PM and morning/afternoon, and leaves other text as any time", () => {
+    const { rows } = parsePlanTable(`| Date | Type | Slot |
+|---|---|---|
+| 2026-12-14 | Easy | AM |
+| 2026-12-14 | Easy | afternoon |
+| 2026-12-15 | Easy | whenever |
+`);
+    expect(rows.map((r) => r.slot)).toEqual(["morning", "afternoon", undefined]);
   });
 });

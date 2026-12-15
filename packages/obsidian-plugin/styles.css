@@ -268,8 +268,8 @@
 }
 
 .clearpace-new-plan__fields .clearpace-segmented {
-  flex-wrap: wrap;
   justify-self: start;
+  max-width: 100%;
 }
 
 .clearpace-new-plan__warnings {

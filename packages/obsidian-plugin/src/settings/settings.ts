@@ -25,6 +25,11 @@ export const INTENSITY_LABEL: Record<IntensityId, MessageKey> = {
   polarized: "method.polarized",
   pyramidal: "method.pyramidal",
 };
+/** For switches, where the setting's hint explains the difference. */
+export const INTENSITY_SHORT_LABEL: Record<IntensityId, MessageKey> = {
+  polarized: "method.polarized.short",
+  pyramidal: "method.pyramidal.short",
+};
 
 export interface ClearPaceSettings {
   /** Vault folder that holds plans, sessions and activities. */

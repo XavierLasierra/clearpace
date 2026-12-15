@@ -68,6 +68,8 @@ export const en = {
   "method.vdot": "Fitness score paces (Daniels and Gilbert equations)",
   "method.polarized": "Polarized (quality at interval pace and faster)",
   "method.pyramidal": "Pyramidal (adds threshold work)",
+  "method.polarized.short": "Polarized",
+  "method.pyramidal.short": "Pyramidal",
   "method.block": "Block periodization",
   "plan.input.name": "Give the plan a name with letters or numbers.",
   "plan.input.distance": "Choose a race distance.",

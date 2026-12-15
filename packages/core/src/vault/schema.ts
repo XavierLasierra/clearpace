@@ -32,6 +32,8 @@ export const SESSION_STATUSES = ["planned", "done", "partial", "skipped"] as con
 export const AUTHORS = ["generated", "user"] as const;
 export const ACTIVITY_ORIGINS = ["fit", "gpx", "garmin"] as const;
 export const ACTIVITY_SPORTS = ["run", "strength"] as const;
+/** Days of the week, Monday first, as stored in plan notes. */
+export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 const isoDate = z.iso.date();
 const nonNegative = z.number().check(z.minimum(0));
@@ -53,6 +55,11 @@ export const planSchema = z.object({
   goal_time_s: z.optional(nonNegative),
   method: text,
   authored: z.enum(AUTHORS),
+  /** The week the runner chose: run, long-run, hard and strength days. */
+  run_days: z.optional(z.array(z.enum(WEEKDAYS))),
+  long_day: z.optional(z.enum(WEEKDAYS)),
+  hard_days: z.optional(z.array(z.enum(WEEKDAYS))),
+  strength_days: z.optional(z.array(z.enum(WEEKDAYS))),
 });
 
 export const sessionSchema = z

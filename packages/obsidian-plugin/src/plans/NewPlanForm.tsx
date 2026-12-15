@@ -1,24 +1,31 @@
 import {
   addDays,
+  checkPlan,
+  defaultWeekPattern,
   type Explanation,
   formatDuration,
   formatKm,
   type GeneratedPlan,
-  GENERATOR,
   generatePlan,
   HARD_SESSION_TYPES,
+  isIsoDate,
   type MessageKey,
   metres,
   parseDuration,
+  patternCounts,
   type PlanInput,
   planInputIssues,
+  planShape,
   RACE_DISTANCE_M,
   RACE_DISTANCES,
   type RaceDistance,
+  ruleFindingMessage,
   type SessionType,
   seconds,
   type Translate,
   vdotFromRace,
+  weekdayOf,
+  type WeekPattern,
   METRES_PER_KM,
   SECONDS_PER_MINUTE,
   DAYS_PER_WEEK,
@@ -26,12 +33,11 @@ import {
 } from "@clearpace/core";
 import { type SyntheticEvent, useId, useMemo, useState } from "react";
 import { showDate } from "@/date-format";
+import { SegmentedControl } from "@/views/controls";
+import { WeekDaysPicker } from "./WeekDaysPicker";
 
-const range = (from: number, to: number) =>
-  Array.from({ length: to - from + 1 }, (_, i) => from + i);
-const RUNNING_DAYS = range(GENERATOR.minRunningDays, GENERATOR.maxRunningDays);
-const HARD_PER_WEEK = range(0, GENERATOR.maxHardPerWeek);
-const STRENGTH_PER_WEEK = range(0, GENERATOR.maxStrengthPerWeek);
+/** The week suggested until the runner picks days: 4 runs, 1 hard, long on race weekday. */
+const SUGGESTED = { runs: 4, hard: 1 } as const;
 
 const PHASE: Record<GeneratedPlan["weeks"][number]["phase"], MessageKey> = {
   base: "plan.phase.base",
@@ -86,9 +92,8 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
   );
   const [recentTime, setRecentTime] = useState(defaults.recentTime);
   const [weeklyKm, setWeeklyKm] = useState("");
-  const [runningDays, setRunningDays] = useState(4);
-  const [hardPerWeek, setHardPerWeek] = useState(1);
-  const [strengthPerWeek, setStrengthPerWeek] = useState(0);
+  // Undefined until the runner picks a day, so the suggestion follows the race weekday.
+  const [chosenWeek, setChosenWeek] = useState<WeekPattern | undefined>();
   const [intensity, setIntensity] = useState(defaults.intensity);
   const [goalTime, setGoalTime] = useState("");
   const [busy, setBusy] = useState(false);
@@ -106,6 +111,13 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
   }, [recentDistance, recentTime]);
 
   const goal = goalTime.trim() === "" ? undefined : (parseDuration(goalTime) ?? Number.NaN);
+  const week =
+    chosenWeek ??
+    defaultWeekPattern(
+      isIsoDate(raceDate) ? weekdayOf(raceDate) : "sun",
+      SUGGESTED.runs,
+      SUGGESTED.hard
+    );
   const input: PlanInput = {
     name: name.trim(),
     raceDistance,
@@ -113,9 +125,8 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
     startDate,
     vdot,
     weeklyVolume_m: parseKm(weeklyKm) ?? Number.NaN,
-    runningDays,
-    hardPerWeek,
-    strengthPerWeek,
+    ...patternCounts(week),
+    week,
     intensity,
     ...(goal === undefined ? {} : { goalTime_s: goal }),
   };
@@ -137,6 +148,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
   };
 
   const field = (key: string) => `${id}-${key}`;
+  const distanceOptions = RACE_DISTANCES.map((d) => ({ value: d, label: t(`distance.${d}`) }));
   return (
     <form className="clearpace-new-plan" onSubmit={(e) => void submit(e)} noValidate>
       <fieldset className="clearpace-new-plan__group">
@@ -150,19 +162,13 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <label htmlFor={field("distance")}>{t("plan-import.distance")}</label>
-          <select
-            id={field("distance")}
-            className="dropdown"
+          <span>{t("plan-import.distance")}</span>
+          <SegmentedControl
+            label={t("plan-import.distance")}
+            options={distanceOptions}
             value={raceDistance}
-            onChange={(e) => setRaceDistance(e.target.value as RaceDistance)}
-          >
-            {RACE_DISTANCES.map((d) => (
-              <option key={d} value={d}>
-                {t(`distance.${d}`)}
-              </option>
-            ))}
-          </select>
+            onChange={setRaceDistance}
+          />
           <label htmlFor={field("race-date")}>{t("plan-import.race-date")}</label>
           <input
             id={field("race-date")}
@@ -195,19 +201,13 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
       <fieldset className="clearpace-new-plan__group">
         <legend>{t("plan-new.fitness")}</legend>
         <div className="clearpace-new-plan__fields">
-          <label htmlFor={field("recent-distance")}>{t("plan-new.recent-distance")}</label>
-          <select
-            id={field("recent-distance")}
-            className="dropdown"
+          <span>{t("plan-new.recent-distance")}</span>
+          <SegmentedControl
+            label={t("plan-new.recent-distance")}
+            options={distanceOptions}
             value={recentDistance}
-            onChange={(e) => setRecentDistance(e.target.value as RaceDistance)}
-          >
-            {RACE_DISTANCES.map((d) => (
-              <option key={d} value={d}>
-                {t(`distance.${d}`)}
-              </option>
-            ))}
-          </select>
+            onChange={setRecentDistance}
+          />
           <label htmlFor={field("recent-time")}>{t("plan-new.recent-time")}</label>
           <input
             id={field("recent-time")}
@@ -237,63 +237,18 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
       <fieldset className="clearpace-new-plan__group">
         <legend>{t("plan-new.week")}</legend>
         <div className="clearpace-new-plan__fields">
-          <label htmlFor={field("days")}>{t("plan-new.days")}</label>
-          <select
-            id={field("days")}
-            className="dropdown"
-            value={runningDays}
-            onChange={(e) => setRunningDays(Number(e.target.value))}
-          >
-            {RUNNING_DAYS.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-          <label htmlFor={field("hard")}>{t("plan-new.hard")}</label>
-          <select
-            id={field("hard")}
-            className="dropdown"
-            value={hardPerWeek}
-            onChange={(e) => setHardPerWeek(Number(e.target.value))}
-          >
-            {HARD_PER_WEEK.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-          <label htmlFor={field("strength")}>{t("plan-new.strength")}</label>
-          <select
-            id={field("strength")}
-            className="dropdown"
-            value={strengthPerWeek}
-            aria-describedby={field("strength-desc")}
-            onChange={(e) => setStrengthPerWeek(Number(e.target.value))}
-          >
-            {STRENGTH_PER_WEEK.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-          <p id={field("strength-desc")} className="clearpace-new-plan__hint">
-            {t("plan-new.strength-desc")}
-          </p>
-          <label htmlFor={field("intensity")}>{t("settings.intensity.name")}</label>
-          <select
-            id={field("intensity")}
-            className="dropdown"
+          <p className="clearpace-new-plan__hint">{t("plan-new.week-desc")}</p>
+          <div className="clearpace-new-plan__wide">
+            <WeekDaysPicker value={week} onChange={setChosenWeek} t={t} />
+          </div>
+          <p className="clearpace-new-plan__hint">{t("plan-new.strength-desc")}</p>
+          <span>{t("settings.intensity.name")}</span>
+          <SegmentedControl
+            label={t("settings.intensity.name")}
+            options={defaults.intensities.map((o) => ({ value: o.id, label: o.label }))}
             value={intensity}
-            aria-describedby={field("intensity-desc")}
-            onChange={(e) => setIntensity(e.target.value)}
-          >
-            {defaults.intensities.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            onChange={setIntensity}
+          />
           <p id={field("intensity-desc")} className="clearpace-new-plan__hint">
             {t("settings.intensity.desc")}
           </p>
@@ -354,10 +309,43 @@ function summary(plan: GeneratedPlan, t: Translate): string {
   });
 }
 
+/** Safety-rule findings for the plan, one per rule, at the first week it happens. */
+function Warnings({ plan, t }: { plan: GeneratedPlan; t: Translate }) {
+  const seen = new Set<string>();
+  const findings = checkPlan(planShape(plan)).filter((f) => {
+    if (seen.has(f.rule)) return false;
+    seen.add(f.rule);
+    return true;
+  });
+  if (findings.length === 0) return null;
+  return (
+    <div className="clearpace-new-plan__warnings">
+      <p>{t("plan-new.warnings")}</p>
+      <ul className="clearpace-new-plan__issues">
+        {findings.map((finding) => {
+          const { level, reason } = ruleFindingMessage(finding);
+          return (
+            <li key={finding.rule}>
+              {t("plan-new.warning", {
+                week: finding.week,
+                message: t("rule.message", {
+                  level: t(level.key, level.vars),
+                  reason: t(reason.key, reason.vars),
+                }),
+              })}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function Preview({ plan, t }: { plan: GeneratedPlan; t: Translate }) {
   const strength = (plan.input.strengthPerWeek ?? 0) > 0;
   return (
     <>
+      <Warnings plan={plan} t={t} />
       <div className="clearpace-new-plan__table-wrap">
         <table className="clearpace-new-plan__table">
           <thead>

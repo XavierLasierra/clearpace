@@ -40,6 +40,7 @@ export * from "./tracking/dates";
 export * from "./tracking/alerts";
 export * from "./plans/methods";
 export * from "./plans/generate";
+export * from "./plans/week-pattern";
 export * from "./plans/write-plan";
 export * from "./plans/recalculate";
 export * from "./plans/method-notes";

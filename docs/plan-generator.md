@@ -4,18 +4,16 @@ ClearPace makes a race plan from a few answers, with no AI (vault decisions D-00
 
 ## Input
 
-| Input                  | Allowed                                                                                               |
-| :--------------------- | :---------------------------------------------------------------------------------------------------- |
-| Race distance and date | 5K, 10K, half marathon, marathon                                                                      |
-| Start date             | The plan starts on the first day of the first whole week that ends on the race's weekday              |
-| Plan length            | At least 6 weeks (5K, 10K), 8 (half) or 12 (marathon), at most 30                                     |
-| Fitness                | Fitness score from a recent race (see `docs/plan-rules.md`), 20 to 90                                 |
-| Weekly distance now    | From 5, 8, 12 or 20 km up; at least 2 km a running day; at most running days × the long-run cap below |
-| Goal time              | Optional, stored in the plan note only; paces come from fitness score                                 |
-| Running days a week    | 3 to 7                                                                                                |
-| Hard sessions a week   | 0 to 2                                                                                                |
-| Strength a week        | 0 to 2, default 0                                                                                     |
-| Intensity model        | Polarized or pyramidal                                                                                |
+| Input                  | Allowed                                                                                                                                         |
+| :--------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Race distance and date | 5K, 10K, half marathon, marathon                                                                                                                |
+| Start date             | The plan starts on the first day of the first whole week that ends on the race's weekday                                                        |
+| Plan length            | At least 6 weeks (5K, 10K), 8 (half) or 12 (marathon), at most 30                                                                               |
+| Fitness                | Fitness score from a recent race (see `docs/plan-rules.md`), 20 to 90                                                                           |
+| Weekly distance now    | From 5, 8, 12 or 20 km up; at least 2 km a running day; at most running days × the long-run cap below                                           |
+| Goal time              | Optional, stored in the plan note only; paces come from fitness score                                                                           |
+| Your week              | Run days (3 to 7), one long-run day among them, 0 to 2 hard days among them (not the long-run day), 0 to 2 strength days (not the long-run day) |
+| Intensity model        | Polarized or pyramidal                                                                                                                          |
 
 ## Methods
 
@@ -35,7 +33,7 @@ Each layer is a method in an internal registry, so new methods plug in later (D-
 
 ## Weeks and sessions
 
-Weeks end on the race's weekday, so race week is always whole and the long run falls on the same weekday as the race. Hard sessions fall on days 2 and 4 of the week, never on consecutive days. Running days by count:
+Weeks end on the race's weekday, so race week is always whole. The runner chooses the weekdays for runs, the long run, hard sessions and strength. The plan note keeps them as `run_days`, `long_day`, `hard_days` and `strength_days`, and recalculation reuses them. Hard sessions fill the hard days in order; a hard day without a quality session that phase is an easy run. In race week, the race takes race day and the long-run day becomes an easy run. The form suggests this week, with the long run on the race's weekday and hard sessions on days 2 and 4 of the week, never on consecutive days:
 
 | Days | Run on (day 7 is the race's weekday) |
 | :--- | :----------------------------------- |
@@ -53,14 +51,14 @@ Each run also gets `steps` (`packages/core/src/workouts/templates.ts`) that add 
 
 With **Strength sessions a week** above 0, each week gets strength sessions measured in time (`target_duration_s`), with no distance:
 
-| Phase          | Sessions                                        |
-| :------------- | :---------------------------------------------- |
-| Base and build | 40 min each                                     |
-| Race-specific  | 40 min, plus a light 25 min with two a week     |
-| Taper          | One light 20 min, on the earliest day that fits |
-| Race week      | None                                            |
+| Phase          | Sessions                                       |
+| :------------- | :--------------------------------------------- |
+| Base and build | 40 min each                                    |
+| Race-specific  | 40 min, plus a light 25 min with two a week    |
+| Taper          | One light 20 min, on the earliest strength day |
+| Race week      | None                                           |
 
-Days, in order of preference: the afternoon of a hard-run day (`slot: afternoon`), so the run comes first and hard days stay hard; then a rest day; then the afternoon of an easy day. Never the long-run day, and never the day before the long run or a hard session. Strength adds `strength` to the plan's `method`, links the "Strength training" method note, and changes nothing in the running weeks or the safety rules. Recalculation keeps the plan's strength sessions a week. Sources: Balsalobre-Fernández et al. 2016, Llanos-Lagos et al. 2024 and Robineau et al. 2016, cited in the method note.
+Strength goes on the chosen strength days. On a day that also has a run, it is set to the afternoon (`slot: afternoon`), so the run comes first. The taper's one session takes the earliest strength day. The suggested days, in order of preference: the afternoon of a hard-run day, so hard days stay hard; then a rest day; then the afternoon of an easy day. Never the long-run day, and never the day before the long run or a hard session. Strength adds `strength` to the plan's `method`, links the "Strength training" method note, and changes nothing in the running weeks or the safety rules. Recalculation keeps the plan's strength sessions a week. Sources: Balsalobre-Fernández et al. 2016, Llanos-Lagos et al. 2024 and Robineau et al. 2016, cited in the method note.
 
 ## Checks
 

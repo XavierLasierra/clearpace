@@ -263,9 +263,112 @@
   min-height: var(--input-height);
 }
 
+.clearpace-new-plan__wide {
+  grid-column: 1 / -1;
+}
+
+.clearpace-new-plan__fields .clearpace-segmented {
+  flex-wrap: wrap;
+  justify-self: start;
+}
+
+.clearpace-new-plan__warnings {
+  padding: var(--size-4-2) var(--size-4-3);
+  margin-bottom: var(--size-4-2);
+  border-inline-start: 3px solid var(--text-warning);
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-new-plan__warnings p {
+  margin: 0 0 var(--size-4-1);
+}
+
+/* Week picker: a row per role, a column per weekday; filled circle = picked. */
+.clearpace-days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+}
+
+.clearpace-days__row {
+  display: grid;
+  grid-template-columns: 5.5rem repeat(7, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.clearpace-days__head {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.clearpace-days__label {
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-days .clearpace-days__day {
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: 50%;
+  background: var(--background-primary);
+  box-shadow: none;
+  cursor: var(--cursor);
+}
+
+.clearpace-days .clearpace-days__day:hover:not(:disabled) {
+  border-color: var(--interactive-accent);
+}
+
+.clearpace-days .clearpace-days__day[aria-pressed="true"],
+.clearpace-days .clearpace-days__day[aria-checked="true"] {
+  border-color: var(--interactive-accent);
+  background: var(--interactive-accent);
+}
+
+.clearpace-days .clearpace-days__day:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.clearpace-days .clearpace-days__day:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.clearpace-days__count {
+  margin: var(--size-4-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-mobile .clearpace-days .clearpace-days__day {
+  width: 40px;
+  height: 40px;
+}
+
 @media (max-width: 480px) {
   .clearpace-new-plan__fields {
     grid-template-columns: 1fr;
+  }
+
+  /* Labels go above their row, so the seven days keep full-size touch targets. */
+  .clearpace-days__row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .clearpace-days__label {
+    grid-column: 1 / -1;
+  }
+
+  .clearpace-days__row > span:empty {
+    display: none;
   }
 }
 

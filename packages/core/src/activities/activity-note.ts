@@ -34,11 +34,12 @@ export function toActivityNote(activity: ActivitySummary, sourceFile?: string): 
   };
 }
 
-/** Markdown body: the ClearPace card, a laps table when there are laps, then the runner's notes. */
-export function activityBody(activity: ActivitySummary, t: Translate): string {
-  // A note opens with the cursor on its first body line, where Live Preview shows a code block
-  // as source, so the card goes under a heading.
-  const sections: string[] = [
+/**
+ * The card's lines. A note opens with the cursor on its first body line, where Live Preview
+ * shows a code block as source, so the card goes under a heading.
+ */
+function cardSection(t: Translate): string[] {
+  return [
     `## ${t("activity.summary")}`,
     "",
     "```" + ACTIVITY_CARD_BLOCK,
@@ -46,6 +47,22 @@ export function activityBody(activity: ActivitySummary, t: Translate): string {
     "```",
     "",
   ];
+}
+
+const CARD_FENCE = new RegExp("^```" + ACTIVITY_CARD_BLOCK + "\\s*$", "m");
+
+/**
+ * Puts the card at the top of an older note's body. Undefined when the body already has the
+ * card anywhere, so running it twice changes nothing and a card the runner moved stays put.
+ */
+export function withCardSection(body: string, t: Translate): string | undefined {
+  if (CARD_FENCE.test(body)) return undefined;
+  return [...cardSection(t), body.replace(/^(\r?\n)+/, "")].join("\n");
+}
+
+/** Markdown body: the ClearPace card, a laps table when there are laps, then the runner's notes. */
+export function activityBody(activity: ActivitySummary, t: Translate): string {
+  const sections = cardSection(t);
   if (activity.laps.length > 0) {
     const rows = activity.laps.map((lap, i) => {
       const pace = paceOf(metres(lap.distance_m), seconds(lap.duration_s));

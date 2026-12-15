@@ -7,6 +7,7 @@ import {
   type Translate,
 } from "@clearpace/core";
 import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from "obsidian";
+import { addMissingCards } from "@/activities/card-backfill";
 import { LapsReader } from "@/activities/laps-reader";
 import { VaultStore } from "@/adapters/vault-store";
 import { ImportService } from "@/import/import-service";
@@ -126,6 +127,11 @@ export default class ClearPacePlugin extends Plugin {
         this.onActiveActivity(checking, (path) => {
           void this.links.unlink(path);
         }),
+    });
+    this.addCommand({
+      id: "add-activity-cards",
+      name: this.t("command.add-activity-cards"),
+      callback: () => void addMissingCards(this),
     });
     this.addCommand({
       id: "sync-services",

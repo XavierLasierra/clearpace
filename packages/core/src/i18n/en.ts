@@ -334,6 +334,10 @@ export const en = {
   "link.choose": "Choose the session this run was for",
   "link.no-sessions": "No session of an active plan within a week of this run.",
   "link.saved": "Link saved. Session statuses update in a moment.",
+  "command.add-activity-cards": "Add the card to older runs",
+  "card.backfill.done": "Run notes given the card: {count}.",
+  "card.backfill.failed":
+    "Run notes given the card: {count}. Could not change {failed}, first {path}.",
   "distance.5k": "5K",
   "distance.10k": "10K",
   "distance.half": "Half marathon",

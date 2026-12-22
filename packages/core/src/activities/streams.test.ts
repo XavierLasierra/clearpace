@@ -74,6 +74,40 @@ describe("activityStreams", () => {
     expect(Math.max(...paces)).toBeCloseTo(300, 0);
   });
 
+  describe("with a point only every few seconds", () => {
+    const start = Date.parse("2026-12-15T06:30:00Z");
+    /** 2 km at 4 m/s, a point every 5 s (20 m), heart rate up 1 bpm a point, 10 m stretches. */
+    const smart = (hrAt: (i: number) => number | undefined): FitRecord[] =>
+      Array.from({ length: 101 }, (_, i) => {
+        const hr = hrAt(i);
+        return {
+          timestamp: new Date(start + i * 5000),
+          distance: i * 20,
+          altitude: 100 + i,
+          ...(hr === undefined ? {} : { heart_rate: hr }),
+        };
+      });
+
+    it("fills the stretches between two points", () => {
+      const points = activityStreams(smart((i) => 80 + i))?.points ?? [];
+      expect(points).toHaveLength(200);
+      expect(points.every((p) => p.hr_bpm !== undefined && p.altitude_m !== undefined)).toBe(true);
+      const steps = points.slice(1).map((p, i) => (p.hr_bpm ?? 0) - (points[i]?.hr_bpm ?? 0));
+      expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...steps)).toBeLessThanOrEqual(1);
+    });
+
+    it("keeps the gap when the heart-rate sensor drops out", () => {
+      const points =
+        activityStreams(smart((i) => (i > 40 && i < 60 ? undefined : 150)))?.points ?? [];
+      const missing = points.filter((p) => p.hr_bpm === undefined).map((p) => p.distance_m);
+      expect(Math.min(...missing)).toBeGreaterThan(800);
+      expect(Math.max(...missing)).toBeLessThan(1200);
+      expect(missing.length).toBeGreaterThan(30);
+      expect(points.every((p) => p.altitude_m !== undefined)).toBe(true);
+    });
+  });
+
   it("needs records with a distance", () => {
     expect(activityStreams([])).toBeUndefined();
     expect(activityStreams([{ timestamp: new Date(), heart_rate: 140 }])).toBeUndefined();

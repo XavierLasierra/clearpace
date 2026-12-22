@@ -4,7 +4,7 @@ import { activityProfile, profileReadout, ROUTE_TRIM_M } from "./activity-profil
 import { parseFitDetail } from "./fit";
 import type { ActivityStreams } from "./streams";
 
-async function streamsOf(altitude_m = 650): Promise<ActivityStreams> {
+async function streamsOf(altitude_m = 650, barometerAscent_m?: number): Promise<ActivityStreams> {
   const { streams } = await parseFitDetail(
     encodeFit({
       manufacturer: MANUFACTURER.garmin,
@@ -15,6 +15,7 @@ async function streamsOf(altitude_m = 650): Promise<ActivityStreams> {
         { distance_m: 2000, duration_s: 480, hr_avg: 172 },
       ],
       records: { lat: 40.4153, lon: -3.6845, altitude_m },
+      ...(barometerAscent_m === undefined ? {} : { barometerAscent_m }),
     })
   );
   if (!streams) throw new Error("fixture has no streams");
@@ -29,8 +30,20 @@ describe("activityProfile", () => {
     expect(profile?.speed.max).toBeGreaterThan(fastest);
     expect(profile?.speed.min).toBeLessThan(2000 / 660);
     expect(profile?.hr?.zones).toBeUndefined();
-    // The fixture climbs 15 m and comes back down 30 m.
-    expect(profile?.altitude?.gain_m).toBeGreaterThanOrEqual(25);
+    // The fixture climbs 15 m, drops 30 m and climbs back 15 m; smoothing trims each climb.
+    expect(profile?.altitude?.estimated).toBe(true);
+    expect(profile?.altitude?.gain_m).toBeGreaterThanOrEqual(15);
+    expect(profile?.altitude?.gain_m).toBeLessThanOrEqual(30);
+  });
+
+  it("trusts the climb of a watch with a barometer", async () => {
+    const streams = await streamsOf(650, 34);
+    expect(activityProfile(streams, { route: "off" })?.altitude).toMatchObject({
+      gain_m: 34,
+      estimated: false,
+    });
+    const unmeasured = activityProfile({ ...streams, barometer: {} }, { route: "off" });
+    expect(unmeasured?.altitude?.gain_m).toBeGreaterThanOrEqual(28);
   });
 
   it("splits time into zones when threshold heart rate is set", async () => {

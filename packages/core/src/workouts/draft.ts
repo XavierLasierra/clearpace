@@ -1,5 +1,5 @@
 import type { MessageKey } from "../i18n/translator";
-import { parseDuration } from "../plans/plan-table";
+import { parseDuration } from "../units/duration";
 import { formatPaceRange, isPaceRangeText, parseKm, parsePaceRange } from "../units/pace-range";
 import { formatDuration, METRES_PER_KM, seconds } from "../units/units";
 import { isRepeatOf, type Item, type StepAt } from "./edit";

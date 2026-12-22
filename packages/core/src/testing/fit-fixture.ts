@@ -24,6 +24,8 @@ export interface FitFixture {
    * does; without it the file has laps and a session only.
    */
   records?: RecordTrack;
+  /** Lists a barometer among the devices, with this total climb in the session. */
+  readonly barometerAscent_m?: number;
 }
 
 interface RecordTrack {
@@ -41,6 +43,8 @@ const SEMICIRCLES_PER_DEGREE = 2 ** 31 / 180;
 const METRES_PER_DEGREE = 111_320;
 const HILL_AMPLITUDE_M = 15;
 const HR_WAVE_BPM = 3;
+const SOURCE_TYPE_LOCAL = 5;
+const LOCAL_DEVICE_BAROMETER = 4;
 
 const u32 = (number: number, value: number) => ({
   number,
@@ -138,9 +142,17 @@ export function encodeFit(fixture: FitFixture): Uint8Array {
       u8(16, hrAvg),
       u8(17, hrMax || 0xff),
       u16(26, fixture.laps.length),
+      ...(fixture.barometerAscent_m === undefined ? [] : [u16(22, fixture.barometerAscent_m)]),
     ],
     2
   );
+  if (fixture.barometerAscent_m !== undefined) {
+    encoder.writeMessage(
+      23,
+      [u32(253, cursor), en(25, SOURCE_TYPE_LOCAL), u8(1, LOCAL_DEVICE_BAROMETER)],
+      5
+    );
+  }
   encoder.writeMessage(
     34,
     [

@@ -1,4 +1,5 @@
 export * from "./units/units";
+export * from "./units/duration";
 export * from "./units/pace-range";
 export * from "./i18n/translator";
 export * from "./vault/schema";
@@ -25,8 +26,6 @@ export * from "./sources/source";
 export * from "./sources/garmin";
 export * from "./sources/registry";
 export * from "./sources/settings";
-export * from "./plans/plan-table";
-export * from "./plans/import-plan";
 export * from "./tracking/match";
 export * from "./tracking/manual-link";
 export * from "./tracking/weekly";

@@ -87,15 +87,9 @@ When the Daily notes core plugin is on, new activity notes and generated session
 
 **Create weekly review** writes `<root>/Reviews/<YYYY>/<Monday> Weekly review.md` for the current week of the active plan. It contains a table of planned against done for each session, the week's totals, the alert's level and reasons if there is one (an alert you kept is left out, and the note says so), and an empty "How it felt" section to fill in. Running it again opens the existing note instead of overwriting it.
 
-## Importing a hand-written plan
-
-Open a note that holds the plan as a Markdown table (or a `.csv` file) and run **Import plan from this note's table**. ClearPace reads the first table that has a **Date** column (`YYYY-MM-DD`) and a **Type** column. The **Session**, **km**, **Duration**, **Pace** and **Slot** (AM/PM, morning or afternoon) columns are optional, and a pace written after `@` in the session text is used as the target. Types accept ClearPace's own names and common words such as "Long run" or "HM pace". Rows that cannot be read are listed in the notice and skipped.
-
-The imported plan and its sessions are marked `authored: user`. Importing the same table again only adds sessions whose date and title are new.
-
 ## Planned versus done
 
-After an import, a Garmin sync or a plan import, and whenever you run **Match runs to plan**, ClearPace links activities to the sessions of active plans. A plan is active until a week after its race date.
+After an import or a Garmin sync, and whenever you run **Match runs to plan**, ClearPace links activities to the sessions of active plans. A plan is active until a week after its race date.
 
 - An activity is linked to a session on the same date. When a day has several sessions or runs, the closest match to the target distance (or, without one, the target duration) wins; a run started in the other half of the day than the session's `slot` counts as a worse match, and the laps break ties: a run whose laps show at least three separate faster bursts (`structure: intervals`) goes to an interval, repetition or fartlek session first, and a steady run to any other type. Runs without laps (GPX) are matched on distance alone.
 - Both notes get a link: `activity: "[[…]]"` on the session, `session: "[[…]]"` on the activity. ClearPace only adds a link where there is none, and never rewrites one that points at an existing note, so a link you write by hand always wins. To rematch, open the activity and run **Link this run to a session** (sessions of active plans within a week of the run), or **Unlink this run from the plan**. Unlinking sets `unplanned_by: user`, so matching leaves the run out until you link it again; the session it counted for goes back to `planned` (or `skipped` once its date has passed).

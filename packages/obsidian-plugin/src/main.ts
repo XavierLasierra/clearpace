@@ -17,7 +17,6 @@ import { VaultStore } from "@/adapters/vault-store";
 import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
 import { NewPlanService } from "@/plans/new-plan-service";
-import { PlanImportService } from "@/plans/plan-import-service";
 import { RecalculateService } from "@/plans/recalculate-service";
 import { SessionEditService } from "@/plans/session-edit-service";
 import { WorkoutService } from "@/plans/workout-service";
@@ -54,7 +53,6 @@ export default class ClearPacePlugin extends Plugin {
   readonly matcher = new MatchService(this);
   readonly fitReader = new FitReader(this.app);
   private readonly links = new LinkService(this);
-  private readonly planImport = new PlanImportService(this);
   private readonly newPlan = new NewPlanService(this);
   private readonly sessionEdit = new SessionEditService(this);
   readonly workouts = new WorkoutService(this);
@@ -120,16 +118,6 @@ export default class ClearPacePlugin extends Plugin {
       id: "import-activities",
       name: this.t("command.import-activities"),
       callback: () => this.importer.pickFiles(),
-    });
-    this.addCommand({
-      id: "import-plan-table",
-      name: this.t("command.import-plan"),
-      checkCallback: (checking) => {
-        const file = this.app.workspace.getActiveFile();
-        if (!this.planImport.canImport(file)) return false;
-        if (!checking) void this.planImport.start(file);
-        return true;
-      },
     });
     this.addCommand({
       id: "match-activities",

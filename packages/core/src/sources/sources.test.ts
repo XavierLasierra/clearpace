@@ -123,6 +123,6 @@ describe("garminSource", () => {
     const result = await garminSource.sync(garmin.http, "key", context, "2027-01-10");
     expect(result.outcomes).toEqual([]);
     expect(result.syncedThrough).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(garmin.requests.some((r) => r.url.includes("startDate=2027-01-09"))).toBe(true);
+    expect(garmin.requests.some((r) => r.url.includes("startDate=2027-01-03"))).toBe(true);
   });
 });

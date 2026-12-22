@@ -5,8 +5,11 @@ const PAGE_SIZE = 20;
 /** Upper bound on pages per sync, so a wrong date range cannot loop for long. */
 const MAX_PAGES = 50;
 const MS_PER_DAY = 86_400_000;
-/** Look one day back from the last sync, in case an activity uploaded late. */
-const OVERLAP_DAYS = 1;
+/**
+ * Look a week back from the last sync: Garmin filters by activity date, so a run the watch uploads
+ * late, or one whose import failed, would otherwise never arrive.
+ */
+const OVERLAP_DAYS = 7;
 /** First sync reaches this far back. */
 export const FIRST_SYNC_DAYS = 30;
 

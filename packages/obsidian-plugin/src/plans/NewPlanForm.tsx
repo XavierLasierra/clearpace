@@ -154,7 +154,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
       <fieldset className="clearpace-new-plan__group">
         <legend>{t("plan-new.race")}</legend>
         <div className="clearpace-new-plan__fields">
-          <label htmlFor={field("name")}>{t("plan-import.name")}</label>
+          <label htmlFor={field("name")}>{t("plan-new.name")}</label>
           <input
             id={field("name")}
             type="text"
@@ -162,14 +162,14 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <span>{t("plan-import.distance")}</span>
+          <span>{t("plan-new.distance")}</span>
           <SegmentedControl
-            label={t("plan-import.distance")}
+            label={t("plan-new.distance")}
             options={distanceOptions}
             value={raceDistance}
             onChange={setRaceDistance}
           />
-          <label htmlFor={field("race-date")}>{t("plan-import.race-date")}</label>
+          <label htmlFor={field("race-date")}>{t("plan-new.race-date")}</label>
           <input
             id={field("race-date")}
             type="date"
@@ -183,7 +183,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
-          <label htmlFor={field("goal")}>{t("plan-import.goal")}</label>
+          <label htmlFor={field("goal")}>{t("plan-new.goal")}</label>
           <input
             id={field("goal")}
             type="text"

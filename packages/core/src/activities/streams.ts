@@ -36,6 +36,8 @@ export interface ActivityStreams {
   /** Seconds spent at each heart rate, whole bpm, from every record before downsampling. */
   readonly hrSeconds: ReadonlyMap<number, number>;
   readonly route?: readonly RoutePoint[];
+  /** Set when the file names a barometer, with the climb the watch measured. */
+  readonly barometer?: { readonly ascent_m?: number };
 }
 
 /** Charts get about this many points, whatever the run's length. */
@@ -46,6 +48,12 @@ const MIN_STRETCH_M = 10;
 const PACE_SMOOTHING = 3;
 /** A longer gap between records is a pause: neither its time nor its distance counts. */
 const MAX_RECORD_GAP_S = 10;
+/**
+ * Watches on smart recording save a point only every few seconds, so some stretches hold none.
+ * Values are read off the line between the points around them, unless those are further apart than
+ * this: then the sensor dropped out, and the chart keeps the gap.
+ */
+const MAX_INTERPOLATED_GAP_S = 20;
 /** Slower than this is standing still, not running. */
 const STANDING_PACE_S_PER_KM = 20 * 60;
 const MS_PER_S = 1000;
@@ -130,17 +138,41 @@ export function activityStreams(records: readonly FitRecord[]): ActivityStreams 
   if (current.moving_s > 0 || current.hr.length > 0) stretches.push(current);
 
   const paces = stretches.map((_, i) => smoothedPace(stretches, i));
+  const hrBetween = interpolator(samples, (s) => s.hr);
+  const altBetween = interpolator(samples, (s) => s.alt);
   const points = stretches.map((s, i): StreamPoint => {
     const pace = paces[i];
+    const middle = s.end - stretch / 2;
+    const hr = s.hr.length > 0 ? mean(s.hr) : hrBetween(middle);
+    const alt = s.alt.length > 0 ? mean(s.alt) : altBetween(middle);
     return {
       distance_m: Math.min(s.end, last.d) - first.d,
       ...(pace === undefined ? {} : { pace_s_per_km: pace }),
-      ...(s.hr.length > 0 ? { hr_bpm: mean(s.hr) } : {}),
-      ...(s.alt.length > 0 ? { altitude_m: mean(s.alt) } : {}),
+      ...(hr === undefined ? {} : { hr_bpm: hr }),
+      ...(alt === undefined ? {} : { altitude_m: alt }),
     };
   });
   const route = routeOf(samples, stretch, first.d);
   return { points, hrSeconds, ...(route ? { route } : {}) };
+}
+
+/** Reads a value at a distance off the line between the samples either side of it. */
+function interpolator(
+  samples: readonly Sample[],
+  read: (sample: Sample) => number | undefined
+): (distance: number) => number | undefined {
+  const known = samples.flatMap((s) => {
+    const value = read(s);
+    return value === undefined ? [] : [{ t: s.t, d: s.d, value }];
+  });
+  return (distance) => {
+    const index = known.findIndex((s) => s.d >= distance);
+    const after = known[index];
+    const before = known[index - 1];
+    if (!before || !after || after.t - before.t > MAX_INTERPOLATED_GAP_S) return undefined;
+    const share = (distance - before.d) / (after.d - before.d);
+    return before.value + share * (after.value - before.value);
+  };
 }
 
 function smoothedPace(

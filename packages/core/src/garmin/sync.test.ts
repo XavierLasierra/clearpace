@@ -57,11 +57,11 @@ describe("syncGarmin", () => {
     expect(result.syncedThrough).toBe("2026-12-15");
   });
 
-  it("overlaps the last sync by a day and pages until a short page", async () => {
+  it("overlaps the last sync by a week and pages until a short page", async () => {
     const fake = fakeClient([page(20, "cycling"), page(20, "cycling"), page(3, "cycling")]);
     await syncGarmin(fake.client, context(), "2026-12-10", NOW);
     expect(fake.listActivities).toHaveBeenCalledTimes(3);
-    expect(fake.listActivities.mock.calls[0]?.[0]).toMatchObject({ startDate: "2026-12-09" });
+    expect(fake.listActivities.mock.calls[0]?.[0]).toMatchObject({ startDate: "2026-12-03" });
   });
 
   it("recognises Garmin's run and strength types", () => {

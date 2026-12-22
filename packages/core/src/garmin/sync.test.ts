@@ -2,6 +2,7 @@ import { zipSync } from "fflate";
 import { describe, expect, it, vi } from "vitest";
 import type { ImportContext } from "../activities/import";
 import { createTranslator } from "../i18n/translator";
+import { SourceError } from "../sources/source";
 import { garminRun } from "../testing/fit-fixture";
 import { MemoryStore } from "../testing/memory-store";
 import { NoteIndex } from "../vault/note-index";
@@ -44,7 +45,7 @@ describe("syncGarmin", () => {
         { id: "2", typeKey: "cycling" },
       ],
     ]);
-    const result = await syncGarmin(fake.client, context(), undefined, NOW);
+    const result = await syncGarmin(fake.client, context(), {}, NOW);
 
     expect(fake.listActivities).toHaveBeenCalledWith({
       startDate: "2026-11-15",
@@ -59,9 +60,34 @@ describe("syncGarmin", () => {
 
   it("overlaps the last sync by a week and pages until a short page", async () => {
     const fake = fakeClient([page(20, "cycling"), page(20, "cycling"), page(3, "cycling")]);
-    await syncGarmin(fake.client, context(), "2026-12-10", NOW);
+    await syncGarmin(fake.client, context(), { lastSync: "2026-12-10" }, NOW);
     expect(fake.listActivities).toHaveBeenCalledTimes(3);
     expect(fake.listActivities.mock.calls[0]?.[0]).toMatchObject({ startDate: "2026-12-03" });
+  });
+
+  it("goes month by month from the chosen start", async () => {
+    const fake = fakeClient([[]]);
+    const result = await syncGarmin(fake.client, context(), { from: "2026-10-01" }, NOW);
+    expect(fake.listActivities.mock.calls.map(([query]) => query)).toMatchObject([
+      { startDate: "2026-10-01", endDate: "2026-10-31" },
+      { startDate: "2026-11-01", endDate: "2026-12-01" },
+      { startDate: "2026-12-02", endDate: "2026-12-15" },
+    ]);
+    expect(result).toEqual({ outcomes: [], syncedThrough: "2026-12-15" });
+  });
+
+  it("keeps the months done when Garmin stops a long sync, and fails when none is", async () => {
+    const limited = new SourceError("rate-limited", "Too many requests", 429);
+    const fake = fakeClient([[]]);
+    fake.listActivities.mockResolvedValueOnce([]).mockRejectedValueOnce(limited);
+    const from = { from: "2026-10-01" };
+    expect(await syncGarmin(fake.client, context(), from, NOW)).toEqual({
+      outcomes: [],
+      syncedThrough: "2026-10-31",
+      error: limited,
+    });
+    fake.listActivities.mockRejectedValueOnce(limited);
+    await expect(syncGarmin(fake.client, context(), from, NOW)).rejects.toBe(limited);
   });
 
   it("recognises Garmin's run and strength types", () => {

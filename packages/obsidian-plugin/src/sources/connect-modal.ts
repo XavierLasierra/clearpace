@@ -1,6 +1,8 @@
-import { type ActivitySource, SOURCES } from "@clearpace/core";
+import { type ActivitySource, isFirstSyncStart, oldestFirstSync, SOURCES } from "@clearpace/core";
 import { type App, Modal, Setting } from "obsidian";
+import { localToday } from "@/local-date";
 import type ClearPacePlugin from "@/main";
+import { showDate } from "@/date-format";
 import type { SourceService } from "./source-service";
 
 const DAYS_PER_YEAR = 365;
@@ -13,6 +15,8 @@ export class ConnectModal extends Modal {
   private key = "";
   private expiryDays: number | undefined;
   private syncOnStartup = false;
+  /** First day to sync; undefined when the service has synced before and just carries on. */
+  private syncFrom: string | undefined;
   private busy = false;
 
   constructor(
@@ -28,7 +32,7 @@ export class ConnectModal extends Modal {
 
   onOpen(): void {
     this.setTitle(this.plugin.t("connect.title"));
-    this.render();
+    void this.render();
   }
 
   onClose(): void {
@@ -36,9 +40,11 @@ export class ConnectModal extends Modal {
     this.onDone?.();
   }
 
-  private render(): void {
+  private async render(): Promise<void> {
+    const { source } = this;
+    if (source) this.syncFrom = await this.sources.suggestedStart(source.id);
     this.contentEl.empty();
-    if (this.source) this.renderForm(this.source);
+    if (source) this.renderForm(source);
     else this.renderChoice();
   }
 
@@ -52,7 +58,7 @@ export class ConnectModal extends Modal {
         .addButton((button) =>
           button.setButtonText(t("settings.sources.set-up")).onClick(() => {
             this.source = source;
-            this.render();
+            void this.render();
           })
         );
     }
@@ -100,6 +106,23 @@ export class ConnectModal extends Modal {
       });
     }
 
+    const today = localToday();
+    const oldest = oldestFirstSync(today);
+    if (this.syncFrom !== undefined) {
+      new Setting(contentEl)
+        .setName(t("connect.from"))
+        .setDesc(t("connect.from-desc", { date: showDate(oldest, "dayMonthYear") }))
+        .addText((text) => {
+          text.inputEl.type = "date";
+          text.inputEl.min = oldest;
+          text.inputEl.max = today;
+          text.inputEl.setAttribute("aria-label", t("connect.from"));
+          text.setValue(this.syncFrom ?? "").onChange((value) => {
+            this.syncFrom = value;
+          });
+        });
+    }
+
     new Setting(contentEl).setName(t("connect.startup")).addToggle((toggle) =>
       toggle.setValue(this.syncOnStartup).onChange((value) => {
         this.syncOnStartup = value;
@@ -123,11 +146,15 @@ export class ConnectModal extends Modal {
             status.setText(t("connect.key-missing"));
             return;
           }
+          if (this.syncFrom !== undefined && !isFirstSyncStart(this.syncFrom, localToday())) {
+            status.setText(t("connect.from-invalid", { date: showDate(oldest, "dayMonthYear") }));
+            return;
+          }
           this.busy = true;
           button.setDisabled(true);
           status.setText(t("connect.checking"));
           this.sources
-            .connect(source.id, this.key, this.expiryDays, this.syncOnStartup)
+            .connect(source.id, this.key, this.expiryDays, this.syncOnStartup, this.syncFrom)
             .then(() => this.close())
             .catch((error: unknown) => {
               status.setText(this.sources.explain(source, error));

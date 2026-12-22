@@ -72,10 +72,17 @@ describe("readSourceSettings", () => {
           expires: "soon",
           syncOnStartup: "yes",
           syncedThrough: "2027-01-02",
+          syncFrom: "2026-11-16",
         },
       })
     ).toEqual({
-      garmin: { secretId: "k", expires: "", syncOnStartup: false, syncedThrough: "2027-01-02" },
+      garmin: {
+        secretId: "k",
+        expires: "",
+        syncOnStartup: false,
+        syncedThrough: "2027-01-02",
+        syncFrom: "2026-11-16",
+      },
     });
     expect(readSourceSettings({ garmin: { secretId: "" } })).toEqual({});
     expect(readSourceSettings(null)).toEqual({});
@@ -120,7 +127,9 @@ describe("garminSource", () => {
       t: createTranslator(),
       keepOriginal: false,
     };
-    const result = await garminSource.sync(garmin.http, "key", context, "2027-01-10");
+    const result = await garminSource.sync(garmin.http, "key", context, {
+      lastSync: "2027-01-10",
+    });
     expect(result.outcomes).toEqual([]);
     expect(result.syncedThrough).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(garmin.requests.some((r) => r.url.includes("startDate=2027-01-03"))).toBe(true);

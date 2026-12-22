@@ -55,3 +55,5 @@ export * from "./workouts/edit";
 export * from "./workouts/templates";
 export * from "./workouts/draft";
 export * from "./workouts/library";
+export * from "./workouts/workout-fit";
+export * from "./workouts/export-workouts";

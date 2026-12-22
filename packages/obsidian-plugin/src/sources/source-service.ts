@@ -2,6 +2,8 @@ import {
   type ActivitySource,
   addDays,
   expiryStatus,
+  firstSyncStart,
+  FIRST_SYNC_DAYS,
   SOURCES,
   SourceError,
   type SourceSettings,
@@ -33,7 +35,8 @@ export class SourceService {
     id: string,
     key: string,
     expiryDays: number | undefined,
-    syncOnStartup: boolean
+    syncOnStartup: boolean,
+    syncFrom: string | undefined
   ): Promise<void> {
     const source = sourceById(id);
     if (!source) throw new Error(`Unknown service: ${id}`);
@@ -47,11 +50,24 @@ export class SourceService {
       expires: expiryDays === undefined ? "" : addDays(localToday(), expiryDays),
       syncOnStartup,
       ...(previous?.syncedThrough === undefined ? {} : { syncedThrough: previous.syncedThrough }),
+      ...(syncFrom === undefined ? {} : { syncFrom }),
     };
     await plugin.updateSettings({ sources: { ...plugin.settings.sources, [id]: settings } });
     plugin.notify(plugin.t("connect.done", { service: plugin.t(source.name) }), "long");
     // The form closes now; the first sync reports through its own notices.
     void this.sync(source);
+  }
+
+  /** The first sync's suggested start, or undefined when the service has synced before. */
+  async suggestedStart(id: string): Promise<string | undefined> {
+    const { plugin } = this;
+    if (plugin.settings.sources[id]?.syncedThrough !== undefined) return undefined;
+    const today = localToday();
+    try {
+      return firstSyncStart(await plugin.readyIndex(), today);
+    } catch {
+      return addDays(today, -FIRST_SYNC_DAYS); // The training view shows why the index failed.
+    }
   }
 
   /** Clears the stored key and forgets the service's settings. */
@@ -128,6 +144,7 @@ export class SourceService {
     const notice = new Notice(t("source.syncing", { service: t(source.name) }), 0);
     try {
       const index = await plugin.readyIndex();
+      const { syncedThrough, syncFrom } = settings.sources[source.id] ?? {};
       const result = await source.sync(
         requestHttp,
         key,
@@ -140,7 +157,10 @@ export class SourceService {
           profile: profileFrom(settings),
           ...dailyNoteOption(plugin.app),
         },
-        settings.sources[source.id]?.syncedThrough
+        {
+          ...(syncedThrough === undefined ? {} : { lastSync: syncedThrough }),
+          ...(syncFrom === undefined ? {} : { from: syncFrom }),
+        }
       );
       const current = plugin.settings.sources[source.id];
       if (current) {
@@ -153,6 +173,7 @@ export class SourceService {
       }
       plugin.importer.report(result.outcomes);
       if (result.outcomes.some((o) => o.status === "imported")) plugin.matcher.schedule();
+      if (result.error !== undefined) plugin.notify(this.explain(source, result.error), "long");
     } catch (error) {
       plugin.notify(this.explain(source, error), "long");
     } finally {

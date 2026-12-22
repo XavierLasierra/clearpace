@@ -1,23 +1,19 @@
 import { importActivityFiles, type ImportContext, type ImportOutcome } from "../activities/import";
+import { FIRST_SYNC_DAYS } from "../sources/first-sync";
+import type { SourceSyncResult, SyncSince } from "../sources/source";
+import { addDays } from "../tracking/dates";
 import type { GarminClient } from "./client";
 
 const PAGE_SIZE = 20;
-/** Upper bound on pages per sync, so a wrong date range cannot loop for long. */
+/** Upper bound on pages per window, so a wrong date range cannot loop for long. */
 const MAX_PAGES = 50;
-const MS_PER_DAY = 86_400_000;
 /**
  * Look a week back from the last sync: Garmin filters by activity date, so a run the watch uploads
  * late, or one whose import failed, would otherwise never arrive.
  */
 const OVERLAP_DAYS = 7;
-/** First sync reaches this far back. */
-export const FIRST_SYNC_DAYS = 30;
-
-export interface SyncResult {
-  readonly outcomes: readonly ImportOutcome[];
-  /** Pass back as `lastSyncDate` next time. */
-  readonly syncedThrough: string;
-}
+/** A long sync goes month by month, oldest first, so one that is cut short resumes near there. */
+const WINDOW_DAYS = 30;
 
 const isoDate = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 
@@ -35,19 +31,41 @@ export const isImportedType = (typeKey: string): boolean =>
 export async function syncGarmin(
   client: GarminClient,
   context: ImportContext,
-  lastSyncDate: string | undefined,
+  since: SyncSince = {},
   nowMs: number = Date.now()
-): Promise<SyncResult> {
-  const fromMs =
-    lastSyncDate === undefined
-      ? nowMs - FIRST_SYNC_DAYS * MS_PER_DAY
-      : Date.parse(lastSyncDate) - OVERLAP_DAYS * MS_PER_DAY;
-  const query = { startDate: isoDate(fromMs), endDate: isoDate(nowMs) };
+): Promise<SourceSyncResult> {
+  const today = isoDate(nowMs);
+  let startDate =
+    since.lastSync === undefined
+      ? (since.from ?? addDays(today, -FIRST_SYNC_DAYS))
+      : addDays(since.lastSync, -OVERLAP_DAYS);
 
   const outcomes: ImportOutcome[] = [];
+  let syncedThrough: string | undefined;
+  do {
+    const windowEnd = addDays(startDate, WINDOW_DAYS);
+    const endDate = windowEnd < today ? windowEnd : today;
+    try {
+      await syncWindow(client, context, { startDate, endDate }, outcomes);
+    } catch (error) {
+      if (syncedThrough === undefined) throw error;
+      return { outcomes, syncedThrough, error };
+    }
+    syncedThrough = endDate;
+    startDate = addDays(endDate, 1);
+  } while (startDate <= today);
+  return { outcomes, syncedThrough };
+}
+
+async function syncWindow(
+  client: GarminClient,
+  context: ImportContext,
+  dates: { readonly startDate: string; readonly endDate: string },
+  outcomes: ImportOutcome[]
+): Promise<void> {
   for (let page = 0; page < MAX_PAGES; page++) {
     const activities = await client.listActivities({
-      ...query,
+      ...dates,
       start: page * PAGE_SIZE,
       limit: PAGE_SIZE,
     });
@@ -59,5 +77,4 @@ export async function syncGarmin(
     }
     if (activities.length < PAGE_SIZE) break;
   }
-  return { outcomes, syncedThrough: query.endDate };
 }

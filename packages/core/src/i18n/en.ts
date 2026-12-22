@@ -432,6 +432,10 @@ export const en = {
   "connect.expiry-days": "{days} days",
   "connect.expiry-year": "1 year",
   "connect.startup": "Sync when Obsidian starts",
+  "connect.from": "Import runs since",
+  "connect.from-desc":
+    "Starts with your earliest active plan, or 30 days ago. You can go back to {date}; more runs take longer.",
+  "connect.from-invalid": "Choose a start date from {date} to today.",
   "connect.privacy":
     "The key is kept in Obsidian's secret storage. Runs go straight from {service} into your vault and nowhere else.",
   "connect.submit": "Connect and sync",

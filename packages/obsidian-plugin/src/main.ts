@@ -2,6 +2,8 @@ import {
   ACTIVITY_CARD_BLOCK,
   createTranslator,
   dictionaryFor,
+  estimateProfile,
+  fillMissingLoads,
   joinPath,
   NoteIndex,
   SESSION_CARD,
@@ -24,7 +26,12 @@ import type { ViewActions } from "@/react/view-context";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { ConnectModal } from "@/sources/connect-modal";
 import { SourceService } from "@/sources/source-service";
-import { type ClearPaceSettings, profileFrom, readSettings } from "@/settings/settings";
+import {
+  type ClearPaceSettings,
+  emptyFieldEstimates,
+  profileFrom,
+  readSettings,
+} from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
 import { LinkService } from "@/tracking/link-service";
 import { MatchService } from "@/tracking/match-service";
@@ -163,6 +170,7 @@ export default class ClearPacePlugin extends Plugin {
       this.registerVaultEvents();
       this.sources.remindExpiry();
       void this.rebuildIndex(false).then(() => {
+        void this.fillLoads();
         this.importer.scanWatchedFolder();
         void this.sources.syncAll(true);
       });
@@ -181,6 +189,36 @@ export default class ClearPacePlugin extends Plugin {
     // The view shows the import folder and the service buttons, which follow settings.
     this.rerenderViews();
     if (this.settings.root !== previousRoot) await this.rebuildIndex(false);
+  }
+
+  /** Estimates the profile fields left empty from the runs, when the runner asks for it. */
+  async fillProfile(): Promise<void> {
+    const index = await this.readyIndex();
+    const { hrMaxBpm } = this.settings;
+    const estimate = estimateProfile(
+      index.activities().map(([, activity]) => activity),
+      localToday(),
+      hrMaxBpm > 0 ? hrMaxBpm : undefined
+    );
+    const changes = emptyFieldEstimates(this.settings, estimate);
+    if (Object.keys(changes).length === 0) {
+      this.notify(this.t("settings.profile.fill.nothing"));
+      return;
+    }
+    await this.updateSettings(changes);
+    this.notify(this.t("settings.profile.fill.done"));
+  }
+
+  /** Gives runs imported before the profile was filled in their training load. */
+  async fillLoads(): Promise<void> {
+    let index: NoteIndex;
+    try {
+      index = await this.readyIndex();
+    } catch {
+      return; // The training view already shows why the index failed; the next start tries again.
+    }
+    const count = await fillMissingLoads(this.store, index, profileFrom(this.settings));
+    if (count > 0) this.notify(this.t("settings.profile.load-filled", { count }));
   }
 
   /** Where ClearPace writes, from the current settings. */

@@ -1,14 +1,15 @@
 import type { Translate } from "../i18n/translator";
-import { type RunnerProfile, activityLoad } from "../paces/load";
+import type { RunnerProfile } from "../paces/load";
 import type { NoteIndex } from "../vault/note-index";
 import { type VaultLayout, activityNotePath } from "../vault/paths";
-import { type ActivityNote, isRun } from "../vault/schema";
+import type { ActivityNote } from "../vault/schema";
 import { wikiLink } from "../vault/paths";
 import { createNote, type Store } from "../vault/store";
 import { type OffsetAt, runtimeOffset } from "./activity";
 import { type ActivityFile, activityFormat, decodeText, expandArchives } from "./archive";
 import { parseFitActivity } from "./fit";
 import { parseGpxActivity } from "./gpx";
+import { loadFor } from "./load";
 import { toActivityNote, activityBody, activityTitle } from "./activity-note";
 
 export type ImportOutcome =
@@ -105,18 +106,9 @@ async function importOne(
 const message = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-/**
- * Load is extra: a run whose load cannot be worked out is still imported, without it. Strength
- * gets none, since heart-rate and pace load describe endurance work, not lifting.
- */
 function withLoad(note: ActivityNote, profile: RunnerProfile | undefined): ActivityNote {
-  if (!profile || !isRun(note)) return note;
-  try {
-    const load = activityLoad(note, profile);
-    return load && Number.isFinite(load.value) ? { ...note, load: load.value } : note;
-  } catch {
-    return note;
-  }
+  const load = loadFor(note, profile);
+  return load === undefined ? note : { ...note, load };
 }
 
 function withDailyLink(body: string, date: string, context: ImportContext): string {

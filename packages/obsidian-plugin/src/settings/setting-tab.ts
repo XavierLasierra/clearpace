@@ -158,6 +158,11 @@ export class ClearPaceSettingTab extends PluginSettingTab {
         type: "group",
         heading: t("settings.profile.heading"),
         items: [
+          {
+            name: t("settings.profile.fill.name"),
+            desc: t("settings.profile.fill.desc"),
+            action: () => void this.fillProfile(),
+          },
           ...HEART_RATES.map(({ key, name, desc }) => ({
             name: t(name),
             desc: t(desc),
@@ -253,6 +258,14 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     for (const source of SOURCES) this.addSource(source);
 
     new Setting(containerEl).setName(t("settings.profile.heading")).setHeading();
+    new Setting(containerEl)
+      .setName(t("settings.profile.fill.name"))
+      .setDesc(t("settings.profile.fill.desc"))
+      .addButton((button) =>
+        button
+          .setButtonText(t("settings.profile.fill.button"))
+          .onClick(() => void this.fillProfile())
+      );
     for (const { key, name, desc } of HEART_RATES) {
       const setting = new Setting(containerEl).setName(t(name)).setDesc(t(desc));
       setting.addText((text) => {
@@ -373,15 +386,27 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     });
   }
 
-  /** Redraws the tab after a service is connected or disconnected. */
+  /** Redraws the tab after something other than its own fields changed the settings. */
   private refresh(): void {
     if (requireApiVersion("1.13.0")) this.update();
     else this.display();
   }
 
-  /** Writes edits still waiting on their debounce, so closing the tab loses nothing. */
-  hide(): void {
+  private async fillProfile(): Promise<void> {
+    this.savePending();
+    await this.plugin.fillProfile();
+    this.refresh();
+  }
+
+  /** Writes edits still waiting on their debounce, so none is lost or overwritten. */
+  private savePending(): void {
     for (const save of this.pending.values()) save.run();
+  }
+
+  /** Loads wait for the tab to close: while typing, the profile is half filled in. */
+  hide(): void {
+    this.savePending();
+    void this.plugin.fillLoads();
     super.hide();
   }
 

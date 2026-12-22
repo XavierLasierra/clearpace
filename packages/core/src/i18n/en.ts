@@ -498,6 +498,14 @@ export const en = {
   "settings.profile.race.time.desc": "As mm:ss or h:mm:ss.",
   "settings.profile.race.time.placeholder": "40:00",
   "settings.profile.race.time.invalid": "Use the format mm:ss or h:mm:ss, longer than zero.",
+  "settings.profile.fill.name": "Fill in from your runs",
+  "settings.profile.fill.desc":
+    "Estimates the empty fields below from your last few months of runs. Resting heart rate is yours to enter.",
+  "settings.profile.fill.button": "Fill in",
+  "settings.profile.fill.done": "Profile filled in from your runs. Check the values.",
+  "settings.profile.fill.nothing":
+    "Nothing to fill in: no empty field can be estimated from your runs.",
+  "settings.profile.load-filled": "Training load added to {count} runs.",
   "settings.profile.hr.invalid": "Use a whole number from 30 to 230, or leave it empty.",
   "settings.date.placeholder": "YYYY-MM-DD",
   "settings.date.invalid": "Use a real date in the format YYYY-MM-DD.",

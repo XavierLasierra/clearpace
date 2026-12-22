@@ -18,6 +18,7 @@ import { FitReader } from "@/activities/fit-reader";
 import { VaultStore } from "@/adapters/vault-store";
 import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
+import { ExportService } from "@/plans/export-service";
 import { NewPlanService } from "@/plans/new-plan-service";
 import { RecalculateService } from "@/plans/recalculate-service";
 import { SessionEditService } from "@/plans/session-edit-service";
@@ -63,6 +64,7 @@ export default class ClearPacePlugin extends Plugin {
   private readonly newPlan = new NewPlanService(this);
   private readonly sessionEdit = new SessionEditService(this);
   readonly workouts = new WorkoutService(this);
+  readonly exporter = new ExportService(this);
   private readonly recalc = new RecalculateService(this);
   private readonly weeklyReview = new WeeklyReviewService(this);
   private index: NoteIndex | null = null;
@@ -125,6 +127,11 @@ export default class ClearPacePlugin extends Plugin {
       id: "import-activities",
       name: this.t("command.import-activities"),
       callback: () => this.importer.pickFiles(),
+    });
+    this.addCommand({
+      id: "export-workouts",
+      name: this.t("command.export-workouts"),
+      callback: () => void this.exporter.run(),
     });
     this.addCommand({
       id: "match-activities",

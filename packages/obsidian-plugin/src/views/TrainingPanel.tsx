@@ -26,6 +26,8 @@ interface TrainingPanelProps {
   /** Vault folder watched for activity files, shown so users know where to drop them. */
   importFolder: string;
   onImport: () => void;
+  /** Writes the coming workouts as files for a watch. */
+  onExport: () => void;
   /** True once a service such as Garmin is connected. */
   hasSources: boolean;
   onConnect: () => void;
@@ -39,6 +41,7 @@ export function TrainingPanel({
   actions,
   importFolder,
   onImport,
+  onExport,
   hasSources,
   onConnect,
   onSync,
@@ -73,6 +76,7 @@ export function TrainingPanel({
           <div className="clearpace-panel__actions" role="group" aria-label={t("view.actions")}>
             <IconButton icon="plus" label={t("command.new-plan")} onClick={onNewPlan} />
             <IconButton icon="download" label={t("view.import")} onClick={onImport} />
+            <IconButton icon="watch" label={t("command.export-workouts")} onClick={onExport} />
             {hasSources ? (
               <IconButton icon="refresh-cw" label={t("view.sync")} onClick={onSync} />
             ) : (

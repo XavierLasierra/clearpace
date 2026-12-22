@@ -23,6 +23,16 @@ VDOT is a trademark of The Run SMART Project. ClearPace is not affiliated with i
 
 How plans are built is in [docs/plan-generator.md](docs/plan-generator.md), and the safety rules are in [docs/plan-rules.md](docs/plan-rules.md).
 
+## Workouts on your watch
+
+1. Press **Export workouts for watch** in the training view, or run it from the command palette. The next two weeks of planned runs go to `ClearPace/Watch`.
+2. Connect your Garmin watch to a computer with its USB cable.
+3. Copy every file in `ClearPace/Watch`, `schedule.fit` included, to `GARMIN/NewFiles` on the watch.
+4. Eject the watch, unplug it and give it a moment.
+5. On the watch, press **START**, choose **Run** and hold **UP**. The workouts are under **Training**, in the training calendar.
+
+When your plan changes, do the same again. Edited workouts are replaced, so there is nothing to delete, but the files replace the whole calendar on the watch, including one synced from Garmin Connect. If the watch does not appear as a drive, set **System > USB mode** to mass storage on the watch. Nothing is sent over the network. Tested on a Forerunner 245; menus may differ on other models.
+
 ## Disclaimer
 
 ClearPace is written and reviewed by its author, a runner, not a certified coach or a medical professional. Its plans follow published training research, cited in the method notes it writes into your vault, but they are general guidance and not advice for you in particular. Check with a doctor before starting a training plan, especially after an injury or a long break, and stop if something hurts.

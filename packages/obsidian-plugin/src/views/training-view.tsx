@@ -40,6 +40,7 @@ export class TrainingView extends ItemView {
         state={this.plugin.indexState}
         importFolder={importFolder(this.plugin.settings)}
         onImport={() => this.plugin.importer.pickFiles()}
+        onExport={() => void this.plugin.exporter.run()}
         hasSources={this.plugin.sources.connected().length > 0}
         onConnect={() => this.plugin.openConnect()}
         onSync={() => void this.plugin.sources.syncAll()}

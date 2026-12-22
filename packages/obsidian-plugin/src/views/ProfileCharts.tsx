@@ -80,7 +80,12 @@ export function ProfileCharts({ profile, distance, t }: ProfileChartsProps) {
             </Chart>
           )}
           {altitude && (
-            <Chart label={t("card.elevation", { gain: altitude.gain_m })} cursor={cursor}>
+            <Chart
+              label={t(altitude.estimated ? "card.elevation-estimated" : "card.elevation", {
+                gain: altitude.gain_m,
+              })}
+              cursor={cursor}
+            >
               <path className="clearpace-card__area" d={areaPath(profile.at, altitude)} />
             </Chart>
           )}

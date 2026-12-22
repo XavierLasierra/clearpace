@@ -36,6 +36,8 @@ export interface ActivityStreams {
   /** Seconds spent at each heart rate, whole bpm, from every record before downsampling. */
   readonly hrSeconds: ReadonlyMap<number, number>;
   readonly route?: readonly RoutePoint[];
+  /** Set when the file names a barometer, with the climb the watch measured. */
+  readonly barometer?: { readonly ascent_m?: number };
 }
 
 /** Charts get about this many points, whatever the run's length. */

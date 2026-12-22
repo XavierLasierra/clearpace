@@ -394,6 +394,7 @@ export const en = {
   "card.profile.altitude": "{altitude} m",
   "card.profile.standing": "standing",
   "card.elevation": "Elevation, {gain} m climbed",
+  "card.elevation-estimated": "Elevation, about {gain} m climbed (from GPS)",
   "card.zones": "Time in heart-rate zones",
   "card.profile.hr-label": "Heart rate",
   "card.zone": "Zone {zone}",

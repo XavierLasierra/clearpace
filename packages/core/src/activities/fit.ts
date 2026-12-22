@@ -12,6 +12,7 @@ const MS_PER_MINUTE = 60_000;
 const RUNNING = "running";
 const TRAINING = "training";
 const STRENGTH = "strength_training";
+const BAROMETER = "barometer";
 
 const positive = (value: number | undefined): number | undefined =>
   value !== undefined && Number.isFinite(value) && value > 0 ? value : undefined;
@@ -44,13 +45,22 @@ export async function parseFitDetail(
   const fit = await readFit(bytes);
   const activity = summaryOf(fit, bytes);
   const streams = activityStreams(fit.records ?? []);
-  return streams ? { activity, streams } : { activity };
+  if (!streams) return { activity };
+  const barometer = barometerOf(fit);
+  return { activity, streams: { ...streams, ...(barometer ? { barometer } : {}) } };
 }
 
 type ParsedFit = Awaited<ReturnType<FitParser["parseAsync"]>>;
 
 const readFit = (bytes: Uint8Array): Promise<ParsedFit> =>
   new FitParser({ force: true, mode: "list" }).parseAsync(toArrayBuffer(bytes));
+
+function barometerOf(fit: ParsedFit): ActivityStreams["barometer"] {
+  const listed = (fit.device_infos ?? []).some((d) => String(d.device_type) === BAROMETER);
+  if (!listed) return undefined;
+  const ascent = fit.sessions?.[0]?.total_ascent;
+  return ascent !== undefined && Number.isFinite(ascent) ? { ascent_m: ascent } : {};
+}
 
 function summaryOf(fit: ParsedFit, bytes: Uint8Array): ActivitySummary {
   const session = fit.sessions?.[0];

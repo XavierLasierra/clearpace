@@ -7,6 +7,7 @@ import {
   seconds,
   secondsPerKm,
 } from "../units/units";
+import { climbOf, matchRepeatedSpots, MIN_CLIMB_M, smoothGpsAltitude } from "./elevation";
 import type { ActivityStreams, RoutePoint } from "./streams";
 import { hrZones, timeInZones, type ZoneBounds } from "./zones";
 
@@ -65,7 +66,11 @@ export interface ActivityProfile {
   /** Metres per second, so faster is higher, as in the laps chart. */
   readonly speed: Series;
   readonly hr?: Series & { readonly zones?: ZoneBounds };
-  readonly altitude?: Series & { readonly gain_m: number };
+  readonly altitude?: Series & {
+    readonly gain_m: number;
+    /** True when the file names no barometer: altitude is smoothed GPS and the gain an estimate. */
+    readonly estimated: boolean;
+  };
   readonly zones?: readonly ZoneTime[];
   readonly route?: RouteShapeView;
   /** The file has a route but the runner turned its drawing off. */
@@ -93,8 +98,7 @@ export function activityProfile(
   const zones = hrZones(options.thresholdHr);
   const hrs = points.map((p) => p.hr_bpm);
   const hrRange = rangeOf(hrs);
-  const alts = points.map((p) => p.altitude_m);
-  const altRange = rangeOf(alts);
+  const altitude = altitudeOf(streams);
   const zoneTimes = zones && streams.hrSeconds.size > 0 ? zoneTimesOf(streams, zones) : undefined;
   const route =
     options.route === "off" || !streams.route
@@ -115,9 +119,7 @@ export function activityProfile(
           },
         }
       : {}),
-    ...(altRange && altRange[1] - altRange[0] >= MIN_ELEVATION_RANGE_M
-      ? { altitude: { values: alts, min: altRange[0], max: altRange[1], gain_m: gainOf(alts) } }
-      : {}),
+    ...(altitude ? { altitude } : {}),
     ...(zoneTimes ? { zones: zoneTimes } : {}),
     ...(route ? { route } : {}),
     ...(options.route === "off" && streams.route ? { routeOff: true as const } : {}),
@@ -150,15 +152,23 @@ function rangeOf(values: ReadonlyArray<number | undefined>): readonly [number, n
   return present.length === 0 ? undefined : [Math.min(...present), Math.max(...present)];
 }
 
-function gainOf(values: ReadonlyArray<number | undefined>): number {
-  let gain = 0;
-  let previous: number | undefined;
-  for (const value of values) {
-    if (value === undefined) continue;
-    if (previous !== undefined && value > previous) gain += value - previous;
-    previous = value;
-  }
-  return Math.round(gain);
+function altitudeOf({ points, route, barometer }: ActivityStreams): ActivityProfile["altitude"] {
+  const raw = points.map((p) => p.altitude_m);
+  const at = points.map((p) => p.distance_m);
+  const values = barometer
+    ? raw
+    : smoothGpsAltitude(at, route ? matchRepeatedSpots(at, raw, route) : raw);
+  const range = rangeOf(values);
+  if (!range || range[1] - range[0] < MIN_ELEVATION_RANGE_M) return undefined;
+  return {
+    values,
+    min: range[0],
+    max: range[1],
+    gain_m: barometer
+      ? Math.round(barometer.ascent_m ?? climbOf(raw, MIN_CLIMB_M.barometer))
+      : climbOf(values, MIN_CLIMB_M.gps),
+    estimated: !barometer,
+  };
 }
 
 function zoneTimesOf(streams: ActivityStreams, zones: ZoneBounds): ZoneTime[] {

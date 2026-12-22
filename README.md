@@ -31,7 +31,7 @@ ClearPace is written and reviewed by its author, a runner, not a certified coach
 
 ClearPace makes network requests only if you connect a service. Garmin is the only one today:
 
-- **Garmin Connect Personal API** (`personal.connectapi.garmin.com`). Requests are made only after you connect Garmin with **your own** Personal API key (**Connect a service**), and then when you press **Sync** or turn on **Sync when Obsidian starts**. When you connect, ClearPace checks the key with Garmin before saving it. It exchanges the key for a short-lived access token, lists your recent activities, and downloads the original files of your runs and strength workouts. These go straight from Garmin into your vault; ClearPace runs no server, and nothing is sent anywhere else.
+- **Garmin Connect Personal API** (`personal.connectapi.garmin.com`). Requests are made only after you connect Garmin with **your own** Personal API key (**Connect a service**), and then when you press **Sync** or turn on **Sync when Obsidian starts**. When you connect, ClearPace checks the key with Garmin before saving it. It exchanges the key for a short-lived access token, lists your activities since the start date you choose (up to a year back) or since the last sync, and downloads the original files of your runs and strength workouts. These go straight from Garmin into your vault; ClearPace runs no server, and nothing is sent anywhere else.
 - The key is kept in Obsidian's secret storage, never in the plugin's settings file.
 - ClearPace is not affiliated with or endorsed by Garmin. Garmin offers the Personal API for personal use; each user brings their own key.
 

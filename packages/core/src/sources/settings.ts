@@ -10,6 +10,8 @@ export interface SourceSettings {
   readonly syncOnStartup: boolean;
   /** Last date synced, YYYY-MM-DD. */
   readonly syncedThrough?: string;
+  /** First day the first sync covers, YYYY-MM-DD; unused once something is synced. */
+  readonly syncFrom?: string;
 }
 
 /** A week's notice before a key expires. */
@@ -22,16 +24,21 @@ export function readSourceSettings(raw: unknown): Record<string, SourceSettings>
   for (const { id } of SOURCES) {
     const entry = (raw as Record<string, unknown>)[id];
     if (typeof entry !== "object" || entry === null) continue;
-    const { secretId, expires, syncOnStartup, syncedThrough } = entry as Record<string, unknown>;
+    const { secretId, expires, syncOnStartup, syncedThrough, syncFrom } = entry as Record<
+      string,
+      unknown
+    >;
     if (typeof secretId !== "string" || secretId.trim() === "") continue;
     const date = (value: unknown) =>
       typeof value === "string" && isIsoDate(value) ? value : undefined;
     const synced = date(syncedThrough);
+    const from = date(syncFrom);
     result[id] = {
       secretId: secretId.trim(),
       expires: date(expires) ?? "",
       syncOnStartup: syncOnStartup === true,
       ...(synced === undefined ? {} : { syncedThrough: synced }),
+      ...(from === undefined ? {} : { syncFrom: from }),
     };
   }
   return result;

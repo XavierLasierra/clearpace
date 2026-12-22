@@ -35,5 +35,5 @@ export const garminSource: ActivitySource = {
   ],
   expiryChoicesDays: [30, 90, 180, 365],
   verify: (http, secret) => clientFor(http, secret).verify(),
-  sync: (http, secret, context, lastSync) => syncGarmin(clientFor(http, secret), context, lastSync),
+  sync: (http, secret, context, since) => syncGarmin(clientFor(http, secret), context, since),
 };

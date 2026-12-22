@@ -26,10 +26,20 @@ export interface SourceStep {
   readonly links?: readonly SourceLink[];
 }
 
+/** Where a sync starts: after the last one, or for the first one at a chosen date. */
+export interface SyncSince {
+  /** Last date synced, YYYY-MM-DD. */
+  readonly lastSync?: string;
+  /** First day to sync when nothing has been synced yet, YYYY-MM-DD. */
+  readonly from?: string;
+}
+
 export interface SourceSyncResult {
   readonly outcomes: readonly ImportOutcome[];
   /** Date (YYYY-MM-DD) to pass back as `lastSync` next time. */
   readonly syncedThrough: string;
+  /** What stopped the sync after `syncedThrough`; absent when it finished. */
+  readonly error?: unknown;
 }
 
 /**
@@ -51,6 +61,6 @@ export interface ActivitySource {
     http: Http,
     secret: string,
     context: ImportContext,
-    lastSync?: string
+    since?: SyncSince
   ): Promise<SourceSyncResult>;
 }

@@ -7,7 +7,7 @@ export const en = {
   "view.import": "Import runs",
   "view.sync": "Sync",
   "view.connect": "Connect a service",
-  "view.actions": "Add runs",
+  "view.actions": "Training actions",
   "settings.import.name": "Import runs",
   "settings.import.desc":
     "Pick .fit, .gpx or .zip files. Files dropped into {folder} are imported automatically.",
@@ -359,6 +359,22 @@ export const en = {
   "command.open-view": "Open training view",
   "command.rebuild-index": "Rebuild training index",
   "notice.index-rebuilt": "Training index rebuilt: {count} notes.",
+  "command.export-workouts": "Export workouts for watch",
+  "export.title": "Copy workouts to your watch",
+  "export.done": "Workouts for the next two weeks: {count}. They are in {folder}.",
+  "export.step.connect": "Connect your Garmin watch to a computer with its USB cable.",
+  "export.step.copy":
+    "Copy every file in {folder}, schedule.fit included, to the GARMIN/NewFiles folder on the watch.",
+  "export.step.eject": "Eject the watch, unplug it and give it a moment.",
+  "export.step.find":
+    "On the watch, press START, choose Run and hold UP. The workouts are under Training, in the training calendar.",
+  "export.update":
+    "Changed your plan? Export and copy again: edited workouts are replaced, so there is nothing to delete. The files replace the calendar on the watch.",
+  "export.no-drive":
+    "If the watch does not appear as a drive, set System > USB mode to mass storage on the watch.",
+  "export.none": "No planned runs to export in the next two weeks.",
+  "export.skipped": "Left out, because they have no steps, distance or time: {titles}",
+  "export.failed": "The workouts could not be exported: {reason}",
   "command.import-activities": "Import activity files",
   "import.unknown-format": "Not a FIT, GPX or ZIP file.",
   "import.summary":

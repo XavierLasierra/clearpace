@@ -8,6 +8,7 @@ export const DEFAULT_ROOT = "ClearPace";
 const PLANS = "Plans";
 const ACTIVITIES = "Activities";
 const WORKOUTS = "Workouts";
+const WATCH = "Watch";
 const MARKDOWN = ".md";
 const UNTITLED = "Untitled";
 
@@ -67,6 +68,9 @@ export const workoutsFolder = (layout: VaultLayout): string => joinPath(layout.r
 /** "<root>/Workouts/6 x 800 m.md" */
 export const workoutNotePath = (layout: VaultLayout, name: string): string =>
   joinPath(workoutsFolder(layout), safeFileName(name) + MARKDOWN);
+
+/** Workout files to copy to a watch; apart from "Import", so they are never read as runs. */
+export const watchFolder = (layout: VaultLayout): string => joinPath(layout.root, WATCH);
 
 /** Appends " 2", " 3"… before the extension until `taken` says the path is free. */
 export async function uniquePath(

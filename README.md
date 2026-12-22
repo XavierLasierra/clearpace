@@ -14,7 +14,7 @@ VDOT is a trademark of The Run SMART Project. ClearPace is not affiliated with i
 
 ## How to use it
 
-1. **Set your profile.** Under **Settings → ClearPace**, enter a recent race and its time, which set your training paces, and optionally your heart rates.
+1. **Set your profile.** Under **Settings → ClearPace**, enter a recent race and its time, which set your training paces, and optionally your heart rates. **Fill in from your runs** estimates the ones you leave empty, except resting heart rate.
 2. **Make a plan.** Run **New plan** from the command palette or the training view. Pick the race, its date, your days per week, your current weekly volume and, if you like, strength sessions, check the preview, and create it. ClearPace writes a plan note and one note per session, each saying why it is there.
 3. **Add your runs.** Press **Import runs** at the top of the training view, or drop FIT, GPX or ZIP files into the `ClearPace/Import` folder (they are imported automatically). To pull runs from your watch, press **Connect a service**, follow the steps to get your Garmin Personal API key, and paste it; after that, **Sync** fetches new runs and strength workouts. Each one becomes an activity note.
 4. **Follow along.** Open the training view: **Week** shows the week day by day, split into morning and afternoon, **List** shows every week of your active plans with its volume, and **Month** is a calendar of sessions and runs, past plans included. List and Month can show everything, only sessions or only runs, and with several plans each gets a colour you can hide. ClearPace pairs your runs with sessions on its own, and warns you when training drifts from the plan.

@@ -3,7 +3,9 @@ import {
   type MessageKey,
   isIsoDate,
   joinPath,
+  formatDuration,
   parseDuration,
+  type ProfileEstimate,
   RACE_DISTANCES,
   readSourceSettings,
   ROUTE_SHAPES,
@@ -11,6 +13,7 @@ import {
   type RunnerProfile,
   type SourceSettings,
   runnerProfile,
+  seconds,
 } from "@clearpace/core";
 
 /** Built-in intensity models (core plans/methods.ts). */
@@ -129,6 +132,27 @@ export function readSettings(data: unknown): ClearPaceSettings {
 
 export const importFolder = (settings: ClearPaceSettings): string =>
   joinPath(settings.root, IMPORT_FOLDER);
+
+/** The estimates for profile fields left empty; a race is one value, so it fills in whole. */
+export function emptyFieldEstimates(
+  settings: ClearPaceSettings,
+  { hr_max_bpm, hr_threshold_bpm, race }: ProfileEstimate
+): Partial<ClearPaceSettings> {
+  const hasRace = settings.raceDistance !== "" && settings.raceTime !== "";
+  return {
+    ...(settings.hrMaxBpm === 0 && hr_max_bpm !== undefined ? { hrMaxBpm: hr_max_bpm } : {}),
+    ...(settings.hrThresholdBpm === 0 && hr_threshold_bpm !== undefined
+      ? { hrThresholdBpm: hr_threshold_bpm }
+      : {}),
+    ...(race && !hasRace
+      ? {
+          raceDistance: race.distance,
+          raceTime: formatDuration(seconds(race.time_s)),
+          raceDate: race.date,
+        }
+      : {}),
+  };
+}
 
 /** The runner profile the core uses for load and paces. */
 export function profileFrom(settings: ClearPaceSettings): RunnerProfile {

@@ -104,9 +104,20 @@ export default class ClearPacePlugin extends Plugin {
   }
 
   async updateSettings(changes: Partial<ClearPaceSettings>): Promise<void> {
+    const settings = readSettings({ ...this.settings, ...changes });
+    const applied = this.applySettings(settings);
+    await this.saveData(settings);
+    await applied;
+  }
+
+  /** Vault sync changed data.json: without this, the next save would undo the other device's edits. */
+  async onExternalSettingsChange(): Promise<void> {
+    await this.applySettings(readSettings(await this.loadData()));
+  }
+
+  private async applySettings(settings: ClearPaceSettings): Promise<void> {
     const previousRoot = this.settings.root;
-    this.settings = readSettings({ ...this.settings, ...changes });
-    await this.saveData(this.settings);
+    this.settings = settings;
     this.indexState.refresh();
     // The view shows the import folder and the service buttons, which follow settings.
     this.rerenderViews();
@@ -175,7 +186,7 @@ export default class ClearPacePlugin extends Plugin {
     if (leaf) await workspace.revealLeaf(leaf);
   }
 
-  private rerenderViews(): void {
+  rerenderViews(): void {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_TRAINING)) {
       if (leaf.view instanceof TrainingView) leaf.view.render();
     }

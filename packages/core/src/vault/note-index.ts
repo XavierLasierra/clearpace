@@ -4,7 +4,10 @@ import type { Store } from "./store";
 
 export interface Skipped {
   readonly path: string;
-  readonly failure: Exclude<ParseFailure, { reason: "not-clearpace" }>;
+  readonly failure:
+    | Exclude<ParseFailure, { reason: "not-clearpace" }>
+    /** A second note of the same recording, such as a sync tool's conflict copy. */
+    | { readonly reason: "duplicate"; readonly of: string };
 }
 
 /**
@@ -65,9 +68,11 @@ export class NoteIndex {
     return this.notes.get(path);
   }
 
-  /** Notes that look like ClearPace's but failed validation, so the UI can say why. */
+  /** ClearPace notes left out of the training data, with the reason for the UI to show. */
   problems(): Skipped[] {
-    return [...this.skipped.values()].sort((a, b) => a.path.localeCompare(b.path));
+    return [...this.skipped.values(), ...this.byRecording().copies].sort((a, b) =>
+      a.path.localeCompare(b.path)
+    );
   }
 
   /** Path of the activity imported from this recording, if any. */
@@ -88,12 +93,31 @@ export class NoteIndex {
       .sort(([, a], [, b]) => a.date.localeCompare(b.date));
   }
 
+  /** One note per recording, so a run with two notes counts once. */
   activities(): Array<[string, ActivityNote]> {
-    return this.ofKind("activity").sort(([, a], [, b]) => a.date.localeCompare(b.date));
+    return this.byRecording().kept.sort(([, a], [, b]) => a.date.localeCompare(b.date));
   }
 
   workouts(): Array<[string, WorkoutNote]> {
     return this.ofKind("workout").sort(([, a], [, b]) => a.name.localeCompare(b.name));
+  }
+
+  /** Keeps the note linked to a session, else the one with the shortest path: copies add a suffix. */
+  private byRecording(): { kept: Array<[string, ActivityNote]>; copies: Skipped[] } {
+    const kept = new Map<string, [string, ActivityNote]>();
+    const copies: Skipped[] = [];
+    const ordered = this.ofKind("activity").sort(
+      ([aPath, a], [bPath, b]) =>
+        Number(b.session !== undefined) - Number(a.session !== undefined) ||
+        aPath.length - bPath.length ||
+        aPath.localeCompare(bPath)
+    );
+    for (const [path, note] of ordered) {
+      const original = kept.get(note.source_id);
+      if (original === undefined) kept.set(note.source_id, [path, note]);
+      else copies.push({ path, failure: { reason: "duplicate", of: original[0] } });
+    }
+    return { kept: [...kept.values()], copies };
   }
 
   private ofKind<K extends ClearPaceNote["kind"]>(

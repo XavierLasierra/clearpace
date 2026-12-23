@@ -30,7 +30,8 @@ Import FIT, GPX or ZIP files, or connect Garmin with your own Personal API key. 
 
 - Plans, sessions and runs are Markdown notes and activity files you can read without ClearPace.
 - There is no ClearPace account or server, and no telemetry.
-- ClearPace goes online only if you connect Garmin, and then talks only to Garmin.
+- ClearPace goes online only if you connect Garmin, and then talks only to Garmin. Your key stays on the device where you enter it.
+- If you sync or share your vault, your notes and the original activity files, with their GPS tracks, go with it.
 
 ## Install
 

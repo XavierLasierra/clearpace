@@ -1,4 +1,4 @@
-import { type CalendarShow, visibleEntries } from "@clearpace/core";
+import { type CalendarShow, type Skipped, type Translate, visibleEntries } from "@clearpace/core";
 import { useId, useState, useSyncExternalStore } from "react";
 import { useView, type ViewActions, ViewProvider } from "@/react/view-context";
 import type { IndexSnapshot, IndexState } from "@/state/index-state";
@@ -157,15 +157,8 @@ export function TrainingPanel({
             )}
             {snapshot.problems.length > 0 && (
               <ul className="clearpace-panel__problems">
-                {snapshot.problems.slice(0, MAX_PROBLEMS_SHOWN).map(({ path, failure }) => (
-                  <li key={path}>
-                    {failure.reason === "invalid"
-                      ? t("view.problem.invalid", { path, issues: failure.issues.join("; ") })
-                      : t("view.problem.unsupported-version", {
-                          path,
-                          version: String(failure.version),
-                        })}
-                  </li>
+                {snapshot.problems.slice(0, MAX_PROBLEMS_SHOWN).map((problem) => (
+                  <li key={problem.path}>{problemText(problem, t)}</li>
                 ))}
               </ul>
             )}
@@ -174,6 +167,17 @@ export function TrainingPanel({
       </section>
     </ViewProvider>
   );
+}
+
+function problemText({ path, failure }: Skipped, t: Translate): string {
+  switch (failure.reason) {
+    case "invalid":
+      return t("view.problem.invalid", { path, issues: failure.issues.join("; ") });
+    case "duplicate":
+      return t("view.problem.duplicate", { path, of: failure.of });
+    case "unsupported-version":
+      return t("view.problem.unsupported-version", { path, version: String(failure.version) });
+  }
 }
 
 type Ready = Extract<IndexSnapshot, { status: "ready" }>;

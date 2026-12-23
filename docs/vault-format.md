@@ -34,6 +34,7 @@ Press **Import runs** in the training view (or run the command of the same name)
 - The original file is copied next to its note, with the same name, unless **Keep original files** is off.
 - A strength workout (FIT `training`/`strength_training`, Garmin `strength_training`) becomes an activity note with `sport: strength`, titled "Strength 40 min": date, local start time, moving time and heart rate, with `distance_m: 0` and no pace, laps or `load`. Its card shows time and heart rate only. Strength never counts toward weekly distance, alerts or the running rules.
 - Activities that are neither runs nor strength are skipped. A recording that was already imported is skipped as a duplicate. The duplicate check uses the device serial number and creation time inside the FIT file, so a manual export and a Garmin sync of the same run are recognised as one. For GPX, it uses a hash of the file.
+- If two devices import the same run before your vault syncs, both write the same file name, so most sync tools end up with one note. When a tool leaves a conflict copy, ClearPace counts the run once, keeping the note linked to a session or else the one with the shorter name, and the training view names the copy so you can delete it.
 - Once processed, files in the `Import` folder are moved to the trash. Files that fail stay in the folder, and the notice says why.
 - GPX has no laps or moving time, so its duration runs from the first point to the last.
 

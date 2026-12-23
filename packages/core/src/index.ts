@@ -29,6 +29,7 @@ export * from "./sources/registry";
 export * from "./sources/settings";
 export * from "./sources/first-sync";
 export * from "./tracking/match";
+export * from "./tracking/session-runs";
 export * from "./tracking/manual-link";
 export * from "./tracking/weekly";
 export * from "./tracking/current-week";

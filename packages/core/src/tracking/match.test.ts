@@ -370,3 +370,94 @@ describe("matching strength", () => {
     expect(pairs[`CP/Plans/${PLAN}/run.md`]).toEqual(["CP/Activities/2026/jog.md", "done"]);
   });
 });
+
+describe("matching several runs to one session", () => {
+  const DAY = "2026-12-08";
+  const SESSION = `CP/Plans/${PLAN}/race.md`;
+  const at = (name: string, time: string, distance_m: number, duration_s: number, more = {}) =>
+    w(name, { date: DAY, start: `${DAY}T${time}+01:00`, distance_m, duration_s, ...more });
+  const race = (target_distance_m: number, more: Partial<SessionNote> = {}) =>
+    s("race", { date: DAY, type: "test", target_distance_m, ...more });
+  const warmUp = at("warm-up", "19:43:08", 2043, 802);
+  const fiveK = at("5k", "20:03:15", 5014, 1149);
+  const coolDown = at("cool-down", "20:46:27", 416, 144);
+  const extrasOf = (sessions: Entry<SessionNote>[], activities: Entry<ActivityNote>[]) =>
+    matchActivities(input(sessions, activities)).sessions.map((m) => m.extras);
+
+  it("adds the warm-up and cool-down, and judges the sum", () => {
+    const result = matchActivities(input([race(10000)], [warmUp, fiveK, coolDown]));
+    expect(result.sessions[0]).toMatchObject({
+      activity: fiveK[0],
+      extras: [coolDown[0], warmUp[0]],
+      status: "partial", // 7.5 of 10 km
+    });
+    expect(result.unclaimed).toEqual([]);
+    const shorter = matchActivities(input([race(9000)], [warmUp, fiveK, coolDown]));
+    expect(shorter.sessions[0]?.status).toBe("done");
+  });
+
+  it("links every run to the session, and a second match changes nothing", () => {
+    const sessions = [race(10000)];
+    const activities = [warmUp, fiveK, coolDown];
+    const data = input(sessions, activities);
+    const patches = matchPatches(data, matchActivities(data));
+    expect(patches.filter((p) => p.kind === "activity").map((p) => p.path)).toHaveLength(3);
+    const apply = <N>([path, note]: Entry<N>): Entry<N> => [
+      path,
+      { ...note, ...patches.find((p) => p.path === path)?.changes },
+    ];
+    const next = input(sessions.map(apply), activities.map(apply));
+    const again = matchActivities(next);
+    expect(again.sessions[0]?.extras).toEqual([coolDown[0], warmUp[0]]);
+    expect(matchPatches(next, again)).toEqual([]);
+  });
+
+  it("takes runs up to 60 minutes from the main run", () => {
+    const main = at("main", "10:00:00", 10000, 3600);
+    expect(extrasOf([race(10000)], [main, at("near", "12:00:00", 1000, 300)])).toEqual([
+      ["CP/Activities/2026/near.md"],
+    ]);
+    expect(extrasOf([race(10000)], [main, at("far", "12:00:01", 1000, 300)])).toEqual([[]]);
+  });
+
+  it("leaves out runs without a start, strength and runs the user unlinked", () => {
+    const others = [
+      w("gpx", { date: DAY, start: undefined, distance_m: 1000 }),
+      at("gym", "20:30:00", 0, 1200, { sport: "strength" }),
+      at("unlinked", "20:30:00", 1000, 300, { unplanned_by: "user" }),
+    ];
+    expect(extrasOf([race(5000)], [fiveK, ...others])).toEqual([[]]);
+  });
+
+  it("gives each session its own run first, then the nearest one the rest", () => {
+    const easy = s("easy", { date: DAY, type: "easy", target_distance_m: 8000 });
+    const activities = [warmUp, fiveK, at("jog", "21:00:00", 8000, 2700)];
+    const result = matchActivities(input([easy, race(5000)], activities));
+    expect(result.sessions.map((m) => [m.activity, m.extras])).toEqual([
+      ["CP/Activities/2026/jog.md", []],
+      [fiveK[0], [warmUp[0]]],
+    ]);
+  });
+
+  it("completes a partial session when a run joins later, and keeps it partial otherwise", () => {
+    const link = { session: `[[${SESSION.replace(".md", "")}]]` };
+    const linked: Entry<ActivityNote> = [fiveK[0], { ...fiveK[1], ...link }];
+    const partial = race(7000, { status: "partial", activity: noteLink(fiveK[0]) });
+    const joined = matchActivities(input([partial], [linked, warmUp]));
+    expect(joined.sessions[0]?.status).toBe("done");
+    const settled = matchActivities(
+      input([partial], [linked, [warmUp[0], { ...warmUp[1], ...link }]])
+    );
+    expect(settled.sessions[0]).toMatchObject({ status: "partial", extras: [warmUp[0]] });
+  });
+
+  it("makes the longest linked run the main one when the session has none", () => {
+    const link = { session: `[[${SESSION.replace(".md", "")}]]` };
+    const runs = [warmUp, fiveK].map(([path, note]) => [path, { ...note, ...link }] as const);
+    expect(matchActivities(input([race(7000)], runs)).sessions[0]).toMatchObject({
+      activity: fiveK[0],
+      extras: [warmUp[0]],
+      status: "done",
+    });
+  });
+});

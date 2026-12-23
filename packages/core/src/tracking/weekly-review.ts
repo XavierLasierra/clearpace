@@ -1,3 +1,4 @@
+import { doneTotal } from "./session-runs";
 import type { MessageKey, Translate } from "../i18n/translator";
 import { formatKm, metres } from "../units/units";
 import { wikiLink } from "../vault/paths";
@@ -43,7 +44,7 @@ export function weeklyReviewBody(
     "| --- | --- | --- | --- | --- |",
     ...sessions.map(
       (s) =>
-        `| ${s.session.date} | ${tableLink(s.path, s.session.title)} | ${km(s.session.target_distance_m)} | ${km(s.activity?.distance_m)} | ${t(STATUS[s.status])} |`
+        `| ${s.session.date} | ${tableLink(s.path, s.session.title)} | ${km(s.session.target_distance_m)} | ${km(doneTotal(s)?.distance_m)} | ${t(STATUS[s.status])} |`
     ),
     "",
     t("review.totals", {

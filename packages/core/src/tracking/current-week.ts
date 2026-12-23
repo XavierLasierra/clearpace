@@ -9,7 +9,10 @@ export interface WeekSession {
   readonly session: SessionNote;
   /** Status from matching, which may be ahead of the note until it is written. */
   readonly status: SessionNote["status"];
+  /** The session's main run. */
   readonly activity?: ActivityNote;
+  /** Its other runs, such as a warm-up; see doneTotal for the sum. */
+  readonly extras?: readonly ActivityNote[];
 }
 
 export interface CurrentWeek {
@@ -59,6 +62,7 @@ export function currentWeek(
         session: m.session,
         status: m.status,
         ...(activity ? { activity } : {}),
+        extras: m.extras.flatMap((path) => activities.get(path) ?? []),
       };
     })
     .sort((a, b) => a.session.date.localeCompare(b.session.date));

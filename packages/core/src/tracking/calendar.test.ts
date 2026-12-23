@@ -10,6 +10,7 @@ import {
   visibleEntries,
 } from "./calendar";
 import { activePlanIds, type Entry, type MatchInput, matchActivities } from "./match";
+import { doneTotal } from "./session-runs";
 
 const TODAY = "2026-12-16";
 const past: PlanNote = { ...plan, id: "10k-2026", name: "10K 2026", race_date: "2026-10-04" };
@@ -84,6 +85,31 @@ describe("calendarEntries", () => {
     ]);
     const first = entries[0];
     expect(first?.kind === "session" && first.activity?.distance_m).toBe(8000);
+  });
+
+  it("sums every run of a session, in active and past plans", () => {
+    const link = { session: "[[CP/Plans/10k-2026/2026-09-20]]" };
+    const { entries } = build(
+      [
+        s("2026-09-20", { plan: past.id, activity: "[[CP/Activities/2026-09-20]]" }),
+        s("2026-12-15", { target_distance_m: 5000 }),
+      ],
+      [
+        w("2026-09-20", { distance_m: 8000, ...link }),
+        [
+          "CP/Activities/warm-up.md",
+          { ...activity, date: "2026-09-20", distance_m: 2000, ...link },
+        ],
+        w("2026-12-15", { distance_m: 5000 }),
+        [
+          "CP/Activities/cool-down.md",
+          { ...activity, start: "2026-12-15T08:30:00+01:00", distance_m: 1000 },
+        ],
+      ]
+    );
+    expect(entries.map((e) => e.kind === "session" && doneTotal(e)?.distance_m)).toEqual([
+      10000, 6000,
+    ]);
   });
 
   it("keeps sessions of two overlapping plans apart", () => {

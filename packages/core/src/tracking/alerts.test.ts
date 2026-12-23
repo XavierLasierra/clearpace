@@ -40,6 +40,15 @@ describe("weekAlert", () => {
     expect(a.signals).toEqual([]);
   });
 
+  it("does not call a warm-up next to its session's run an extra run", () => {
+    const at = (time: string) => ({ start: `2026-12-15T${time}+01:00`, duration_s: 1200 });
+    const a = alert(
+      [s("2026-12-15")],
+      [w("2026-12-15", 10, at("08:00:00")), w("2026-12-15", 1, at("07:30:00"))]
+    );
+    expect(kinds(a)).not.toContainEqual(["extra", expect.anything()]);
+  });
+
   it("grades a single-run spike against the longest run of 30 days", () => {
     const history = [w("2026-11-20", 10)];
     expect(kinds(alert([s("2026-12-15")], [...history, w("2026-12-15", 11.5)]))).toContainEqual([

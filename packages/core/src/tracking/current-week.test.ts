@@ -54,6 +54,25 @@ describe("currentWeek", () => {
     expect(week?.unplanned).toBe(1);
   });
 
+  it("carries a session's warm-up without calling it unplanned", () => {
+    const warmUp: Entry<ActivityNote> = [
+      "CP/Activities/warm-up.md",
+      {
+        ...activity,
+        date: "2026-12-14",
+        start: "2026-12-14T07:00:00+01:00",
+        distance_m: 2000,
+        duration_s: 720,
+      },
+    ];
+    const week = run(
+      [s("2026-12-14")],
+      [w("2026-12-14", { start: "2026-12-14T07:30:00+01:00" }), warmUp]
+    );
+    expect(week?.sessions[0]?.extras?.map((x) => x.distance_m)).toEqual([2000]);
+    expect(week?.unplanned).toBe(0);
+  });
+
   it("returns an empty week when the plan has nothing this week", () => {
     const week = run([s("2027-01-05")], []);
     expect(week?.sessions).toEqual([]);

@@ -1145,6 +1145,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Every run of a session that has several, under their total. */
+.clearpace-card__runs {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .clearpace-workout {
   display: flex;
   flex-direction: column;

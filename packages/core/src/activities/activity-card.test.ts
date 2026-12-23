@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { activity, session } from "../testing/fixtures";
 import type { SessionNote } from "../vault/schema";
 import type { LapSummary } from "./activity";
-import { activityCard, paceVerdict } from "./activity-card";
+import { activityCard, paceVerdict, withoutTargets } from "./activity-card";
 
 const easy: SessionNote = {
   ...session,
@@ -39,6 +39,12 @@ describe("activityCard", () => {
       targetPace: "4:20–4:40 /km",
       paceVerdict: "on-target",
     });
+  });
+
+  it("names the session of a warm-up without holding it against the targets", () => {
+    const card = activityCard(activity, intervalLaps, withoutTargets(easy));
+    expect(card.plan).toEqual({ title: "Easy 10 km", status: "planned" });
+    expect(card.laps?.target).toBeUndefined();
   });
 
   it("gives no pace verdict when warm-ups or recoveries are part of the average", () => {

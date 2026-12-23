@@ -7,37 +7,45 @@ export interface LinkInput {
 }
 
 /**
- * Links an activity to a session by hand. Any other link of either note is cleared, so no
- * session or activity keeps pointing at a partner it lost. The session goes back to `planned`
- * and loses `skipped_by`; the next match sets its status from the run.
+ * Links an activity to a session by hand, and drops its link to any other session. A session
+ * that already has a main run keeps it, and the activity counts next to it (D-026). The session
+ * goes back to `planned` and loses `skipped_by`; the next match sets its status from the runs.
  */
 export function linkPatches(
   input: LinkInput,
   activityPath: string,
   sessionPath: string
 ): AnyMatchPatch[] {
-  const patches = new Map<string, AnyMatchPatch>();
-  for (const patch of clearLinks(input, activityPath, sessionPath)) patches.set(patch.path, patch);
-  patches.set(activityPath, {
-    path: activityPath,
-    kind: "activity",
-    changes: { session: noteLink(sessionPath), unplanned_by: undefined },
-  });
-  patches.set(sessionPath, {
-    path: sessionPath,
-    kind: "session",
-    changes: { activity: noteLink(activityPath), status: "planned", skipped_by: undefined },
-  });
-  return [...patches.values()];
+  const session = input.sessions.find(([path]) => path === sessionPath)?.[1];
+  const main = linkReader(input).activity(session?.activity);
+  const hasOtherMain = main.kind === "found" && main.path !== activityPath;
+  return [
+    ...releaseSessions(input, activityPath, sessionPath),
+    {
+      path: activityPath,
+      kind: "activity",
+      changes: { session: noteLink(sessionPath), unplanned_by: undefined },
+    },
+    {
+      path: sessionPath,
+      kind: "session",
+      changes: {
+        ...(hasOtherMain ? {} : { activity: noteLink(activityPath) }),
+        status: "planned",
+        skipped_by: undefined,
+      },
+    },
+  ];
 }
 
 /**
  * Unlinks an activity from its session and keeps it out of matching (`unplanned_by: user`). A
- * session it counted for goes back to `planned`; the next match marks it skipped if past.
+ * session it counted for goes back to `planned`; the next match works out its status from the
+ * runs left, or marks it skipped if past.
  */
 export function unlinkPatches(input: LinkInput, activityPath: string): AnyMatchPatch[] {
   return [
-    ...clearLinks(input, activityPath),
+    ...releaseSessions(input, activityPath),
     {
       path: activityPath,
       kind: "activity",
@@ -46,29 +54,22 @@ export function unlinkPatches(input: LinkInput, activityPath: string): AnyMatchP
   ];
 }
 
-/**
- * Patches that remove every link between `activityPath` and its sessions, and between
- * `sessionPath` (when given) and its activities, apart from the notes themselves.
- */
-function clearLinks(input: LinkInput, activityPath: string, sessionPath?: string): AnyMatchPatch[] {
+/** Patches for the sessions `activityPath` counted for, apart from `except`. */
+function releaseSessions(input: LinkInput, activityPath: string, except?: string): AnyMatchPatch[] {
   const links = linkReader(input);
-  const pointsAt = (link: string | undefined, reader: typeof links.session, path: string) => {
-    const state = reader(link);
-    return state.kind === "found" && state.path === path;
-  };
+  const own = links.session(input.activities.find(([path]) => path === activityPath)?.[1].session);
   const patches: AnyMatchPatch[] = [];
   for (const [path, session] of input.sessions) {
-    if (path === sessionPath) continue;
-    if (pointsAt(session.activity, links.activity, activityPath)) {
+    if (path === except) continue;
+    const main = links.activity(session.activity);
+    if (main.kind === "found" && main.path === activityPath) {
       patches.push({ path, kind: "session", changes: { activity: undefined, status: "planned" } });
-    }
-  }
-  if (sessionPath !== undefined) {
-    for (const [path, activity] of input.activities) {
-      if (path === activityPath) continue;
-      if (pointsAt(activity.session, links.session, sessionPath)) {
-        patches.push({ path, kind: "activity", changes: { session: undefined } });
-      }
+    } else if (
+      own.kind === "found" &&
+      own.path === path &&
+      (session.status === "done" || session.status === "partial")
+    ) {
+      patches.push({ path, kind: "session", changes: { status: "planned" } });
     }
   }
   return patches;

@@ -50,6 +50,13 @@ describe("weeklyReviewBody", () => {
     expect(body.trimEnd().endsWith("## How it felt")).toBe(true);
   });
 
+  it("shows the distance of all of a session's runs", () => {
+    const [first] = week.sessions;
+    const extras = [{ ...activity, distance_m: 2000 }];
+    const body = weeklyReviewBody({ ...week, sessions: [{ ...first!, extras }] }, undefined, t);
+    expect(body).toContain("| 10.0 km | 12.1 km | Done |");
+  });
+
   it("keeps link brackets and anchors in titles out of the link", () => {
     const odd: CurrentWeek = {
       ...week,

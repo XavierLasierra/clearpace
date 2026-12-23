@@ -1,4 +1,5 @@
 import {
+  doneTotal,
   addDays,
   type CalendarEntry,
   type CalendarPlan,
@@ -252,7 +253,7 @@ function dayKm(entries: readonly CalendarEntry[]): string {
   const total = entries.reduce((sum, e) => {
     if (!isSession(e)) return sum + e.activity.distance_m;
     if (isStrength(e.session)) return sum;
-    return sum + (e.activity?.distance_m ?? e.session.target_distance_m ?? 0);
+    return sum + (doneTotal(e)?.distance_m ?? e.session.target_distance_m ?? 0);
   }, 0);
   return total > 0 ? formatKm(metres(total)) : "";
 }

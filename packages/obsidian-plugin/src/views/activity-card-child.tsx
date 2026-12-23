@@ -1,4 +1,4 @@
-import { activityCard, linkReader, type NoteIndex } from "@clearpace/core";
+import { activityCard, linkReader, type NoteIndex, withoutTargets } from "@clearpace/core";
 import type { ReactNode } from "react";
 import type { FitDetail } from "@/activities/fit-reader";
 import { IndexBlock } from "@/react/mount";
@@ -27,17 +27,18 @@ export class ActivityCardChild extends IndexBlock {
     const note = index.get(notePath);
     // Copied into another note, or the note is invalid: the training view lists why.
     if (note?.kind !== "activity") return null;
-    const link = linkReader({
-      sessions: index.sessions(),
-      activities: index.activities(),
-    }).session(note.session);
+    const links = linkReader({ sessions: index.sessions(), activities: index.activities() });
+    const link = links.session(note.session);
     const sessionPath = link.kind === "found" ? link.path : undefined;
-    const session = sessionPath === undefined ? undefined : index.get(sessionPath);
+    const linked = sessionPath === undefined ? undefined : index.get(sessionPath);
+    const session = linked?.kind === "session" ? linked : undefined;
+    const main = links.activity(session?.activity);
+    const isExtra = main.kind === "found" && main.path !== notePath;
     const { hrThresholdBpm, routeShape } = plugin.settings;
     const card = activityCard(
       note,
       this.detail.laps,
-      session?.kind === "session" ? session : undefined,
+      session && isExtra ? withoutTargets(session) : session,
       {
         streams: this.detail.streams,
         route: routeShape,

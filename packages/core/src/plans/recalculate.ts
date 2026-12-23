@@ -55,9 +55,10 @@ export type RecalcResult =
   | { readonly ok: false; readonly issues: readonly Explanation[] };
 
 /**
- * A new plan for the weeks left before the race, with the same methods and week
- * (stored weekdays, else the most running, hard and strength sessions of any week) as the old one. It starts from the current fitness score and the lower of
- * the recent weekly distance and this week's planned distance, so missed weeks restart lower.
+ * A new plan for the weeks left before the race, with the same methods and week as the old one:
+ * the stored weekdays, else the most running, hard and strength sessions of any week. It starts
+ * from the current fitness score and the lower of the recent weekly distance and this week's
+ * planned distance, so missed weeks restart lower.
  */
 export function planRecalculation(
   input: RecalcInput,

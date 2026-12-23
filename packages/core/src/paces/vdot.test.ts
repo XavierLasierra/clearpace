@@ -4,7 +4,6 @@ import { createTranslator } from "../i18n/translator";
 import { FITNESS_SCORES, PACE_SHARES, TEST_DISTANCES_M } from "../testing/vdot-fixtures";
 import {
   predictRaceTime,
-  riegelTime,
   speedForVo2,
   sustainableFraction,
   trainingPaces,
@@ -143,13 +142,6 @@ describe("trainingPaces", () => {
   });
 });
 
-describe("riegelTime", () => {
-  it("scales 20:00 5K to 10K at about 2501.8 s", () => {
-    const result = riegelTime(1200, 5000, 10_000);
-    expect(result.value).toBeCloseTo(2501.9, 0);
-  });
-});
-
 describe("input validation", () => {
   it.each([0, -10, Number.NaN, Number.POSITIVE_INFINITY])(
     "throws RangeError on invalid input %s",
@@ -161,9 +153,6 @@ describe("input validation", () => {
       expect(() => vdotFromRace(5000, bad)).toThrow(RangeError);
       expect(() => predictRaceTime(bad, 5000)).toThrow(RangeError);
       expect(() => predictRaceTime(50, bad)).toThrow(RangeError);
-      expect(() => riegelTime(bad, 5000, 10_000)).toThrow(RangeError);
-      expect(() => riegelTime(1200, bad, 10_000)).toThrow(RangeError);
-      expect(() => riegelTime(1200, 5000, bad)).toThrow(RangeError);
       expect(() => trainingPaces(bad)).toThrow(RangeError);
     }
   );
@@ -175,7 +164,6 @@ describe("explanations", () => {
     const results: Explained<unknown>[] = [
       vdotFromRace(5000, 1197),
       predictRaceTime(50, 21_097.5),
-      riegelTime(1200, 5000, 10_000),
       trainingPaces(50),
     ];
 

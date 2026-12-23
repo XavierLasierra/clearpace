@@ -23,15 +23,17 @@ VDOT is a trademark of The Run SMART Project. ClearPace is not affiliated with i
 
 How plans are built is in [docs/plan-generator.md](docs/plan-generator.md), and the safety rules are in [docs/plan-rules.md](docs/plan-rules.md).
 
-## Workouts on your watch
+## Workouts on your Garmin watch
 
-1. Press **Export workouts for watch** in the training view, or run it from the command palette. The next two weeks of planned runs go to `ClearPace/Watch`.
-2. Connect your Garmin watch to a computer with its USB cable.
+Only Garmin watches are supported for now, and only by USB cable: Garmin does not let apps send workouts to Garmin Connect without its approval.
+
+1. Press **Export workouts for Garmin watch** in the training view, or run it from the command palette. The next two weeks of planned runs go to `ClearPace/Watch`.
+2. Connect the watch to a computer with its USB cable.
 3. Copy every file in `ClearPace/Watch`, `schedule.fit` included, to `GARMIN/NewFiles` on the watch.
-4. Eject the watch, unplug it and give it a moment.
-5. On the watch, press **START**, choose **Run** and hold **UP**. The workouts are under **Training**, in the training calendar.
+4. Eject the watch, unplug it and wait a moment.
+5. On the watch, press **START**, choose **Run**, hold **UP**, then open **Training** and the training calendar. Each workout is on its day.
 
-When your plan changes, do the same again. Edited workouts are replaced, so there is nothing to delete, but the files replace the whole calendar on the watch, including one synced from Garmin Connect. If the watch does not appear as a drive, set **System > USB mode** to mass storage on the watch. Nothing is sent over the network. Tested on a Forerunner 245; menus may differ on other models.
+When your plan changes, export and copy again. Edited workouts are replaced, and so is the whole calendar on the watch, including one synced from Garmin Connect. If the watch does not appear as a drive, set **System > USB mode** to mass storage on the watch. Nothing is sent over the network. Tested on a Forerunner 245; menus may differ on other models.
 
 ## Disclaimer
 

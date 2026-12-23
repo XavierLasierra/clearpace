@@ -69,13 +69,13 @@ A step's `kind` is `warmup`, `run`, `recover`, `rest` or `cooldown`. Its length 
 
 **Edit workout** on the card, or in the session's edit form, opens the builder: add steps and repeats, set each one's length and target, move or remove them, and watch the workout's shape and total change. Saving marks the session `authored: user`, and when every step has a distance (or every step a time) the steps set the session's target. **Save to library** keeps a copy as a workout note in `Workouts/`, and **Start from** fills the builder from one. A session copies the library workout's steps, so changing the library note later never changes planned sessions. **New workout** builds a library workout from scratch.
 
-## Workouts for a watch
+## Workouts for a Garmin watch
 
-**Export workouts for watch**, a command and a button in the training view, writes the planned runs of the next 14 days to `<root>/Watch/`: one FIT workout per session, named by date and title, and `schedule.fit`, which puts each one on its day in the watch's training calendar. Only active plans and sessions still `planned` are exported, races included. Strength sessions are not.
+**Export workouts for Garmin watch**, a command and a button in the training view, writes the planned runs of the next 14 days to `<root>/Watch/`: one FIT workout per session, named by date and title, and `schedule.fit`, which puts each one on its day in the watch's training calendar. Only active plans and sessions still `planned` are exported, races included. Strength sessions are not.
 
 A session's `steps` become the watch's steps, with their lengths, repeats, pace or heart rate targets and notes. A session without steps becomes one step with its target distance (or time) and pace. A session with none of these is left out, and the notice names it. Each export moves the files of the previous one to the trash; other files in the folder are left alone.
 
-Copy every file in the folder to `GARMIN/NewFiles` on the watch. The watch keeps one calendar and replaces it whole, so always copy `schedule.fit` with the workouts. This also replaces a calendar synced from Garmin Connect. Changes to the plan reach the watch with the next export and copy, with nothing to delete by hand: an edited workout replaces the old one, because the watch goes by the identity inside the file and not by its name, and it drops scheduled workouts that are no longer on the calendar. Workouts saved on the watch in other ways stay. The import was checked on a Forerunner 245, which shortens titles to about 30 characters.
+Only Garmin watches are supported for now, by USB cable. Copy every file in the folder to `GARMIN/NewFiles` on the watch. The watch keeps one calendar and replaces it whole, so always copy `schedule.fit` with the workouts. This also replaces a calendar synced from Garmin Connect. Changes to the plan reach the watch with the next export and copy, with nothing to delete by hand: an edited workout replaces the old one, because the watch goes by the identity inside the file and not by its name, and it drops scheduled workouts that are no longer on the calendar. Workouts saved on the watch in other ways stay. The import was checked on a Forerunner 245, which shortens titles to about 30 characters.
 
 ## Editing sessions by hand
 

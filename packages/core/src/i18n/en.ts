@@ -359,17 +359,20 @@ export const en = {
   "command.open-view": "Open training view",
   "command.rebuild-index": "Rebuild training index",
   "notice.index-rebuilt": "Training index rebuilt: {count} notes.",
-  "command.export-workouts": "Export workouts for watch",
-  "export.title": "Copy workouts to your watch",
-  "export.done": "Workouts for the next two weeks: {count}. They are in {folder}.",
-  "export.step.connect": "Connect your Garmin watch to a computer with its USB cable.",
+  "command.export-workouts": "Export workouts for Garmin watch",
+  "export.title": "Copy workouts to your Garmin watch",
+  "export.done":
+    "Planned runs exported for the next two weeks: {count}. The files are in {folder}.",
+  "export.garmin-only":
+    "Only Garmin watches are supported for now, and only by USB cable: Garmin does not let apps send workouts to Garmin Connect without its approval.",
+  "export.step.connect": "Connect the watch to a computer with its USB cable.",
   "export.step.copy":
-    "Copy every file in {folder}, schedule.fit included, to the GARMIN/NewFiles folder on the watch.",
-  "export.step.eject": "Eject the watch, unplug it and give it a moment.",
+    "Open {folder} on the computer and copy every file, schedule.fit included, to the GARMIN/NewFiles folder on the watch.",
+  "export.step.eject": "Eject the watch, unplug it and wait a moment.",
   "export.step.find":
-    "On the watch, press START, choose Run and hold UP. The workouts are under Training, in the training calendar.",
+    "On the watch, press START, choose Run, hold UP, then open Training and the training calendar. Menus may differ between models.",
   "export.update":
-    "Changed your plan? Export and copy again: edited workouts are replaced, so there is nothing to delete. The files replace the calendar on the watch.",
+    "Changed your plan? Export and copy again. Edited workouts are replaced, and so is the whole calendar on the watch.",
   "export.no-drive":
     "If the watch does not appear as a drive, set System > USB mode to mass storage on the watch.",
   "export.none": "No planned runs to export in the next two weeks.",

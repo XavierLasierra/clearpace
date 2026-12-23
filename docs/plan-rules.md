@@ -53,7 +53,7 @@ Limits: average pace under-counts interval sessions, because recoveries pull the
 
 ## Alerts
 
-Alerts compare what was run with the plan. Each signal has a level, and a week's alert takes the highest level of its signals. Two medium signals in one week make a high alert. Every alert names its signals and offers "keep plan", and on a generated plan also "recalculate remaining weeks" (see `docs/vault-format.md`). Nothing changes without the user's choice. Medium signals of two different kinds make a high alert; several spikes in one week count as one signal, the largest.
+Alerts compare what was run with the plan. Each signal has a level, and a week's alert takes the highest level of its signals. Two medium signals in one week make a high alert. Every alert names its signals and offers "keep plan", and on a generated plan also "recalculate remaining weeks" (see [Everyday use](everyday-use.md#alerts)). Nothing changes without the user's choice. Medium signals of two different kinds make a high alert; several spikes in one week count as one signal, the largest.
 
 The training view shows this week's alert and last week's. This week is still under way, so its volume and ramp are lower bounds, and only sessions dated before today can count as missed. "Keep plan" hides the alert for that plan and week until it rises to a higher level.
 

@@ -34,7 +34,7 @@ Import FIT, GPX or ZIP files, or connect Garmin with your own Personal API key. 
 
 ## Install
 
-1. In Obsidian 1.11.4 or later, open **Settings → Community plugins** and select **Browse**.
+1. In Obsidian 1.13.0 or later, open **Settings → Community plugins** and select **Browse**.
 2. Search for **ClearPace**, install it and enable it.
 3. Run **New plan** from the command palette.
 

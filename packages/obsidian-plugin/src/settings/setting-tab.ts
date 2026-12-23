@@ -9,12 +9,8 @@ import {
 } from "@clearpace/core";
 import {
   type App,
-  type Debouncer,
-  debounce,
   normalizePath,
   PluginSettingTab,
-  requireApiVersion,
-  Setting,
   type SettingDefinition,
   type SettingDefinitionItem,
 } from "obsidian";
@@ -23,7 +19,6 @@ import {
   type ClearPaceSettings,
   DEFAULT_SETTINGS,
   HR_MAX_BPM,
-  HR_MIN_BPM,
   importFolder,
   isHeartRate,
   INTENSITY_IDS,
@@ -33,7 +28,6 @@ import {
 } from "./settings";
 import { showDate } from "@/date-format";
 
-const SAVE_DELAY_MS = 800;
 /** Control keys of the per-service "sync on start" toggles: "source-startup:garmin". */
 const STARTUP_PREFIX = "source-startup:";
 
@@ -85,9 +79,6 @@ const HEART_RATES = [
 ] as const satisfies ReadonlyArray<{ key: Key; name: MessageKey; desc: MessageKey }>;
 
 export class ClearPaceSettingTab extends PluginSettingTab {
-  /** One debouncer per key, so typing in one field never drops a pending edit of another. */
-  private readonly pending = new Map<string, Debouncer<[unknown], void>>();
-
   constructor(
     app: App,
     private readonly plugin: ClearPacePlugin
@@ -95,7 +86,6 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  /** Obsidian 1.13+: declarative settings, which also appear in settings search. */
   getSettingDefinitions(): SettingDefinitionItem[] {
     const { t } = this.plugin;
     const text = (field: TextField): SettingDefinition => ({
@@ -161,7 +151,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
           {
             name: t("settings.profile.fill.name"),
             desc: t("settings.profile.fill.desc"),
-            action: () => void this.fillProfile(),
+            action: () => void this.plugin.profile.fillProfile().then(() => this.update()),
           },
           ...HEART_RATES.map(({ key, name, desc }) => ({
             name: t(name),
@@ -200,105 +190,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     else await this.save(key, value);
   }
 
-  /** Obsidian before 1.13 renders the tab imperatively. */
-  display(): void {
-    const { containerEl } = this;
-    const { t, settings } = this.plugin;
-    containerEl.empty();
-
-    new Setting(containerEl)
-      .setName(t("settings.import.name"))
-      .setDesc(t("settings.import.desc", { folder: importFolder(settings) }))
-      .addButton((button) =>
-        button
-          .setButtonText(t("settings.import.button"))
-          .setCta()
-          .onClick(() => this.plugin.importer.pickFiles())
-      );
-    new Setting(containerEl)
-      .setName(t("settings.root.name"))
-      .setDesc(t("settings.root.desc"))
-      .addText((text) => {
-        text.inputEl.setAttribute("aria-label", t("settings.root.name"));
-        text
-          .setPlaceholder(DEFAULT_ROOT)
-          .setValue(settings.root)
-          .onChange((value) => this.saveLater("root", value));
-      });
-    new Setting(containerEl)
-      .setName(t("settings.keep-original.name"))
-      .setDesc(t("settings.keep-original.desc"))
-      .addToggle((toggle) =>
-        toggle
-          .setValue(settings.keepOriginal)
-          .onChange((value) => void this.save("keepOriginal", value))
-      );
-    new Setting(containerEl)
-      .setName(t("settings.intensity.name"))
-      .setDesc(t("settings.intensity.desc"))
-      .addDropdown((dropdown) => {
-        dropdown.selectEl.setAttribute("aria-label", t("settings.intensity.name"));
-        dropdown
-          .addOptions(this.intensityOptions())
-          .setValue(settings.defaultIntensity)
-          .onChange((value) => void this.save("defaultIntensity", value));
-      });
-    new Setting(containerEl)
-      .setName(t("settings.route.name"))
-      .setDesc(t("settings.route.desc"))
-      .addDropdown((dropdown) => {
-        dropdown.selectEl.setAttribute("aria-label", t("settings.route.name"));
-        dropdown
-          .addOptions(this.routeOptions())
-          .setValue(settings.routeShape)
-          .onChange((value) => void this.save("routeShape", value));
-      });
-
-    new Setting(containerEl).setName(t("settings.sources.heading")).setHeading();
-    for (const source of SOURCES) this.addSource(source);
-
-    new Setting(containerEl).setName(t("settings.profile.heading")).setHeading();
-    new Setting(containerEl)
-      .setName(t("settings.profile.fill.name"))
-      .setDesc(t("settings.profile.fill.desc"))
-      .addButton((button) =>
-        button
-          .setButtonText(t("settings.profile.fill.button"))
-          .onClick(() => void this.fillProfile())
-      );
-    for (const { key, name, desc } of HEART_RATES) {
-      const setting = new Setting(containerEl).setName(t(name)).setDesc(t(desc));
-      setting.addText((text) => {
-        const input = text.inputEl;
-        input.type = "number";
-        input.inputMode = "numeric";
-        input.min = String(HR_MIN_BPM);
-        input.max = String(HR_MAX_BPM);
-        input.setAttribute("aria-label", t(name));
-        const stored = settings[key];
-        text.setValue(stored > 0 ? String(stored) : "").onChange((value) => {
-          const bpm = value.trim() === "" ? 0 : Number(value);
-          const ok = isHeartRate(bpm);
-          this.showValidity(setting, input, ok ? t(desc) : t("settings.profile.hr.invalid"), ok);
-          if (ok) this.saveLater(key, bpm);
-        });
-      });
-    }
-    new Setting(containerEl)
-      .setName(t("settings.profile.race.distance.name"))
-      .setDesc(t("settings.profile.race.distance.desc"))
-      .addDropdown((dropdown) => {
-        dropdown.selectEl.setAttribute("aria-label", t("settings.profile.race.distance.name"));
-        dropdown
-          .addOptions(this.distanceOptions())
-          .setValue(settings.raceDistance)
-          .onChange((value) => void this.save("raceDistance", value));
-      });
-    this.addTextField(TEXT_FIELDS.raceTime);
-    this.addTextField(TEXT_FIELDS.raceDate);
-  }
-
-  /** Declarative rows for one service: set up, or replace, disconnect and sync on start. */
+  /** Rows for one service: set up, or replace, disconnect and sync on start. */
   private sourceDefinitions(source: ActivitySource): SettingDefinition[] {
     const { t, settings } = this.plugin;
     const service = t(source.name);
@@ -307,7 +199,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
         {
           name: `${service}: ${t("settings.sources.set-up")}`,
           desc: t(source.blurb),
-          action: () => this.plugin.openConnect(source.id, () => this.refresh()),
+          action: () => this.plugin.openConnect(source.id, () => this.update()),
         },
       ];
     }
@@ -315,7 +207,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
       {
         name: `${service}: ${t("settings.sources.replace")}`,
         desc: this.status(source),
-        action: () => this.plugin.openConnect(source.id, () => this.refresh()),
+        action: () => this.plugin.openConnect(source.id, () => this.update()),
       },
       {
         name: t("connect.startup"),
@@ -327,36 +219,9 @@ export class ClearPaceSettingTab extends PluginSettingTab {
       },
       {
         name: `${service}: ${t("settings.sources.disconnect")}`,
-        action: () => void this.plugin.sources.disconnect(source.id).then(() => this.refresh()),
+        action: () => void this.plugin.sources.disconnect(source.id).then(() => this.update()),
       },
     ];
-  }
-
-  /** Imperative rows for one service, for Obsidian before 1.13. */
-  private addSource(source: ActivitySource): void {
-    const { t, settings } = this.plugin;
-    const connected = this.isConnected(source);
-    const row = new Setting(this.containerEl)
-      .setName(t(source.name))
-      .setDesc(connected ? this.status(source) : t(source.blurb))
-      .addButton((button) =>
-        button
-          .setButtonText(t(connected ? "settings.sources.replace" : "settings.sources.set-up"))
-          .onClick(() => this.plugin.openConnect(source.id, () => this.refresh()))
-      );
-    if (!connected) return;
-    row.addButton((button) =>
-      button
-        .setButtonText(t("settings.sources.disconnect"))
-        .onClick(() => void this.plugin.sources.disconnect(source.id).then(() => this.refresh()))
-    );
-    new Setting(this.containerEl)
-      .setName(t("connect.startup"))
-      .addToggle((toggle) =>
-        toggle
-          .setValue(settings.sources[source.id]?.syncOnStartup ?? false)
-          .onChange((value) => void this.saveStartup(source.id, value))
-      );
   }
 
   private isConnected(source: ActivitySource): boolean {
@@ -386,27 +251,9 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     });
   }
 
-  /** Redraws the tab after something other than its own fields changed the settings. */
-  private refresh(): void {
-    if (requireApiVersion("1.13.0")) this.update();
-    else this.display();
-  }
-
-  private async fillProfile(): Promise<void> {
-    this.savePending();
-    await this.plugin.fillProfile();
-    this.refresh();
-  }
-
-  /** Writes edits still waiting on their debounce, so none is lost or overwritten. */
-  private savePending(): void {
-    for (const save of this.pending.values()) save.run();
-  }
-
   /** Loads wait for the tab to close: while typing, the profile is half filled in. */
   hide(): void {
-    this.savePending();
-    void this.plugin.fillLoads();
+    void this.plugin.profile.fillLoads();
     super.hide();
   }
 
@@ -426,41 +273,6 @@ export class ClearPaceSettingTab extends PluginSettingTab {
       "": t("settings.profile.race.none"),
       ...Object.fromEntries(RACE_DISTANCES.map((d) => [d, t(`distance.${d}`)])),
     };
-  }
-
-  /** A text input that saves only empty or valid input, and says why it is invalid. */
-  private addTextField(field: TextField): void {
-    const { t, settings } = this.plugin;
-    const desc = field.desc ? t(field.desc) : "";
-    const setting = new Setting(this.containerEl).setName(t(field.name)).setDesc(desc);
-    setting.addText((text) => {
-      text.inputEl.setAttribute("aria-label", t(field.name));
-      const stored = settings[field.key];
-      text
-        .setPlaceholder(t(field.placeholder))
-        .setValue(typeof stored === "string" ? stored : "")
-        .onChange((value) => {
-          const input = value.trim();
-          const ok = input === "" || field.valid(input);
-          this.showValidity(setting, text.inputEl, ok ? desc : t(field.invalid), ok);
-          if (ok) this.saveLater(field.key, input);
-        });
-    });
-  }
-
-  private showValidity(setting: Setting, input: HTMLElement, message: string, ok: boolean): void {
-    setting.setDesc(message);
-    setting.descEl.toggleClass("clearpace-setting-error", !ok);
-    input.setAttribute("aria-invalid", String(!ok));
-  }
-
-  private saveLater(key: string, value: unknown): void {
-    let save = this.pending.get(key);
-    if (!save) {
-      save = debounce((next: unknown) => void this.save(key, next), SAVE_DELAY_MS, true);
-      this.pending.set(key, save);
-    }
-    save(value);
   }
 
   /** Every write goes through readSettings, which drops values of the wrong type or shape. */

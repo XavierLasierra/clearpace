@@ -2,20 +2,18 @@ import {
   ACTIVITY_CARD_BLOCK,
   createTranslator,
   dictionaryFor,
-  estimateProfile,
-  fillMissingLoads,
   joinPath,
-  NoteIndex,
+  type NoteIndex,
   SESSION_CARD,
   WORKOUT_CARD,
   sourceById,
   type Translate,
   type VaultLayout,
 } from "@clearpace/core";
-import { getLanguage, Notice, Plugin, type TAbstractFile, TFile, TFolder } from "obsidian";
-import { addMissingCards } from "@/activities/card-backfill";
+import { getLanguage, Notice, Plugin } from "obsidian";
 import { FitReader } from "@/activities/fit-reader";
 import { VaultStore } from "@/adapters/vault-store";
+import { registerCommands } from "@/commands";
 import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
 import { ExportService } from "@/plans/export-service";
@@ -27,13 +25,10 @@ import type { ViewActions } from "@/react/view-context";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { ConnectModal } from "@/sources/connect-modal";
 import { SourceService } from "@/sources/source-service";
-import {
-  type ClearPaceSettings,
-  emptyFieldEstimates,
-  profileFrom,
-  readSettings,
-} from "@/settings/settings";
+import { ProfileService } from "@/settings/profile-service";
+import { type ClearPaceSettings, profileFrom, readSettings } from "@/settings/settings";
 import { IndexState } from "@/state/index-state";
+import { TrainingIndex } from "@/state/training-index";
 import { LinkService } from "@/tracking/link-service";
 import { MatchService } from "@/tracking/match-service";
 import { WeeklyReviewService } from "@/tracking/weekly-review-service";
@@ -56,21 +51,19 @@ export default class ClearPacePlugin extends Plugin {
   }));
   /** The core Store over this vault; stateless, so one serves every caller. */
   readonly store = new VaultStore(this.app);
+  readonly index = new TrainingIndex(this);
+  readonly profile = new ProfileService(this);
   readonly importer = new ImportService(this);
   readonly sources = new SourceService(this);
   readonly matcher = new MatchService(this);
   readonly fitReader = new FitReader(this.app);
-  private readonly links = new LinkService(this);
+  readonly links = new LinkService(this);
   private readonly newPlan = new NewPlanService(this);
   private readonly sessionEdit = new SessionEditService(this);
   readonly workouts = new WorkoutService(this);
   readonly exporter = new ExportService(this);
   private readonly recalc = new RecalculateService(this);
-  private readonly weeklyReview = new WeeklyReviewService(this);
-  private index: NoteIndex | null = null;
-  private indexBuild: Promise<NoteIndex> | null = null;
-  /** False while a rebuild runs, so single-note updates do not publish a half-built index. */
-  private indexReady = false;
+  readonly weeklyReview = new WeeklyReviewService(this);
 
   async onload(): Promise<void> {
     this.t = createTranslator(dictionaryFor(getLanguage()));
@@ -86,98 +79,20 @@ export default class ClearPacePlugin extends Plugin {
     this.registerMarkdownCodeBlockProcessor(WORKOUT_CARD.name, (_source, el, ctx) => {
       ctx.addChild(new WorkoutCardChild(el, this, ctx.sourcePath));
     });
-    this.addRibbonIcon(VIEW_ICON, this.t("command.open-view"), () => void this.activateView());
-    this.addCommand({
-      id: "open-view",
-      name: this.t("command.open-view"),
-      callback: () => void this.activateView(),
-    });
-    this.addCommand({
-      id: "new-plan",
-      name: this.t("command.new-plan"),
-      callback: () => this.openNewPlan(),
-    });
-    this.addCommand({
-      id: "new-workout",
-      name: this.t("command.new-workout"),
-      callback: () => void this.workouts.create(),
-    });
-    this.addCommand({
-      id: "weekly-review",
-      name: this.t("command.weekly-review"),
-      callback: () => void this.weeklyReview.create(),
-    });
-    this.addCommand({
-      id: "edit-session",
-      name: this.t("command.edit-session"),
-      checkCallback: (checking) => {
-        const file = this.app.workspace.getActiveFile();
-        const note = file ? this.index?.get(file.path) : undefined;
-        if (!file || note?.kind !== "session") return false;
-        if (!checking) this.editSession(file.path);
-        return true;
-      },
-    });
-    this.addCommand({
-      id: "rebuild-index",
-      name: this.t("command.rebuild-index"),
-      callback: () => void this.rebuildIndex(true),
-    });
-    this.addCommand({
-      id: "import-activities",
-      name: this.t("command.import-activities"),
-      callback: () => this.importer.pickFiles(),
-    });
-    this.addCommand({
-      id: "export-workouts",
-      name: this.t("command.export-workouts"),
-      callback: () => void this.exporter.run(),
-    });
-    this.addCommand({
-      id: "match-activities",
-      name: this.t("command.match-activities"),
-      callback: () => void this.matcher.run(true),
-    });
-    this.addCommand({
-      id: "link-activity",
-      name: this.t("command.link-activity"),
-      checkCallback: (checking) =>
-        this.onActiveActivity(checking, (path) => {
-          void this.links.chooseSession(path);
-        }),
-    });
-    this.addCommand({
-      id: "unlink-activity",
-      name: this.t("command.unlink-activity"),
-      checkCallback: (checking) =>
-        this.onActiveActivity(checking, (path) => {
-          void this.links.unlink(path);
-        }),
-    });
-    this.addCommand({
-      id: "add-activity-cards",
-      name: this.t("command.add-activity-cards"),
-      callback: () => void addMissingCards(this),
-    });
-    this.addCommand({
-      id: "sync-services",
-      name: this.t("command.sync-services"),
-      callback: () => void this.sources.syncAll(),
-    });
-    this.addCommand({
-      id: "connect-service",
-      name: this.t("command.connect-service"),
-      callback: () => this.openConnect(),
-    });
+    this.addRibbonIcon(VIEW_ICON, this.t("command.open-view"), () => void this.openView());
+    registerCommands(this);
     this.addSettingTab(new ClearPaceSettingTab(this.app, this));
     this.registerInterval(window.setInterval(() => this.indexState.checkDay(), DAY_CHECK_MS));
 
     // Indexing waits for the layout so it never slows down Obsidian's start.
     this.app.workspace.onLayoutReady(() => {
-      this.registerVaultEvents();
+      this.index.watchVault();
+      this.registerEvent(this.app.vault.on("create", (file) => this.importer.watch(file)));
+      // Dragging a file into the Import folder inside Obsidian is a move, not a create.
+      this.registerEvent(this.app.vault.on("rename", (file) => this.importer.watch(file)));
       this.sources.remindExpiry();
-      void this.rebuildIndex(false).then(() => {
-        void this.fillLoads();
+      void this.index.rebuild().then(() => {
+        void this.profile.fillLoads();
         this.importer.scanWatchedFolder();
         void this.sources.syncAll(true);
       });
@@ -195,37 +110,7 @@ export default class ClearPacePlugin extends Plugin {
     this.indexState.refresh();
     // The view shows the import folder and the service buttons, which follow settings.
     this.rerenderViews();
-    if (this.settings.root !== previousRoot) await this.rebuildIndex(false);
-  }
-
-  /** Estimates the profile fields left empty from the runs, when the runner asks for it. */
-  async fillProfile(): Promise<void> {
-    const index = await this.readyIndex();
-    const { hrMaxBpm } = this.settings;
-    const estimate = estimateProfile(
-      index.activities().map(([, activity]) => activity),
-      localToday(),
-      hrMaxBpm > 0 ? hrMaxBpm : undefined
-    );
-    const changes = emptyFieldEstimates(this.settings, estimate);
-    if (Object.keys(changes).length === 0) {
-      this.notify(this.t("settings.profile.fill.nothing"));
-      return;
-    }
-    await this.updateSettings(changes);
-    this.notify(this.t("settings.profile.fill.done"));
-  }
-
-  /** Gives runs imported before the profile was filled in their training load. */
-  async fillLoads(): Promise<void> {
-    let index: NoteIndex;
-    try {
-      index = await this.readyIndex();
-    } catch {
-      return; // The training view already shows why the index failed; the next start tries again.
-    }
-    const count = await fillMissingLoads(this.store, index, profileFrom(this.settings));
-    if (count > 0) this.notify(this.t("settings.profile.load-filled", { count }));
+    if (this.settings.root !== previousRoot) await this.index.rebuild();
   }
 
   /** Where ClearPace writes, from the current settings. */
@@ -276,86 +161,11 @@ export default class ClearPacePlugin extends Plugin {
   }
 
   /** The index once its current rebuild has finished. */
-  async readyIndex(): Promise<NoteIndex> {
-    if (this.index && this.indexReady) return this.index;
-    if (this.indexBuild) return this.indexBuild;
-    await this.rebuildIndex(false);
-    if (!this.index) throw new Error("ClearPace: the training index is not available.");
-    return this.index;
+  readyIndex(): Promise<NoteIndex> {
+    return this.index.ready();
   }
 
-  private async rebuildIndex(notify: boolean): Promise<void> {
-    const index = new NoteIndex(this.store, this.settings.root);
-    this.index = index;
-    this.indexBuild = index.rebuild().then(() => index);
-    this.indexReady = false;
-    this.indexState.loading();
-    try {
-      await this.indexBuild;
-      if (this.index !== index) return; // a newer rebuild started meanwhile
-      this.indexReady = true;
-      this.indexState.ready(index);
-      if (notify) this.notify(this.t("notice.index-rebuilt", { count: index.size }));
-    } catch (error) {
-      if (this.index === index) this.indexState.failed(error);
-    }
-  }
-
-  private registerVaultEvents(): void {
-    const update = async (change: (index: NoteIndex) => Promise<void> | void) => {
-      const index = this.index;
-      if (!index) return;
-      await change(index);
-      if (this.index === index && this.indexReady) this.indexState.ready(index);
-    };
-    // A folder move or delete may touch many notes at once: re-read everything.
-    const touchesRoot = (folder: TAbstractFile, oldPath?: string): boolean => {
-      const root = this.settings.root;
-      return [folder.path, oldPath].some(
-        (path) =>
-          path !== undefined &&
-          (path === root || this.index?.contains(path) === true || root.startsWith(`${path}/`))
-      );
-    };
-    this.registerEvent(
-      this.app.metadataCache.on("changed", (file) => {
-        if (this.index?.contains(file.path)) void update((index) => index.refresh(file.path));
-      })
-    );
-    this.registerEvent(this.app.vault.on("create", (file) => this.importer.watch(file)));
-    this.registerEvent(
-      this.app.vault.on("delete", (file) => {
-        if (file instanceof TFolder && touchesRoot(file)) void this.rebuildIndex(false);
-        else if (file instanceof TFile && this.index?.contains(file.path)) {
-          void update((index) => index.remove(file.path));
-        }
-      })
-    );
-    this.registerEvent(
-      this.app.vault.on("rename", (file, oldPath) => {
-        if (file instanceof TFolder) {
-          if (touchesRoot(file, oldPath)) void this.rebuildIndex(false);
-          return;
-        }
-        if (!(file instanceof TFile)) return;
-        // Dragging a file into the Import folder inside Obsidian is a move, not a create.
-        this.importer.watch(file);
-        if (this.index?.contains(file.path) || this.index?.contains(oldPath)) {
-          void update((index) => index.rename(oldPath, file.path));
-        }
-      })
-    );
-  }
-
-  /** Command check for the open note being an activity; runs `action` when not just checking. */
-  private onActiveActivity(checking: boolean, action: (path: string) => void): boolean {
-    const file = this.app.workspace.getActiveFile();
-    if (!file || this.index?.get(file.path)?.kind !== "activity") return false;
-    if (!checking) action(file.path);
-    return true;
-  }
-
-  private async activateView(): Promise<void> {
+  async openView(): Promise<void> {
     const { workspace } = this.app;
     let leaf = workspace.getLeavesOfType(VIEW_TYPE_TRAINING)[0] ?? null;
     if (!leaf) {

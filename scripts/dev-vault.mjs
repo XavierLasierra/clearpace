@@ -19,7 +19,7 @@ const VAULT_README = `# ClearPace test vault
 
 Run these manual tests:
 
-1. Import: run "Import activities" and check one activity note per file, no duplicates on a second run.
+1. Import: run "Import runs" and check one activity note per file, no duplicates on a second run.
 2. Match: run "Match runs to plan"; sessions get \`status\` and a \`activity\` link, runs get \`session\`.
 3. Training view: "Week" shows the week; "List" weeks open and close; "Month" moves with ‹ › and the arrow keys, a tapped day lists its rows; "Show" and plan buttons filter both; rows open their notes.
 4. New plan: on desktop and phone, date pickers, preview table and "Create plan" work.

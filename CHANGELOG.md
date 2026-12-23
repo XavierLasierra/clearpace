@@ -4,7 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org). Until 1.0, the note f
 
 ## 0.1.0 (unreleased)
 
-The first public version. It needs Obsidian 1.11.4 or later and works on desktop and mobile.
+The first public version. It needs Obsidian 1.13.0 or later and works on desktop and mobile.
 
 ### Plan
 

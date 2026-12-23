@@ -52,7 +52,7 @@ describe("writeGeneratedPlan", () => {
     );
     expect(race?.[1].body.trimEnd().endsWith("## Notes")).toBe(true);
     expect(race?.[1].body).toContain(
-      "How this works: [[ClearPace - Block periodization]] · [[ClearPace - Pyramidal training]] · [[ClearPace - Fitness score paces]]"
+      "How this works: [[ClearPace - Phased periodization]] · [[ClearPace - Pyramidal training]] · [[ClearPace - Fitness score paces]]"
     );
     expect(store.notes.get(planPath)?.body).toContain("[[ClearPace - Not medical advice]]");
   });

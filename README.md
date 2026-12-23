@@ -7,7 +7,7 @@ A running planner inside Obsidian. ClearPace builds science-based plans for road
 ## Principles
 
 - **Your files.** Plans, sessions and activities are plain notes with frontmatter. You can read, edit, query, sync and keep them without ClearPace.
-- **Explained, not black-box.** Plans come from published methods (fitness score paces, polarized or pyramidal intensity, block periodization). Each session says why it is there.
+- **Explained, not black-box.** Plans come from published methods (fitness score paces, polarized or pyramidal intensity, phased periodization). Each session says why it is there.
 - **No telemetry.** ClearPace collects nothing about you or how you use it.
 
 VDOT is a trademark of The Run SMART Project. ClearPace is not affiliated with it; its fitness score uses the equations Daniels and Gilbert published in 1979 (_Oxygen Power_).
@@ -37,7 +37,7 @@ When your plan changes, export and copy again. Edited workouts are replaced, and
 
 ## Disclaimer
 
-ClearPace is written and reviewed by its author, a runner, not a certified coach or a medical professional. Its plans follow published training research, cited in the method notes it writes into your vault, but they are general guidance and not advice for you in particular. Check with a doctor before starting a training plan, especially after an injury or a long break, and stop if something hurts.
+ClearPace is written and reviewed by its author, a runner, not a certified coach or a medical professional. Its plans follow published training research, cited in the method notes it writes into your vault, but they are general guidance and not advice for you in particular. ClearPace is not designed for runners under 18. Check with a doctor before starting a training plan, especially after an injury or a long break, and stop if something hurts.
 
 ## Network use
 

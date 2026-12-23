@@ -98,10 +98,10 @@ ${DISCLAIMER_LINK}
   },
   block: {
     id: "block",
-    title: "ClearPace - Block periodization",
-    body: `# Block periodization
+    title: "ClearPace - Phased periodization",
+    body: `# Phased periodization
 
-**What it is.** The plan builds in blocks, each with its own job: base (aerobic volume), build (more volume and longer quality sessions), race-specific (sessions close to race pace and effort) and taper (less volume so you arrive fresh).
+**What it is.** The plan builds in phases, each with its own job: base (aerobic volume), build (more volume and longer quality sessions), race-specific (sessions close to race pace and effort) and taper (less volume so you arrive fresh).
 
 **The rules ClearPace follows.**
 
@@ -181,7 +181,7 @@ ${DISCLAIMER_LINK}
     title: DISCLAIMER_TITLE,
     body: `# Not medical advice
 
-ClearPace is an educational tool, and you use it at your own risk. Its plans, paces and alerts come from published training methods and the safety rules explained in these notes. They are not medical advice and not a substitute for a coach, doctor or physiotherapist.
+ClearPace is an educational tool, and you use it at your own risk. Its plans, paces and alerts come from published training methods and the safety rules explained in these notes. They are not medical advice and not a substitute for a coach, doctor or physiotherapist. ClearPace is not designed for runners under 18.
 
 - Check with a doctor before starting or sharply increasing training if you have a heart condition, high blood pressure, diabetes, asthma or another long-term condition, take regular medication, are pregnant, are new to exercise or returning after a long break, or are recovering from illness or injury.
 - Call emergency services for chest pain, fainting or severe breathlessness. Stop running and get medical advice for dizziness, palpitations or pain that gets worse.

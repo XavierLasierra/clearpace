@@ -47,11 +47,6 @@ export async function renameNote(store: Store, from: string, to: string): Promis
   return target;
 }
 
-/** Rewrites ClearPace's fields of an existing note; user keys and the body survive. */
-export async function updateNote(store: Store, path: string, note: ClearPaceNote): Promise<void> {
-  await store.updateFrontmatter(path, (frontmatter) => applyFrontmatter(frontmatter, note));
-}
-
 type NoteOf<K extends NoteKind> = Extract<ClearPaceNote, { kind: K }>;
 
 /** Fields to change; `undefined` removes an optional field. */

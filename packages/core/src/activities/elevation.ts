@@ -11,7 +11,7 @@ const MIN_PASS_WEIGHT = 0.0001;
  * GPS altitude drifts by 10 m or more within a few hundred metres, so without a barometer it is
  * averaged over this distance. Shorter hills are lost with the noise.
  */
-export const GPS_ALTITUDE_WINDOW_M = 500;
+const GPS_ALTITUDE_WINDOW_M = 500;
 /**
  * A rise counts as climbing once it reaches this height; smaller ones are noise. Strava asks for
  * 10 m without a barometer, but the smoothing here already takes out most of what that is for, and

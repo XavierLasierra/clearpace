@@ -11,12 +11,15 @@ import { RACE_DISTANCES, type SessionSlot } from "../vault/schema";
 import {
   builtInMethods,
   HARD_SESSION_TYPES,
+  type IntensityModel,
   LONG_RUN_CAP_KM,
   RUN_CAP_MIN,
   type MethodRegistry,
+  type PaceModel,
   type Phase,
   type RaceDistance,
   type SessionType,
+  type WeekOutline,
 } from "./methods";
 import { FEW_RUNS, type PlanShape, type PlanWeek } from "./rules";
 import {
@@ -247,11 +250,13 @@ export function planInputIssues(
   return issues;
 }
 
+interface RunCaps {
+  readonly long: number;
+  readonly other: number;
+}
+
 /** Longest long run and longest other run, m: the distance cap, or the time cap if shorter. */
-function runCaps(
-  input: PlanInput,
-  registry: MethodRegistry
-): { readonly long: number; readonly other: number } {
+function runCaps(input: PlanInput, registry: MethodRegistry): RunCaps {
   const distanceCap = (LONG_RUN_CAP_KM[input.raceDistance] ?? 0) * METRES_PER_KM;
   const easy = registry.get("pace", input.pace ?? "fitness-score")?.paces(input.vdot).easy_s_per_km;
   if (!easy) return { long: distanceCap, other: distanceCap };
@@ -298,19 +303,8 @@ export function generatePlan(
   if (!structure || !intensity || !pace) throw new RangeError("Unknown method.");
 
   const weekCount = weeksUntil(input.startDate, input.raceDate);
-  const { runningDays, hardPerWeek, strengthPerWeek } = countsOf(input);
+  const counts = countsOf(input);
   const pattern = patternOf(input);
-  const raceDay = weekdayOf(input.raceDate);
-  const days = (list: readonly Weekday[]) =>
-    [...new Set(list)].map((d) => planDay(d, raceDay)).sort((a, b) => a - b);
-  const runDaysAll = days(pattern.run);
-  const hardDays = days(pattern.hard);
-  const strengthDaysAll = days(pattern.strength);
-  const longDay = planDay(pattern.long, raceDay);
-  const startDate = addDays(input.raceDate, -weekCount * DAYS_PER_WEEK + 1);
-  const paces = pace.paces(input.vdot);
-  const raceDistance_m = RACE_DISTANCE_M[input.raceDistance];
-  const racePace = pace.raceTime_s(input.vdot, raceDistance_m) / (raceDistance_m / METRES_PER_KM);
   const outline = structure.weeks({
     raceDistance: input.raceDistance,
     weeks: weekCount,
@@ -318,114 +312,15 @@ export function generatePlan(
     maxWeekly_m: maxWeeklyVolume_m(input, registry),
     ...(input.fullWeeks === undefined ? {} : { fullWeeks: input.fullWeeks }),
   });
-  const runCap = runCaps(input, registry);
-
-  const easy: PaceRange = [paces.easy_s_per_km[1], paces.easy_s_per_km[0]];
-  const paceFor = (type: SessionType): PaceRange | undefined => {
-    const band = (centre: number, width: number) => [centre - width, centre + width] as const;
-    switch (type) {
-      case "easy":
-      case "recovery":
-      case "long":
-        return easy;
-      case "steady":
-      case "tempo":
-        return band(paces.marathon_s_per_km, GENERATOR.tempoBand_s);
-      case "threshold":
-        return band(paces.threshold_s_per_km, GENERATOR.paceBand_s);
-      case "intervals":
-        return band(paces.interval_s_per_km, GENERATOR.paceBand_s);
-      case "repetition":
-        return band(paces.repetition_s_per_km, GENERATOR.paceBand_s);
-      case "race":
-        return [racePace, racePace];
-      default:
-        return undefined;
-    }
+  const context: PlanContext = {
+    raceDistance: input.raceDistance,
+    startDate: addDays(input.raceDate, -weekCount * DAYS_PER_WEEK + 1),
+    ...counts,
+    days: patternDays(pattern, weekdayOf(input.raceDate)),
+    intensity,
+    paces: targetPaces(pace, input),
+    caps: runCaps(input, registry),
   };
-
-  const weeks = outline.map((week, w): GeneratedWeek => {
-    const raceWeek = w === outline.length - 1;
-    // In race week the race takes its day, and the long-run day is an easy run.
-    const runDays = runDaysAll.filter((d) => !raceWeek || d < RACE_DAY);
-    // Race week keeps one short quality session early on, to stay sharp.
-    const hard = intensity.hardSessions(
-      week.phase,
-      input.raceDistance,
-      raceWeek ? Math.min(1, hardPerWeek) : hardPerWeek
-    );
-    const types = runDays.map((d): SessionType => {
-      const at = hardDays.indexOf(d);
-      const hardType = at >= 0 ? hard[at] : undefined;
-      if (hardType) return hardType;
-      return d === longDay && !raceWeek ? "long" : "easy";
-    });
-    const weights = types.map((type) =>
-      type === "long"
-        ? GENERATOR.weight.long
-        : type === "easy"
-          ? GENERATOR.weight.easy
-          : GENERATOR.weight.hard
-    );
-    // The long-run rule skips race week; there, every run stays short instead.
-    const shareCap = raceWeek
-      ? runCap.long * GENERATOR.raceWeekRunShare
-      : week.distance_m * maxShare(runningDays);
-    const caps = types.map((type) =>
-      Math.min(shareCap, type === "long" ? runCap.long : runCap.other)
-    );
-    const distances = roundKeepingTotal(allocate(week.distance_m, weights, caps));
-
-    const session = (d: number, type: SessionType, distance_m: number): GeneratedSession => {
-      const day = w * DAYS_PER_WEEK + d;
-      const range = paceFor(type);
-      const vars = range ? { pace: formatPaceRange(range) } : {};
-      const steps = stepsFor(type, distance_m, range, easy);
-      return {
-        date: addDays(startDate, day),
-        day,
-        type,
-        distance_m,
-        ...(range ? { pace_s_per_km: range } : {}),
-        ...(steps ? { steps } : {}),
-        title: { key: TITLE[type], vars: { distance: formatKm(metres(distance_m)) } },
-        why: [
-          { key: WHY[type], vars },
-          { key: PHASE_WHY[week.phase], vars: {} },
-        ],
-      };
-    };
-    const sessions = runDays
-      .map((d, i) => session(d, types[i] ?? "easy", distances[i] ?? 0))
-      .filter((s) => s.distance_m > 0);
-    const minutes = strengthMinutes(week.phase, raceWeek, strengthPerWeek);
-    strengthDaysAll.slice(0, minutes.length).forEach((d, i) => {
-      // After a run on the same day, hours apart, so the run gets fresh legs.
-      const slot: SessionSlot | undefined = runDays.includes(d) ? "afternoon" : undefined;
-      const length = minutes[i] ?? STRENGTH_MIN.light;
-      sessions.push({
-        date: addDays(startDate, w * DAYS_PER_WEEK + d),
-        day: w * DAYS_PER_WEEK + d,
-        type: "strength",
-        distance_m: 0,
-        duration_s: length * SECONDS_PER_MINUTE,
-        ...(slot ? { slot } : {}),
-        title: { key: TITLE.strength, vars: { minutes: length } },
-        why: [
-          { key: length < STRENGTH_MIN.full ? "plan.why.strength-light" : WHY.strength, vars: {} },
-          { key: PHASE_WHY[week.phase], vars: {} },
-        ],
-      });
-    });
-    // Stable: on a day with a run and strength, the run comes first.
-    sessions.sort((a, b) => a.day - b.day);
-    if (raceWeek) sessions.push(session(RACE_DAY, "race", raceDistance_m));
-    return {
-      phase: week.phase,
-      distance_m: sum(sessions.filter((s) => s.type !== "race").map((s) => s.distance_m)),
-      sessions,
-    };
-  });
 
   return {
     id: slugify(input.name),
@@ -434,17 +329,193 @@ export function generatePlan(
       structure.id,
       intensity.id,
       pace.id,
-      ...(strengthPerWeek > 0 ? [STRENGTH_METHOD] : []),
+      ...(counts.strengthPerWeek > 0 ? [STRENGTH_METHOD] : []),
     ].join(", "),
-    startDate,
+    startDate: context.startDate,
     week: {
       run: sortWeekdays(pattern.run),
       long: pattern.long,
       hard: sortWeekdays(pattern.hard),
       strength: sortWeekdays(pattern.strength),
     },
-    weeks,
+    weeks: outline.map((week, w) =>
+      planWeek(context, { ...week, firstDay: w * DAYS_PER_WEEK, isRace: w === outline.length - 1 })
+    ),
   };
+}
+
+/** What every week of one plan shares. */
+interface PlanContext extends ReturnType<typeof patternCounts> {
+  readonly raceDistance: RaceDistance;
+  readonly startDate: string;
+  readonly days: PatternDays;
+  readonly intensity: IntensityModel;
+  readonly paces: TargetPaces;
+  readonly caps: RunCaps;
+}
+
+/** The runner's weekdays as days of the plan week (0-6, the race's weekday last), in order. */
+interface PatternDays {
+  readonly run: readonly number[];
+  readonly long: number;
+  readonly hard: readonly number[];
+  readonly strength: readonly number[];
+}
+
+/** Target pace per session type; none for sessions run by feel. */
+type TargetPaces = Readonly<Partial<Record<SessionType, PaceRange>>> & {
+  readonly easy: PaceRange;
+};
+
+interface WeekToPlan extends WeekOutline {
+  /** 0-based day from the plan's first day. */
+  readonly firstDay: number;
+  readonly isRace: boolean;
+}
+
+interface PlannedRun {
+  /** Day of the week, 0-6. */
+  readonly day: number;
+  readonly type: SessionType;
+  readonly distance_m: number;
+}
+
+function patternDays(pattern: WeekPattern, raceDay: Weekday): PatternDays {
+  const days = (list: readonly Weekday[]) =>
+    [...new Set(list)].map((d) => planDay(d, raceDay)).sort((a, b) => a - b);
+  return {
+    run: days(pattern.run),
+    long: planDay(pattern.long, raceDay),
+    hard: days(pattern.hard),
+    strength: days(pattern.strength),
+  };
+}
+
+function targetPaces(model: PaceModel, input: PlanInput): TargetPaces {
+  const paces = model.paces(input.vdot);
+  const raceDistance_m = RACE_DISTANCE_M[input.raceDistance];
+  const race = model.raceTime_s(input.vdot, raceDistance_m) / (raceDistance_m / METRES_PER_KM);
+  const band = (centre: number, width: number) => [centre - width, centre + width] as const;
+  const easy: PaceRange = [paces.easy_s_per_km[1], paces.easy_s_per_km[0]];
+  const marathon = band(paces.marathon_s_per_km, GENERATOR.tempoBand_s);
+  return {
+    easy,
+    recovery: easy,
+    long: easy,
+    steady: marathon,
+    tempo: marathon,
+    threshold: band(paces.threshold_s_per_km, GENERATOR.paceBand_s),
+    intervals: band(paces.interval_s_per_km, GENERATOR.paceBand_s),
+    repetition: band(paces.repetition_s_per_km, GENERATOR.paceBand_s),
+    race: [race, race],
+  };
+}
+
+function planWeek(context: PlanContext, week: WeekToPlan): GeneratedWeek {
+  const sessions = [
+    ...weekRuns(context, week).map((run) => runSession(context, week, run)),
+    ...strengthSessions(context, week),
+  ];
+  // Stable: on a day with a run and strength, the run comes first.
+  sessions.sort((a, b) => a.day - b.day);
+  const distance_m = sum(sessions.map((s) => s.distance_m));
+  if (week.isRace) {
+    const race: PlannedRun = {
+      day: RACE_DAY,
+      type: "race",
+      distance_m: RACE_DISTANCE_M[context.raceDistance],
+    };
+    sessions.push(runSession(context, week, race));
+  }
+  return { phase: week.phase, distance_m, sessions };
+}
+
+/** The week's runs, without the race: a type for each running day and its share of the volume. */
+function weekRuns(context: PlanContext, week: WeekToPlan): PlannedRun[] {
+  const { days, caps, hardPerWeek, runningDays } = context;
+  const runDays = runDaysOf(context, week);
+  // Race week keeps one short quality session early on, to stay sharp.
+  const hard = context.intensity.hardSessions(
+    week.phase,
+    context.raceDistance,
+    week.isRace ? Math.min(1, hardPerWeek) : hardPerWeek
+  );
+  const types = runDays.map((day): SessionType => {
+    const at = days.hard.indexOf(day);
+    const hardType = at >= 0 ? hard[at] : undefined;
+    if (hardType) return hardType;
+    return day === days.long && !week.isRace ? "long" : "easy";
+  });
+  // The long-run rule skips race week; there, every run stays short instead.
+  const shareCap = week.isRace
+    ? caps.long * GENERATOR.raceWeekRunShare
+    : week.distance_m * maxShare(runningDays);
+  const distances = roundKeepingTotal(
+    allocate(
+      week.distance_m,
+      types.map(runWeight),
+      types.map((type) => Math.min(shareCap, type === "long" ? caps.long : caps.other))
+    )
+  );
+  return runDays
+    .map((day, i) => ({ day, type: types[i] ?? "easy", distance_m: distances[i] ?? 0 }))
+    .filter((run) => run.distance_m > 0);
+}
+
+/** The week's running days; in race week the race takes its own. */
+function runDaysOf({ days }: PlanContext, week: WeekToPlan): readonly number[] {
+  return week.isRace ? days.run.filter((day) => day < RACE_DAY) : days.run;
+}
+
+function runWeight(type: SessionType): number {
+  if (type === "long") return GENERATOR.weight.long;
+  return type === "easy" ? GENERATOR.weight.easy : GENERATOR.weight.hard;
+}
+
+function runSession(
+  { startDate, paces }: PlanContext,
+  week: WeekToPlan,
+  { day: weekDay, type, distance_m }: PlannedRun
+): GeneratedSession {
+  const day = week.firstDay + weekDay;
+  const range = paces[type];
+  const steps = stepsFor(type, distance_m, range, paces.easy);
+  return {
+    date: addDays(startDate, day),
+    day,
+    type,
+    distance_m,
+    ...(range ? { pace_s_per_km: range } : {}),
+    ...(steps ? { steps } : {}),
+    title: { key: TITLE[type], vars: { distance: formatKm(metres(distance_m)) } },
+    why: [
+      { key: WHY[type], vars: range ? { pace: formatPaceRange(range) } : {} },
+      { key: PHASE_WHY[week.phase], vars: {} },
+    ],
+  };
+}
+
+function strengthSessions(context: PlanContext, week: WeekToPlan): GeneratedSession[] {
+  const runDays = runDaysOf(context, week);
+  const lengths = strengthMinutes(week.phase, week.isRace, context.strengthPerWeek);
+  return context.days.strength.slice(0, lengths.length).map((weekDay, i) => {
+    const day = week.firstDay + weekDay;
+    const minutes = lengths[i] ?? STRENGTH_MIN.light;
+    return {
+      date: addDays(context.startDate, day),
+      day,
+      type: "strength",
+      distance_m: 0,
+      duration_s: minutes * SECONDS_PER_MINUTE,
+      // After a run on the same day, hours apart, so the run gets fresh legs.
+      ...(runDays.includes(weekDay) ? { slot: "afternoon" } : {}),
+      title: { key: TITLE.strength, vars: { minutes } },
+      why: [
+        { key: minutes < STRENGTH_MIN.full ? "plan.why.strength-light" : WHY.strength, vars: {} },
+        { key: PHASE_WHY[week.phase], vars: {} },
+      ],
+    };
+  });
 }
 
 /** The plan reduced to what the safety rules check. */

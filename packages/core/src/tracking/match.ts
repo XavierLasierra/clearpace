@@ -114,56 +114,124 @@ export function matchActivities(input: MatchInput): MatchResult {
   const { planIds, today } = input;
   const sessions = [...input.sessions].sort(byDateThenPath);
   const activities = [...input.activities].sort(byDateThenPath);
+  const notes = new Map(activities);
   const links = linkReader(input);
   const inPlan = sessions.filter(([, s]) => planIds.has(s.plan));
 
-  const pairs = new Map<string, { activity: string; explicit: boolean }>();
-  const held = new Set<string>();
+  const pairing = readLinks(sessions, activities, links);
+  const free = freeByDate(activities, pairing.claimed);
+  pairByCost(pairing, inPlan, free);
+  joinNearbyRuns(pairing, inPlan, free, notes);
+
+  const results = inPlan.map(([path, session]): SessionMatch => {
+    const withoutRun = (status: SessionNote["status"]): SessionMatch => ({
+      path,
+      session,
+      status,
+      extras: [],
+      explicit: false,
+    });
+    if (session.skipped_by === "user") return withoutRun("skipped");
+    const paired = pairedMatch(pairing, path, session, notes);
+    if (paired) return paired;
+    if (pairing.held.has(path)) return withoutRun(session.status);
+    const lost = links.activity(session.activity).kind === "gone";
+    return withoutRun(unmatchedStatus(session, today, lost));
+  });
+
+  const unclaimed = activities.filter(([path]) => !pairing.claimed.has(path));
+  const first = inPlan[0]?.[1].date;
+  const last = inPlan.at(-1)?.[1].date;
+  const inRange = (date: string) =>
+    first !== undefined && last !== undefined && date >= first && date <= last;
+  return {
+    sessions: results,
+    unplanned: sortedPaths(unclaimed.filter(([, activity]) => inRange(activity.date))),
+    unclaimed: sortedPaths(unclaimed),
+    missed: results.filter((r) => r.status === "skipped" && !r.activity).map((r) => r.path),
+  };
+}
+
+/** What the stages of matchActivities have settled so far. Each stage only adds to it. */
+interface Pairing {
+  /** Main run of each session, by session path. */
+  readonly mains: Map<string, { readonly activity: string; readonly explicit: boolean }>;
+  /** Other runs of each session, by session path. */
+  readonly extras: Map<string, string[]>;
+  /** Activities that are taken, or whose own link must be left alone. */
+  readonly claimed: Set<string>;
+  /** Sessions whose link must be left alone. */
+  readonly held: Set<string>;
+  /** Sessions that a nearby run joined just now. */
+  readonly joined: Set<string>;
+}
+
+/** First stage: the pairs the notes already link, from either side. */
+function readLinks(
+  sessions: readonly Entry<SessionNote>[],
+  activities: readonly Entry<ActivityNote>[],
+  links: ReturnType<typeof linkReader>
+): Pairing {
+  const mains: Pairing["mains"] = new Map();
+  const extras: Pairing["extras"] = new Map();
   const claimed = new Set<string>();
-  const extras = new Map<string, string[]>();
-  const addExtra = (session: string, activity: string) =>
-    extras.set(session, [...(extras.get(session) ?? []), activity]);
-  const activityNotes = new Map(activities);
+  const held = new Set<string>();
 
   for (const [path, session] of sessions) {
     // A session the user skipped on purpose stays out of matching.
     if (session.skipped_by === "user") continue;
     const link = links.activity(session.activity);
     if (link.kind === "found") {
-      pairs.set(path, { activity: link.path, explicit: true });
+      mains.set(path, { activity: link.path, explicit: true });
       claimed.add(link.path);
     } else if (link.kind === "held") {
       held.add(path);
     }
   }
+
   const pointing = new Map<string, Array<Entry<ActivityNote>>>();
-  for (const [path, activity] of activities) {
+  for (const entry of activities) {
+    const [path, activity] = entry;
     const link = links.session(activity.session);
     if (link.kind === "held") claimed.add(path);
     if (link.kind !== "found" || claimed.has(path)) continue;
     claimed.add(path);
-    pointing.set(link.path, [...(pointing.get(link.path) ?? []), [path, activity]]);
+    append(pointing, link.path, entry);
   }
   for (const [sessionPath, runs] of pointing) {
     if (held.has(sessionPath)) continue;
     // Without a main run, the longest run that points at the session becomes it.
-    const main = pairs.get(sessionPath)?.activity ?? longest(runs);
+    const main = mains.get(sessionPath)?.activity ?? longest(runs);
     if (main === undefined) continue;
-    if (!pairs.has(sessionPath)) pairs.set(sessionPath, { activity: main, explicit: true });
-    for (const [path] of runs) if (path !== main) addExtra(sessionPath, path);
+    if (!mains.has(sessionPath)) mains.set(sessionPath, { activity: main, explicit: true });
+    for (const [path] of runs) if (path !== main) append(extras, sessionPath, path);
   }
+  return { mains, extras, claimed, held, joined: new Set() };
+}
 
-  const candidates: Array<{ session: string; activity: string; cost: number }> = [];
-  const freeByDate = new Map<string, Array<Entry<ActivityNote>>>();
+/** Activities open to matching, by date: not claimed, and not unlinked by the user. */
+function freeByDate(
+  activities: readonly Entry<ActivityNote>[],
+  claimed: ReadonlySet<string>
+): Map<string, Array<Entry<ActivityNote>>> {
+  const free = new Map<string, Array<Entry<ActivityNote>>>();
   for (const entry of activities) {
     if (claimed.has(entry[0]) || entry[1].unplanned_by === "user") continue;
-    const day = freeByDate.get(entry[1].date);
-    if (day) day.push(entry);
-    else freeByDate.set(entry[1].date, [entry]);
+    append(free, entry[1].date, entry);
   }
+  return free;
+}
+
+/** Second stage: open sessions take a free activity of the same day, the best fit first. */
+function pairByCost(
+  { mains, claimed, held }: Pairing,
+  inPlan: readonly Entry<SessionNote>[],
+  free: ReadonlyMap<string, readonly Entry<ActivityNote>[]>
+): void {
+  const candidates: Array<{ session: string; activity: string; cost: number }> = [];
   for (const [sessionPath, session] of inPlan) {
-    if (pairs.has(sessionPath) || held.has(sessionPath) || session.skipped_by === "user") continue;
-    for (const [activityPath, activity] of freeByDate.get(session.date) ?? []) {
+    if (mains.has(sessionPath) || held.has(sessionPath) || session.skipped_by === "user") continue;
+    for (const [activityPath, activity] of free.get(session.date) ?? []) {
       // Strength pairs with strength and runs with runs; a hand-written link may cross.
       if (isStrength(session) === isRun(activity)) continue;
       candidates.push({
@@ -178,86 +246,59 @@ export function matchActivities(input: MatchInput): MatchResult {
       a.cost - b.cost || a.session.localeCompare(b.session) || a.activity.localeCompare(b.activity)
   );
   for (const { session, activity } of candidates) {
-    if (pairs.has(session) || claimed.has(activity)) continue;
-    pairs.set(session, { activity, explicit: false });
+    if (mains.has(session) || claimed.has(activity)) continue;
+    mains.set(session, { activity, explicit: false });
     claimed.add(activity);
   }
+}
 
-  // Runs left over join the session whose main run is nearest in time.
-  const joined = new Set<string>();
-  for (const [date, runs] of freeByDate) {
-    const mains = inPlan.flatMap(([path, session]) => {
-      const main = activityNotes.get(pairs.get(path)?.activity ?? "");
-      return main &&
-        main.date === date &&
-        isRun(main) &&
-        !isStrength(session) &&
-        !session.skipped_by
-        ? [{ path, main }]
-        : [];
-    });
+/** Third stage: runs left over join the session whose main run is nearest in time. */
+function joinNearbyRuns(
+  { mains, extras, claimed, joined }: Pairing,
+  inPlan: readonly Entry<SessionNote>[],
+  free: ReadonlyMap<string, readonly Entry<ActivityNote>[]>,
+  notes: ReadonlyMap<string, ActivityNote>
+): void {
+  const mainRuns = new Map<string, Array<Entry<ActivityNote>>>();
+  for (const [path, session] of inPlan) {
+    const main = notes.get(mains.get(path)?.activity ?? "");
+    if (!main || !isRun(main) || isStrength(session) || session.skipped_by) continue;
+    append(mainRuns, main.date, [path, main]);
+  }
+  for (const [date, runs] of free) {
     for (const [path, run] of runs) {
       if (claimed.has(path) || !isRun(run)) continue;
-      const nearest = mains
-        .map((m) => ({ path: m.path, gap: minutesBetween(m.main, run) }))
-        .filter((m) => m.gap <= NEARBY_RUN_MINUTES)
+      const nearest = (mainRuns.get(date) ?? [])
+        .map(([session, main]) => ({ session, gap: minutesBetween(main, run) }))
+        .filter(({ gap }) => gap <= NEARBY_RUN_MINUTES)
         .sort((a, b) => a.gap - b.gap)[0];
       if (nearest === undefined) continue;
       claimed.add(path);
-      joined.add(nearest.path);
-      addExtra(nearest.path, path);
+      joined.add(nearest.session);
+      append(extras, nearest.session, path);
     }
   }
+}
 
-  const results = inPlan.map(([path, session]): SessionMatch => {
-    if (session.skipped_by === "user") {
-      return { path, session, status: "skipped", extras: [], explicit: false };
-    }
-    const pair = pairs.get(path);
-    const activity = pair && activityNotes.get(pair.activity);
-    if (pair && activity) {
-      const paths = extras.get(path) ?? [];
-      const total = doneTotal({
-        activity,
-        extras: paths.flatMap((extra) => activityNotes.get(extra) ?? []),
-      });
-      return {
-        path,
-        session,
-        status: pairedStatus(session, total ?? activity, pair.explicit, joined.has(path)),
-        activity: pair.activity,
-        extras: paths,
-        explicit: pair.explicit,
-      };
-    }
-    if (held.has(path)) {
-      return { path, session, status: session.status, extras: [], explicit: false };
-    }
-    const gone = links.activity(session.activity).kind === "gone";
-    return {
-      path,
-      session,
-      status: unmatchedStatus(session, today, gone),
-      extras: [],
-      explicit: false,
-    };
-  });
-
-  const first = inPlan[0]?.[1].date;
-  const last = inPlan.at(-1)?.[1].date;
-  const inRange = (date: string) =>
-    first !== undefined && last !== undefined && date >= first && date <= last;
+/** Last stage: a session with its runs and status; undefined without a main run. */
+function pairedMatch(
+  pairing: Pairing,
+  path: string,
+  session: SessionNote,
+  notes: ReadonlyMap<string, ActivityNote>
+): SessionMatch | undefined {
+  const main = pairing.mains.get(path);
+  const activity = main && notes.get(main.activity);
+  if (!main || !activity) return undefined;
+  const extras = pairing.extras.get(path) ?? [];
+  const total = doneTotal({ activity, extras: extras.flatMap((extra) => notes.get(extra) ?? []) });
   return {
-    sessions: results,
-    unplanned: activities
-      .filter(([path, w]) => !claimed.has(path) && inRange(w.date))
-      .map(([path]) => path)
-      .sort(),
-    unclaimed: activities
-      .filter(([path]) => !claimed.has(path))
-      .map(([path]) => path)
-      .sort(),
-    missed: results.filter((r) => r.status === "skipped" && !r.activity).map((r) => r.path),
+    path,
+    session,
+    status: pairedStatus(session, total ?? activity, main.explicit, pairing.joined.has(path)),
+    activity: main.activity,
+    extras,
+    explicit: main.explicit,
   };
 }
 
@@ -415,7 +456,7 @@ export function linkedExtras(
   for (const entry of input.activities) {
     const link = links.session(entry[1].session);
     if (link.kind !== "found" || mains.has(entry[0])) continue;
-    extras.set(link.path, [...(extras.get(link.path) ?? []), entry]);
+    append(extras, link.path, entry);
   }
   return extras;
 }
@@ -455,6 +496,16 @@ function resolver<N>(entries: readonly Entry<N>[]): (link: string) => string | u
 
 function byDateThenPath<N extends { readonly date: string }>(a: Entry<N>, b: Entry<N>): number {
   return a[1].date.localeCompare(b[1].date) || a[0].localeCompare(b[0]);
+}
+
+function sortedPaths(entries: readonly Entry<unknown>[]): string[] {
+  return entries.map(([path]) => path).sort();
+}
+
+function append<V>(lists: Map<string, V[]>, key: string, value: V): void {
+  const list = lists.get(key);
+  if (list) list.push(value);
+  else lists.set(key, [value]);
 }
 
 /** A vault path without its ".md", as links write it. */

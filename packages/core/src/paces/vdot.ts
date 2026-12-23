@@ -1,12 +1,5 @@
 import type { MessageKey, Vars } from "../i18n/translator";
-import {
-  formatDuration,
-  formatKm,
-  METRES_PER_KM,
-  metres,
-  SECONDS_PER_MINUTE,
-  seconds,
-} from "../units/units";
+import { formatKm, METRES_PER_KM, metres, SECONDS_PER_MINUTE } from "../units/units";
 
 const VO2_BASE = 4.6;
 const VO2_LINEAR = 0.182258;
@@ -24,8 +17,6 @@ const MIN_SPEED_M_PER_MIN = 50;
 const MAX_SPEED_M_PER_MIN = 1000;
 const BISECTION_TOLERANCE_S = 0.01;
 const MAX_BRACKET_STEPS = 50;
-
-const RIEGEL_EXPONENT = 1.06;
 
 const EASY_SLOW_SHARE = 0.63;
 const EASY_FAST_SHARE = 0.73;
@@ -154,25 +145,6 @@ export function predictRaceTime(vdot: number, distance_m: number): Explained<num
     explain: {
       key: "pace.explain.prediction",
       vars: { distance: formatKm(metres(distance_m)), vdot: roundOneDecimal(vdot) },
-    },
-  };
-}
-
-/** Riegel: time × (to / from)^1.06. */
-export function riegelTime(time_s: number, from_m: number, to_m: number): Explained<number> {
-  requirePositive(time_s, "time");
-  requirePositive(from_m, "source distance");
-  requirePositive(to_m, "target distance");
-  const value = time_s * (to_m / from_m) ** RIEGEL_EXPONENT;
-  return {
-    value,
-    explain: {
-      key: "pace.explain.riegel",
-      vars: {
-        time: formatDuration(seconds(time_s)),
-        to: formatKm(metres(to_m)),
-        from: formatKm(metres(from_m)),
-      },
     },
   };
 }

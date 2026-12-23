@@ -4,8 +4,6 @@
  */
 const ZONE_TOPS = [0.85, 0.9, 0.95, 1] as const;
 
-export const ZONE_COUNT = ZONE_TOPS.length + 1;
-
 /** Heart-rate range of each zone in bpm, lowest zone first; the outer ends are open. */
 export type ZoneBounds = ReadonlyArray<readonly [low: number, high: number]>;
 

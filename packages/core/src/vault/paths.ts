@@ -41,8 +41,6 @@ export function safeFileName(text: string): string {
   return name === "" ? UNTITLED : name;
 }
 
-export const plansFolder = (layout: VaultLayout): string => joinPath(layout.root, PLANS);
-
 export const planFolder = (layout: VaultLayout, planId: string): string =>
   joinPath(layout.root, PLANS, planId);
 

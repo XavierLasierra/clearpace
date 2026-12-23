@@ -63,7 +63,7 @@ export abstract class IndexBlock extends MarkdownRenderChild {
     this.actions = plugin.viewActions(notePath);
   }
 
-  /** What to draw for the note as the index has it now; null draws nothing. */
+  /** What to draw for the note as the index has it now; null when it is not such a note. */
   protected abstract content(index: NoteIndex): ReactNode;
 
   onload(): void {
@@ -81,7 +81,10 @@ export abstract class IndexBlock extends MarkdownRenderChild {
   protected async update(): Promise<void> {
     const index = await this.plugin.readyIndex();
     if (this.live) {
-      this.mount.render(<ViewProvider value={this.actions}>{this.content(index)}</ViewProvider>);
+      const content = this.content(index) ?? (
+        <p className="clearpace-panel__muted">{this.plugin.t("card.unavailable")}</p>
+      );
+      this.mount.render(<ViewProvider value={this.actions}>{content}</ViewProvider>);
     }
   }
 }

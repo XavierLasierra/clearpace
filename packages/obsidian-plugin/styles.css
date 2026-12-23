@@ -531,8 +531,25 @@
   gap: var(--size-4-2);
 }
 
-.clearpace-panel__empty button {
+.clearpace-panel__empty button,
+.clearpace-start__actions button {
   min-height: var(--input-height);
+}
+
+.clearpace-start__steps {
+  margin: var(--size-4-2) 0 0;
+  padding-inline-start: var(--size-4-5);
+}
+
+.clearpace-start__steps li {
+  margin-block-end: var(--size-4-3);
+}
+
+.clearpace-start__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  margin-block-start: var(--size-4-2);
 }
 
 .clearpace-week__sessions li {

@@ -23,7 +23,11 @@ export class ProfileService {
       return;
     }
     await plugin.updateSettings(changes);
-    plugin.notify(plugin.t("settings.profile.fill.done"));
+    const { raceDistance, raceTime } = plugin.settings;
+    const hasRace = raceDistance !== "" && raceTime !== "";
+    plugin.notify(
+      plugin.t(hasRace ? "settings.profile.fill.done" : "settings.profile.fill.no-race")
+    );
   }
 
   /** Gives runs imported before the profile was filled in their training load. */

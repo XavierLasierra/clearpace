@@ -4,6 +4,7 @@ import { useView, type ViewActions, ViewProvider } from "@/react/view-context";
 import type { IndexSnapshot, IndexState } from "@/state/index-state";
 import { AlertCard } from "./AlertCard";
 import { Tabs, tabPanelProps } from "./controls";
+import { GetStarted } from "./GetStarted";
 import { IconButton } from "./IconButton";
 import { ListView } from "./ListView";
 import { MonthView } from "./MonthView";
@@ -34,6 +35,11 @@ interface TrainingPanelProps {
   onSync: () => void;
   onRecalculate: (planId: string) => void;
   onNewPlan: () => void;
+  /** True once the profile has a recent race. */
+  hasRace: boolean;
+  onFillProfile: () => void;
+  /** Reads the notes again after that failed. */
+  onRetry: () => void;
 }
 
 export function TrainingPanel({
@@ -48,6 +54,9 @@ export function TrainingPanel({
   onKeep,
   onRecalculate,
   onNewPlan,
+  hasRace,
+  onFillProfile,
+  onRetry,
 }: TrainingPanelProps) {
   const { t } = actions;
   const snapshot = useSyncExternalStore(state.subscribe, state.getSnapshot);
@@ -67,6 +76,8 @@ export function TrainingPanel({
     snapshot.status === "ready" && snapshot.week?.plan.authored === "generated"
       ? snapshot.week.plan.id
       : undefined;
+
+  const noActivePlan = snapshot.status === "ready" && snapshot.plans > 0 && !snapshot.week;
 
   return (
     <ViewProvider value={actions}>
@@ -90,15 +101,18 @@ export function TrainingPanel({
           </p>
         )}
         {snapshot.status === "error" && (
-          <p className="clearpace-panel__error" role="alert">
-            {snapshot.message}
-          </p>
+          <div className="clearpace-panel__empty">
+            <p className="clearpace-panel__error" role="alert">
+              {t("view.failed", { reason: snapshot.message })}
+            </p>
+            <button type="button" onClick={onRetry}>
+              {t("view.retry")}
+            </button>
+          </div>
         )}
         {snapshot.status === "ready" && (
           <>
-            {snapshot.plans + snapshot.sessions + snapshot.activities === 0 ? (
-              <p className="clearpace-panel__muted">{t("view.empty", { folder: importFolder })}</p>
-            ) : (
+            {snapshot.plans + snapshot.sessions + snapshot.activities > 0 && (
               <p className="clearpace-panel__meta">
                 {t("view.summary", {
                   plans: snapshot.plans,
@@ -106,6 +120,18 @@ export function TrainingPanel({
                   activities: snapshot.activities,
                 })}
               </p>
+            )}
+            {snapshot.plans === 0 && (
+              <GetStarted
+                runs={snapshot.activities}
+                hasRace={hasRace}
+                hasSources={hasSources}
+                importFolder={importFolder}
+                onImport={onImport}
+                onConnect={onConnect}
+                onFillProfile={onFillProfile}
+                onNewPlan={onNewPlan}
+              />
             )}
             {snapshot.alerts.map((alert) => (
               <AlertCard
@@ -136,7 +162,7 @@ export function TrainingPanel({
                         runs={snapshot.runs}
                         today={snapshot.today}
                       />
-                      {!snapshot.week && <NoPlan plans={snapshot.plans} onNewPlan={onNewPlan} />}
+                      {noActivePlan && <NoPlan onNewPlan={onNewPlan} />}
                     </>
                   ) : (
                     <Browse
@@ -153,13 +179,20 @@ export function TrainingPanel({
                 </div>
               </>
             ) : (
-              <NoPlan plans={snapshot.plans} onNewPlan={onNewPlan} />
+              noActivePlan && <NoPlan onNewPlan={onNewPlan} />
             )}
             {snapshot.problems.length > 0 && (
               <ul className="clearpace-panel__problems">
                 {snapshot.problems.slice(0, MAX_PROBLEMS_SHOWN).map((problem) => (
                   <li key={problem.path}>{problemText(problem, t)}</li>
                 ))}
+                {snapshot.problems.length > MAX_PROBLEMS_SHOWN && (
+                  <li>
+                    {t("view.problem.more", {
+                      count: snapshot.problems.length - MAX_PROBLEMS_SHOWN,
+                    })}
+                  </li>
+                )}
               </ul>
             )}
           </>
@@ -182,11 +215,11 @@ function problemText({ path, failure }: Skipped, t: Translate): string {
 
 type Ready = Extract<IndexSnapshot, { status: "ready" }>;
 
-function NoPlan({ plans, onNewPlan }: { plans: number; onNewPlan: () => void }) {
+function NoPlan({ onNewPlan }: { onNewPlan: () => void }) {
   const { t } = useView();
   return (
     <div className="clearpace-panel__empty">
-      {plans > 0 && <p className="clearpace-panel__muted">{t("week.no-plan")}</p>}
+      <p className="clearpace-panel__muted">{t("week.no-plan")}</p>
       <button type="button" className="mod-cta" onClick={onNewPlan}>
         {t("command.new-plan")}
       </button>
@@ -207,6 +240,7 @@ interface BrowseProps {
 
 /** List and Month: the same filters over the same entries. */
 function Browse({ snapshot, mode, show, onShow, hidden, onToggle, month, onMonth }: BrowseProps) {
+  const { t } = useView();
   // List follows active plans; Month any plan with a session in the month, past ones too.
   const plans =
     mode === "list"
@@ -222,7 +256,9 @@ function Browse({ snapshot, mode, show, onShow, hidden, onToggle, month, onMonth
   return (
     <>
       <ViewFilters show={show} onShow={onShow} plans={plans} hidden={hidden} onToggle={onToggle} />
-      {mode === "list" ? (
+      {mode === "list" && plans.length > 0 && shownPlans.length === 0 ? (
+        <p className="clearpace-panel__muted">{t("plan-view.all-hidden")}</p>
+      ) : mode === "list" ? (
         <ListView
           plans={shownPlans}
           entries={snapshot.entries}

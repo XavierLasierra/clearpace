@@ -14,7 +14,7 @@ const ROOT = "CP";
 const TODAY = "2027-02-17";
 const t = createTranslator();
 
-async function setup() {
+async function setup(strengthPerWeek = 0) {
   const generated = generatePlan({
     name: "Spring 10K",
     raceDistance: "10k",
@@ -24,6 +24,7 @@ async function setup() {
     weeklyVolume_m: 25_000,
     runningDays: 4,
     hardPerWeek: 1,
+    strengthPerWeek,
     intensity: "pyramidal",
   });
   const store = new MemoryStore();
@@ -116,6 +117,37 @@ describe("planRecalculation", () => {
     expect(result.value.generated.input.runningDays).toBe(4);
   });
 
+  it("works until the week before the taper and keeps the plan's phases", async () => {
+    const { index, plan } = await setup();
+    const at = (today: string) =>
+      planRecalculation({
+        plan,
+        sessions: index.sessions(plan.id),
+        activities: [],
+        today,
+        vdot: 46,
+      });
+    const late = at("2027-03-21");
+    if (!late.ok) throw new Error(late.issues.map((i) => i.key).join());
+    expect(late.value.generated.weeks.map((w) => w.phase)).toEqual(["specific", "taper", "taper"]);
+    expect(at("2027-03-22")).toEqual({ ok: false, issues: [{ key: "recalc.taper", vars: {} }] });
+  });
+
+  it("says so when recent running is too little to build on", async () => {
+    const { index, plan } = await setup();
+    const result = planRecalculation({
+      plan,
+      sessions: index.sessions(plan.id),
+      activities: runs(2),
+      today: TODAY,
+      vdot: 46,
+    });
+    expect(result).toEqual({
+      ok: false,
+      issues: [{ key: "recalc.volume", vars: { km: 4, min: 8 } }],
+    });
+  });
+
   it("refuses a plan that was not generated", async () => {
     const { index, plan } = await setup();
     const result = planRecalculation({
@@ -142,6 +174,34 @@ describe("planRecalculation", () => {
 });
 
 describe("checkFingerprints and applyRecalculation", () => {
+  it.each(["strength", "run"])(
+    "keeps both sessions of a day when its %s is edited",
+    async (kind) => {
+      const { store, index, plan } = await setup(2);
+      const later = index.sessions(plan.id).filter(([, s]) => s.date > "2027-02-28");
+      const isKind = (s: SessionNote) => (s.type === "strength") === (kind === "strength");
+      const [path, { date }] = later.find(
+        ([, s]) => isKind(s) && later.some(([, o]) => o.date === s.date && !isKind(o))
+      ) as Entry<SessionNote>;
+      const note = store.notes.get(path);
+      if (note) note.body += "\nMy own words.";
+      const result = planRecalculation({
+        plan,
+        sessions: index.sessions(plan.id),
+        activities: runs(5),
+        today: TODAY,
+        vdot: 46,
+      });
+      if (!result.ok) throw new Error("no recalculation");
+      const checked = await checkFingerprints(store, result.value);
+      await applyRecalculation(store, { root: ROOT }, result.value, checked, t);
+      await index.rebuild();
+      const day = index.sessions(plan.id).filter(([, s]) => s.date === date);
+      expect(day.map(([, s]) => s.type === "strength").sort()).toEqual([false, true]);
+      expect(day.some(([p]) => p === path)).toBe(true);
+    }
+  );
+
   it("replaces unchanged sessions and keeps edited, run or user sessions and their days", async () => {
     const { store, index, plan } = await setup();
     const first = planRecalculation({

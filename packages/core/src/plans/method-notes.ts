@@ -109,6 +109,7 @@ ${DISCLAIMER_LINK}
 - Volume starts at what you run now and rises 9% a week over the highest week so far.
 - About every fourth week, counted back from the peak, is 15% lighter; none comes in the first two weeks. Growth resumes the week after, a step of about 28%.
 - Peak volume is capped by race distance and by your running days, and never set below what you run now.
+- The long run stops at 150 minutes (180 for the marathon) and every other run at 90, so slower runners are not on their feet for hours longer. These limits are ClearPace's own settings.
 - The taper is 2 weeks (70% then 40% of the peak week, a mean cut of 45%) for 5K to half marathon, and 3 weeks (75%, 55%, 35%) for the marathon, keeping one quality session a week.
 
 **What the evidence says, and the limits.** A meta-analysis across endurance sports found the best performance gains with a taper of about 2 weeks that cuts volume by 41–60% and keeps intensity (Bosquet et al., 2007). A 2023 meta-analysis of 14 studies agreed: up to 3 weeks, volume cut by 41–60%, intensity and frequency kept (Wang et al., 2023). Lighter weeks every few weeks are a coaching convention, not a trial result. No single growth rate is proven to prevent injury.
@@ -156,7 +157,7 @@ ClearPace's plan generator builds every plan within these rules. A rule has two 
 
 - **Weekly volume.** Warning when a week is more than 10% and more than 5 km above the highest week before it; failure above 30% and 10 km. The evidence is weak: the "10% rule" has not been shown to prevent injuries (Buist et al., 2008), and in novices only some injury types were more common after increases above 30% over two weeks (Nielsen et al., 2014).
 - **Lighter weeks.** In plans of 12 weeks or more, no more than 5 weeks in a row without a week at least 8% below the highest so far.
-- **Long-run share.** Warning when the long run is over 35% of the week, failure over 55%. High-volume coaching guidelines often advise about 25–30%; low-volume beginner plans often go higher.
+- **Long-run share.** Warning when the long run is over 35% of the week (45% in weeks of four runs or fewer), failure over 55%. High-volume coaching guidelines often advise about 25–30%; low-volume beginner plans often go higher.
 - **Hard sessions.** Warning above 2 a week, failure above 3, and a warning for two on consecutive days. The limit of 2 is ClearPace's own rule of thumb, not a trial result. Fartleks, tests and races count as hard.
 - **Taper.** 1–2 weeks for 5K to half marathon and 2–3 for the marathon, with a mean cut of 41–60% from the peak week (Bosquet et al., 2007).
 

@@ -7,7 +7,7 @@ import { createNote, type Store } from "../vault/store";
 import { hash53 } from "../activities/activity";
 import { withoutCardSection } from "../vault/card-block";
 import { SESSION_CARD, sessionCardSection } from "./session-card";
-import type { GeneratedPlan, GeneratedWeek } from "./generate";
+import type { GeneratedPlan, GeneratedSession, GeneratedWeek } from "./generate";
 import { METHOD_NOTE_IDS, type MethodNoteId, methodNoteLink } from "./method-notes";
 import type { Phase } from "./methods";
 
@@ -87,7 +87,7 @@ export async function writeGeneratedPlan(
 
 /**
  * Writes the sessions of `weeks` as generated session notes, each with its fingerprint, and
- * returns how many were written. Dates in `skipDates` get no session.
+ * returns how many were written, leaving out those `skip` picks.
  */
 export async function writeSessions(
   store: Store,
@@ -96,13 +96,13 @@ export async function writeSessions(
   weeks: readonly GeneratedWeek[],
   t: Translate,
   dailyNote?: (date: string) => string | undefined,
-  skipDates: ReadonlySet<string> = new Set()
+  skip: (session: GeneratedSession) => boolean = () => false
 ): Promise<number> {
   const footer = t("plan.body.methods", { links: methodLinks(plan.method).join(" · ") });
   let created = 0;
   for (const week of weeks) {
     for (const s of week.sessions) {
-      if (skipDates.has(s.date)) continue;
+      if (skip(s)) continue;
       const title = t(s.title.key, s.title.vars);
       const fields: SessionNote = {
         clearpace: 1,

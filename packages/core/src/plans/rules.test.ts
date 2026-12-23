@@ -116,6 +116,16 @@ describe("checkPlan", () => {
     ]);
   });
 
+  it("allows a larger long run in weeks of four runs or fewer", () => {
+    const levels = (runs: number) => {
+      const weeks = [...sound.weeks];
+      weeks[1] = { ...week(33, 14), runs };
+      return checkPlan({ ...sound, weeks }).map((f) => f.level);
+    };
+    expect(levels(4)).toEqual([]);
+    expect(levels(5)).toEqual(["warn"]);
+  });
+
   it("grades hard sessions per week and back-to-back hard days", () => {
     const weeks = [...sound.weeks];
     weeks[0] = { ...week(30, 7.5, 3), hard_days: [1, 2, 5] };

@@ -12,12 +12,13 @@ import {
   builtInMethods,
   HARD_SESSION_TYPES,
   LONG_RUN_CAP_KM,
+  RUN_CAP_MIN,
   type MethodRegistry,
   type Phase,
   type RaceDistance,
   type SessionType,
 } from "./methods";
-import type { PlanShape, PlanWeek } from "./rules";
+import { FEW_RUNS, type PlanShape, type PlanWeek } from "./rules";
 import {
   defaultWeekPattern,
   MAX_HARD_DAYS,
@@ -58,6 +59,8 @@ export interface PlanInput {
   readonly pace?: string;
   /** Stored in the plan note for the runner; paces come from fitness score, not from this. */
   readonly goalTime_s?: number;
+  /** Length of the plan being recalculated, so the weeks left keep its phases. */
+  readonly fullWeeks?: number;
 }
 
 export interface GeneratedSession {
@@ -112,8 +115,10 @@ export const GENERATOR = {
   minRun_km: 2,
   /** Race-week runs stay under this share of the long-run cap, so the legs are fresh. */
   raceWeekRunShare: 0.5,
-  /** No single run above this share of the week (long-run rule warns above 35%). */
+  /** No single run above this share of the week, just under where the long-run rule warns. */
   maxSessionShare: 0.34,
+  /** The same with four running days or fewer, where even splits leave the long run short. */
+  maxSessionShareFewRuns: 0.44,
   /** Relative size of a session within its week. */
   weight: { easy: 1, hard: 1.2, long: 2 },
   /** ± seconds per km around a target pace. */
@@ -189,7 +194,8 @@ export function planInputIssues(
     add("plan.input.dates");
   } else if (structure) {
     const weeks = weeksUntil(input.startDate, input.raceDate);
-    const min = Math.max(1, structure.minWeeks[input.raceDistance] ?? 1);
+    const least = input.fullWeeks === undefined ? structure.minWeeks : structure.minWeeksLeft;
+    const min = Math.max(1, least[input.raceDistance] ?? 1);
     if (weeks < min) add("plan.input.weeks-short", { weeks: Math.max(0, weeks), min });
     if (weeks > GENERATOR.maxWeeks)
       add("plan.input.weeks-long", { weeks, max: GENERATOR.maxWeeks });
@@ -208,9 +214,11 @@ export function planInputIssues(
     !within(input.weeklyVolume_m, minWeekly * METRES_PER_KM, GENERATOR.maxWeekly_km * METRES_PER_KM)
   ) {
     add("plan.input.volume", { min: minWeekly, max: GENERATOR.maxWeekly_km });
-  } else if (Number.isInteger(runningDays)) {
-    // Each run stays under the long-run cap, so few days limit the weekly distance.
-    const maxForDays = runningDays * (LONG_RUN_CAP_KM[input.raceDistance] ?? 0);
+  } else if (
+    within(runningDays, GENERATOR.minRunningDays, GENERATOR.maxRunningDays) &&
+    within(input.vdot, GENERATOR.minVdot, GENERATOR.maxVdot)
+  ) {
+    const maxForDays = Math.floor(maxWeeklyVolume_m(input, registry) / METRES_PER_KM);
     if (input.weeklyVolume_m > maxForDays * METRES_PER_KM) {
       add("plan.input.volume-days", { max: maxForDays, days: runningDays });
     } else if (input.weeklyVolume_m < runningDays * GENERATOR.minRun_km * METRES_PER_KM) {
@@ -237,6 +245,38 @@ export function planInputIssues(
   }
   if (input.week) issues.push(...weekPatternIssues(input.week));
   return issues;
+}
+
+/** Longest long run and longest other run, m: the distance cap, or the time cap if shorter. */
+function runCaps(
+  input: PlanInput,
+  registry: MethodRegistry
+): { readonly long: number; readonly other: number } {
+  const distanceCap = (LONG_RUN_CAP_KM[input.raceDistance] ?? 0) * METRES_PER_KM;
+  const easy = registry.get("pace", input.pace ?? "fitness-score")?.paces(input.vdot).easy_s_per_km;
+  if (!easy) return { long: distanceCap, other: distanceCap };
+  const within_m = (minutes: number) =>
+    ((minutes * SECONDS_PER_MINUTE) / ((easy[0] + easy[1]) / 2)) * METRES_PER_KM;
+  const longMin = input.raceDistance === "marathon" ? RUN_CAP_MIN.marathonLong : RUN_CAP_MIN.long;
+  return {
+    long: Math.min(distanceCap, within_m(longMin)),
+    other: Math.min(distanceCap, within_m(RUN_CAP_MIN.other)),
+  };
+}
+
+const maxShare = (runningDays: number): number =>
+  runningDays <= FEW_RUNS ? GENERATOR.maxSessionShareFewRuns : GENERATOR.maxSessionShare;
+
+/** The most a week can hold on the runner's days with every run within its caps, m. */
+export function maxWeeklyVolume_m(
+  input: PlanInput,
+  registry: MethodRegistry = builtInMethods()
+): number {
+  const { runningDays } = countsOf(input);
+  const caps = runCaps(input, registry);
+  const others = (runningDays - 1) * caps.other;
+  const share = maxShare(runningDays);
+  return others + Math.min(caps.long, (others * share) / (1 - share));
 }
 
 /**
@@ -275,9 +315,10 @@ export function generatePlan(
     raceDistance: input.raceDistance,
     weeks: weekCount,
     weeklyVolume_m: input.weeklyVolume_m,
-    runningDays,
+    maxWeekly_m: maxWeeklyVolume_m(input, registry),
+    ...(input.fullWeeks === undefined ? {} : { fullWeeks: input.fullWeeks }),
   });
-  const longCap_m = LONG_RUN_CAP_KM[input.raceDistance] * METRES_PER_KM;
+  const runCap = runCaps(input, registry);
 
   const easy: PaceRange = [paces.easy_s_per_km[1], paces.easy_s_per_km[0]];
   const paceFor = (type: SessionType): PaceRange | undefined => {
@@ -328,9 +369,11 @@ export function generatePlan(
     );
     // The long-run rule skips race week; there, every run stays short instead.
     const shareCap = raceWeek
-      ? longCap_m * GENERATOR.raceWeekRunShare
-      : week.distance_m * GENERATOR.maxSessionShare;
-    const caps = types.map((type) => (type === "long" ? Math.min(shareCap, longCap_m) : shareCap));
+      ? runCap.long * GENERATOR.raceWeekRunShare
+      : week.distance_m * maxShare(runningDays);
+    const caps = types.map((type) =>
+      Math.min(shareCap, type === "long" ? runCap.long : runCap.other)
+    );
     const distances = roundKeepingTotal(allocate(week.distance_m, weights, caps));
 
     const session = (d: number, type: SessionType, distance_m: number): GeneratedSession => {
@@ -414,6 +457,7 @@ export function planShape(plan: GeneratedPlan): PlanShape {
       return {
         distance_m: week.distance_m,
         long_run_m: Math.max(0, ...runs.map((s) => s.distance_m)),
+        runs: runs.length,
         hard_sessions: hard.length,
         hard_days: hard.map((s) => s.day),
       };

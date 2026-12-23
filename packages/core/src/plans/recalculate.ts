@@ -1,6 +1,7 @@
 import type { Translate } from "../i18n/translator";
 import type { Explanation } from "../paces/vdot";
-import { addDays, DAYS_PER_WEEK } from "../tracking/dates";
+import { addDays, DAYS_PER_WEEK, daysBetween } from "../tracking/dates";
+import { METRES_PER_KM } from "../units/units";
 import type { Entry } from "../tracking/match";
 import { weekStart } from "../tracking/weekly";
 import type { VaultLayout } from "../vault/paths";
@@ -12,7 +13,14 @@ import {
   type SessionNote,
 } from "../vault/schema";
 import type { Store } from "../vault/store";
-import { GENERATOR, type GeneratedPlan, generatePlan, planInputIssues } from "./generate";
+import {
+  GENERATOR,
+  type GeneratedPlan,
+  generatePlan,
+  maxWeeklyVolume_m,
+  planInputIssues,
+  type PlanInput,
+} from "./generate";
 import { builtInMethods, HARD_SESSION_TYPES, type MethodRegistry } from "./methods";
 import { sessionFingerprint, writeSessions } from "./write-plan";
 import type { WeekPattern } from "./week-pattern";
@@ -70,7 +78,7 @@ export function planRecalculation(
   }
 
   const shape = weekShape(sessions.map(([, s]) => s));
-  const planInput = {
+  const wanted: PlanInput = {
     name: plan.name,
     raceDistance: plan.race_distance,
     raceDate: plan.race_date,
@@ -85,9 +93,14 @@ export function planRecalculation(
     structure,
     pace,
     ...(plan.goal_time_s === undefined ? {} : { goalTime_s: plan.goal_time_s }),
+    fullWeeks: planWeeks(plan, sessions),
+  };
+  const planInput = {
+    ...wanted,
+    weeklyVolume_m: Math.min(wanted.weeklyVolume_m, maxWeeklyVolume_m(wanted, registry)),
   };
   const issues = planInputIssues(planInput, registry);
-  if (issues.length > 0) return { ok: false, issues };
+  if (issues.length > 0) return { ok: false, issues: issues.map((i) => explain(i, planInput)) };
 
   const generated = { ...generatePlan(planInput, registry), id: plan.id };
   const later = sessions.filter(([, s]) => s.date >= generated.startDate);
@@ -124,8 +137,8 @@ export async function checkFingerprints(
 }
 
 /**
- * Moves the replaced sessions to the trash and writes the new ones. A date that holds a kept
- * session gets no new session, so a day never has two.
+ * Moves the replaced sessions to the trash and writes the new ones. A day with a kept run gets no
+ * new run, and a day with kept strength no new strength.
  *
  * SHORTCUT(owner): the plan note's week overview is left as first generated — ceiling: it
  * shows the old weekly distances after a recalculation; upgrade: when the Store can rewrite a
@@ -140,7 +153,10 @@ export async function applyRecalculation(
   dailyNote?: (date: string) => string | undefined
 ): Promise<{ removed: number; created: number }> {
   for (const path of checked.replace) await store.trash(path);
-  const keptDates = new Set(checked.kept.map(([, s]) => s.date));
+  const keptRuns = new Set(checked.kept.filter(([, s]) => !isStrength(s)).map(([, s]) => s.date));
+  const keptStrength = new Set(
+    checked.kept.filter(([, s]) => isStrength(s)).map(([, s]) => s.date)
+  );
   const { generated } = recalc;
   const created = await writeSessions(
     store,
@@ -149,9 +165,25 @@ export async function applyRecalculation(
     generated.weeks,
     t,
     dailyNote,
-    keptDates
+    (s) => (isStrength(s) ? keptStrength : keptRuns).has(s.date)
   );
   return { removed: checked.replace.length, created };
+}
+
+/** Whole weeks from the plan's first session to its race. */
+function planWeeks(plan: PlanNote, sessions: readonly Entry<SessionNote>[]): number {
+  const first = sessions.map(([, s]) => s.date).reduce((a, b) => (a < b ? a : b), plan.race_date);
+  return Math.ceil((daysBetween(first, plan.race_date) + 1) / DAYS_PER_WEEK);
+}
+
+/** The New plan form's messages speak of its fields, which a recalculation does not have. */
+function explain(issue: Explanation, input: PlanInput): Explanation {
+  if (issue.key === "plan.input.weeks-short") return { key: "recalc.taper", vars: {} };
+  if (issue.key === "plan.input.volume" || issue.key === "plan.input.volume-per-run") {
+    const km = Math.round(input.weeklyVolume_m / METRES_PER_KM);
+    return { key: "recalc.volume", vars: { km, min: issue.vars.min ?? 0 } };
+  }
+  return issue;
 }
 
 /** Generated, still planned, never run, linked or skipped, and written with a fingerprint. */

@@ -57,6 +57,23 @@ describe("weeklyReviewBody", () => {
     expect(body).toContain("| 10.0 km | 12.1 km | Done |");
   });
 
+  it("shows strength in minutes", () => {
+    const strength: CurrentWeek["sessions"][number] = {
+      path: "CP/Plans/hm/2026-12-16 Strength.md",
+      session: {
+        ...session,
+        type: "strength",
+        title: "Strength",
+        target_distance_m: undefined,
+        target_duration_s: 2400,
+      },
+      status: "done",
+      activity: { ...activity, sport: "strength", distance_m: 0, duration_s: 2100 },
+    };
+    const body = weeklyReviewBody({ ...week, sessions: [strength] }, undefined, t);
+    expect(body).toContain("| 40 min | 35 min | Done |");
+  });
+
   it("keeps link brackets and anchors in titles out of the link", () => {
     const odd: CurrentWeek = {
       ...week,

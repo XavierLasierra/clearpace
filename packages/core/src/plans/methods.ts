@@ -31,6 +31,12 @@ export const LONG_RUN_CAP_KM: Readonly<Record<RaceDistance, number>> = {
   marathon: 32,
 };
 
+/**
+ * Longest single run by time, minutes: slower runners reach these before the distance cap. The
+ * long run gets the first two, any other run the last.
+ */
+export const RUN_CAP_MIN = { long: 150, marathonLong: 180, other: 90 } as const;
+
 interface MethodBase {
   readonly id: string;
   readonly name: MessageKey;
@@ -52,7 +58,10 @@ export interface StructureInput {
   readonly raceDistance: RaceDistance;
   readonly weeks: number;
   readonly weeklyVolume_m: number;
-  readonly runningDays: number;
+  /** The most the runner's days can hold with every run within its caps. */
+  readonly maxWeekly_m: number;
+  /** Length of the plan these weeks finish, when recalculating; phases follow it. */
+  readonly fullWeeks?: number;
 }
 
 export interface WeekOutline {
@@ -65,6 +74,8 @@ export interface StructureModel extends MethodBase {
   readonly kind: "structure";
   /** Fewest weeks the structure can build a plan in, per race distance. */
   readonly minWeeks: Readonly<Record<RaceDistance, number>>;
+  /** Fewest weeks left in which a plan already under way can still be recalculated. */
+  readonly minWeeksLeft: Readonly<Record<RaceDistance, number>>;
   weeks(input: StructureInput): WeekOutline[];
 }
 
@@ -155,6 +166,8 @@ export const BLOCK = {
   /** Taper weeks (the last is race week) as shares of the peak week, within RULES.taperWeeks. */
   taper: { "5k": [0.7, 0.4], "10k": [0.7, 0.4], half: [0.7, 0.4], marathon: [0.75, 0.55, 0.35] },
   minWeeks: { "5k": 6, "10k": 6, half: 8, marathon: 12 },
+  /** One week before the taper: once it starts, new training no longer helps the race. */
+  minWeeksLeft: { "5k": 3, "10k": 3, half: 3, marathon: 4 },
 } as const;
 
 /** Base, build, race-specific and taper blocks, with 3:1 loading and a fixed taper. */
@@ -163,17 +176,18 @@ export const blockStructure: StructureModel = {
   id: "block",
   name: "method.block",
   minWeeks: BLOCK.minWeeks,
-  weeks({ raceDistance, weeks, weeklyVolume_m, runningDays }) {
+  minWeeksLeft: BLOCK.minWeeksLeft,
+  weeks({ raceDistance, weeks, weeklyVolume_m, maxWeekly_m, fullWeeks = weeks }) {
     const taper = BLOCK.taper[raceDistance];
     const build = weeks - taper.length;
-    // A cap of one long run a day keeps an even split under the long-run limit.
     const cap = Math.max(
       weeklyVolume_m,
-      Math.min(BLOCK.peakCap_km[raceDistance], runningDays * LONG_RUN_CAP_KM[raceDistance]) *
-        METRES_PER_KM
+      Math.min(BLOCK.peakCap_km[raceDistance] * METRES_PER_KM, maxWeekly_m)
     );
-    const baseWeeks = Math.max(1, Math.round(build * BLOCK.baseShare));
-    const buildWeeks = Math.max(1, Math.round(build * BLOCK.buildShare));
+    const fullBuild = fullWeeks - taper.length;
+    const weeksDone = fullWeeks - weeks;
+    const baseWeeks = Math.max(1, Math.round(fullBuild * BLOCK.baseShare)) - weeksDone;
+    const buildWeeks = Math.max(1, Math.round(fullBuild * BLOCK.buildShare));
 
     const outline: WeekOutline[] = [];
     let highest = weeklyVolume_m;

@@ -166,6 +166,7 @@ function notesShape(
     weeks.push({
       distance_m: runs.reduce((sum, s) => sum + (s.target_distance_m ?? 0), 0),
       long_run_m: Math.max(0, ...runs.map((s) => s.target_distance_m ?? 0)),
+      runs: runs.length,
       hard_sessions: hard.length,
       hard_days: hard.map((s) => daysBetween(start, s.date)),
     });

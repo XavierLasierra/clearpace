@@ -1,4 +1,5 @@
 import type { PaceRange } from "../units/pace-range";
+import { METRES_PER_KM, SECONDS_PER_MINUTE } from "../units/units";
 import type { SessionNote } from "../vault/schema";
 import type { Step, WorkoutItem } from "./workout";
 
@@ -13,11 +14,23 @@ type SessionType = SessionNote["type"];
 const ROUND_TO_M = 100;
 const WARMUP = { share: 0.2, max_m: 2000 } as const;
 const COOLDOWN = { share: 0.15, max_m: 1500 } as const;
-/** Repeated work and the jog after it, per session type; fewer than two sets run as one block. */
-const SETS: Partial<Record<SessionType, { work_m: number; recover_m: number }>> = {
-  intervals: { work_m: 1000, recover_m: 400 },
-  repetition: { work_m: 400, recover_m: 400 },
-  fartlek: { work_m: 500, recover_m: 500 },
+/**
+ * Repeated work and the jog after it, per session type; fewer than two sets run as one block.
+ * With several work lengths, the longest that fits in MAX_REPEAT_MIN is used.
+ */
+const SETS: Partial<Record<SessionType, { work_m: readonly number[]; recover_m: number }>> = {
+  intervals: { work_m: [1000, 800, 600], recover_m: 400 },
+  repetition: { work_m: [400], recover_m: 400 },
+  fartlek: { work_m: [500], recover_m: 500 },
+};
+const MAX_REPEAT_MIN = 5;
+/** Most minutes of fast running in one session; the rest of its distance is run easy. */
+export const MAX_WORK_MIN: Partial<Record<SessionType, number>> = {
+  tempo: 75,
+  threshold: 40,
+  intervals: 30,
+  repetition: 20,
+  fartlek: 25,
 };
 const MIN_SETS = 2;
 /** Run at one effort throughout: no warm-up or cool-down steps. */
@@ -45,23 +58,34 @@ export function stepsFor(
   const main = distance_m - warm - cool;
   if (warm === 0 || cool === 0 || main <= 0) return [work(distance_m)];
 
+  // Fartlek has no pace, so its time is estimated at easy pace.
+  const [fast, slow] = pace ?? easy;
+  const distanceIn = (minutes: number) =>
+    ((minutes * SECONDS_PER_MINUTE) / ((fast + slow) / 2)) * METRES_PER_KM;
+  const maxWork_m = distanceIn(MAX_WORK_MIN[type] ?? Number.POSITIVE_INFINITY);
+
   const set = SETS[type];
-  const sets = set ? Math.floor(main / (set.work_m + set.recover_m)) : 0;
-  const body: WorkoutItem[] =
-    set && sets >= MIN_SETS
-      ? [
-          {
-            repeat: sets,
-            steps: [work(set.work_m), { kind: "recover", distance_m: set.recover_m }],
-          },
-        ]
-      : [work(main)];
-  // Whatever the sets leave over is jogged in the cool-down.
-  const leftover = set && sets >= MIN_SETS ? main - sets * (set.work_m + set.recover_m) : 0;
+  const repeat_m = set?.work_m.find((m) => m <= distanceIn(MAX_REPEAT_MIN)) ?? set?.work_m.at(-1);
+  let body: WorkoutItem = work(Math.min(main, roundDown(maxWork_m)));
+  let body_m = body.distance_m ?? 0;
+  if (set && repeat_m !== undefined) {
+    const set_m = repeat_m + set.recover_m;
+    const sets = Math.floor(Math.min(main / set_m, maxWork_m / repeat_m));
+    if (sets >= MIN_SETS) {
+      body = {
+        repeat: sets,
+        steps: [work(repeat_m), { kind: "recover", distance_m: set.recover_m }],
+      };
+      body_m = sets * set_m;
+    }
+  }
+  // What the work leaves over is run easy, half before it and half after.
+  const extra = main - body_m;
+  const before = roundDown(extra / 2);
   return [
-    { kind: "warmup", distance_m: warm, ...target(easy) },
-    ...body,
-    { kind: "cooldown", distance_m: cool + leftover, ...target(easy) },
+    { kind: "warmup", distance_m: warm + before, ...target(easy) },
+    body,
+    { kind: "cooldown", distance_m: cool + extra - before, ...target(easy) },
   ];
 }
 

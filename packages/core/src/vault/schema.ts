@@ -147,7 +147,8 @@ export type NoteKind = ClearPaceNote["kind"];
 
 /** Strength sits beside running: it never counts toward distance, load or the running rules. */
 export const isRun = (activity: ActivityNote): boolean => activity.sport !== "strength";
-export const isStrength = (session: SessionNote): boolean => session.type === "strength";
+export const isStrength = (session: Pick<SessionNote, "type">): boolean =>
+  session.type === "strength";
 
 /** Keys ClearPace writes for each kind; any other frontmatter key belongs to the user. */
 export const OWNED_KEYS: Readonly<Record<NoteKind, readonly string[]>> = {

@@ -8,7 +8,7 @@ import {
   writeMethodNotes,
 } from "./method-notes";
 import { GENERATOR, STRENGTH_MIN } from "./generate";
-import { BLOCK, builtInMethods } from "./methods";
+import { BLOCK, builtInMethods, RUN_CAP_MIN } from "./methods";
 import { RULES } from "./rules";
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
@@ -54,6 +54,9 @@ describe("method notes", () => {
     expect(block).toContain(`is ${percent(BLOCK.downCut)} lighter`);
     expect(block).toContain(BLOCK.taper.half.map(percent).join(" then "));
     expect(block).toContain(`(${BLOCK.taper.marathon.map(percent).join(", ")})`);
+    expect(block).toContain(
+      `stops at ${RUN_CAP_MIN.long} minutes (${RUN_CAP_MIN.marathonLong} for the marathon) and every other run at ${RUN_CAP_MIN.other}`
+    );
     const strength = METHOD_NOTES.strength.body;
     expect(strength).toContain(`adds 1 or ${GENERATOR.maxStrengthPerWeek} of them a week`);
     expect(strength).toContain(`While building: ${STRENGTH_MIN.full} minutes each`);
@@ -62,6 +65,7 @@ describe("method notes", () => {
     const safety = METHOD_NOTES.safety.body;
     expect(safety).toContain(`more than ${percent(RULES.progressionWarnShare)} and more than 5 km`);
     expect(safety).toContain(`over ${percent(RULES.longRunWarnShare)} of the week`);
+    expect(safety).toContain(`(${percent(RULES.longRunWarnShareFewRuns)} in weeks of`);
     expect(safety).toContain(`at least ${percent(RULES.downWeekCut)} below`);
     expect(safety).toContain(`no more than ${RULES.maxWeeksWithoutDown} weeks in a row`);
   });

@@ -95,7 +95,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--size-2-3) var(--size-4-2);
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   height: auto;
   min-height: var(--input-height);
   padding: var(--size-2-3) var(--size-4-2);
@@ -132,10 +133,6 @@
 }
 
 .clearpace-status--skipped {
-  color: var(--text-error);
-}
-
-.clearpace-setting-error {
   color: var(--text-error);
 }
 
@@ -550,12 +547,6 @@
 .clearpace-week__sessions li > button {
   background: transparent;
   box-shadow: none;
-}
-
-.clearpace-week__row {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: auto;
 }
 
 .clearpace-week__row:hover {

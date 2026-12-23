@@ -11,7 +11,6 @@ export const en = {
   "settings.import.name": "Import runs",
   "settings.import.desc":
     "Pick .fit, .gpx or .zip files. Files dropped into {folder} are imported automatically.",
-  "settings.import.button": "Choose files",
   "view.summary": "Plans: {plans} · Sessions: {sessions} · Runs: {activities}",
   "view.problem.invalid": "{path}: {issues}",
   "view.problem.unsupported-version":
@@ -247,7 +246,6 @@ export const en = {
   "month.week-warnings": "Week of {date}, warnings: {count}",
   "month.week-title": "Week of {date}",
   "month.legend": "○ planned · ✓ done · ◐ partial · ✕ missed · • unplanned run · ⚑ race",
-  "plan-view.race": "Race on {date} · plan weeks: {weeks}",
   "plan-view.week": "Week {n} · {date}",
   "plan-view.week-current": "Week {n} · {date} · this week",
   "plan-view.volume": "{done} run of {planned}",
@@ -381,7 +379,7 @@ export const en = {
   "export.none": "No planned runs to export in the next two weeks.",
   "export.skipped": "Left out, because they have no steps, distance or time: {titles}",
   "export.failed": "The workouts could not be exported: {reason}",
-  "command.import-activities": "Import activity files",
+  "command.import-activities": "Import runs",
   "import.unknown-format": "Not a FIT, GPX or ZIP file.",
   "import.summary":
     "Activities: {imported} imported, {duplicates} already in the vault, {skipped} not runs, {failed} failed.",
@@ -422,7 +420,7 @@ export const en = {
   "card.zone": "Zone {zone}",
   "card.route": "Route shape",
   "card.route.trimmed": "Start and end hidden",
-  "card.route.off": "Route map disabled",
+  "card.route.off": "Route shape turned off",
   "command.sync-services": "Sync connected services",
   "command.connect-service": "Connect a service",
   "source.garmin.name": "Garmin",
@@ -465,7 +463,6 @@ export const en = {
   "connect.key-missing": "Paste the key first.",
   "connect.done": "{service} connected.",
   "settings.sources.heading": "Services",
-  "settings.sources.not-connected": "Not connected.",
   "settings.sources.connected": "Connected.",
   "settings.sources.expires": "Key expires {date}.",
   "settings.sources.synced": "Last sync {date}.",
@@ -496,11 +493,10 @@ export const en = {
   "distance.half": "Half marathon",
   "distance.marathon": "Marathon",
   "settings.root.name": "Root folder",
-  "settings.root.desc":
-    "Folder where plans, sessions and activities are stored. Activity files dropped in its Import subfolder are imported automatically.",
+  "settings.root.desc": "Where ClearPace keeps your plans, sessions and runs.",
   "settings.route.name": "Route on the activity card",
   "settings.route.desc":
-    "The card can draw the route's shape, without a map. Most runs start and end at home, so by default the first and last 200 m are left out: the exact spot is not drawn, though a loop still shows a gap near it. The shape is drawn when the note opens and never saved in it.",
+    "Shows the route's shape, without a map. Most runs start and end at home, so the first and last 200 m are left out by default; a loop still shows a gap near home.",
   "settings.route.off": "Don't draw it",
   "settings.route.trim": "Leave out the first and last 200 m",
   "settings.route.on": "Draw all of it",
@@ -527,7 +523,6 @@ export const en = {
   "settings.profile.fill.name": "Fill in from your runs",
   "settings.profile.fill.desc":
     "Estimates the empty fields below from your last few months of runs. Resting heart rate is yours to enter.",
-  "settings.profile.fill.button": "Fill in",
   "settings.profile.fill.done": "Profile filled in from your runs. Check the values.",
   "settings.profile.fill.nothing":
     "Nothing to fill in: no empty field can be estimated from your runs.",

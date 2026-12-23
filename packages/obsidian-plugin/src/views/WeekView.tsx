@@ -5,16 +5,14 @@ import {
   type CalendarPlan,
   calendarWeeks,
   entrySlot,
-  formatKm,
   isSession,
-  metres,
   SESSION_SLOTS,
   weekStart,
   DAYS_PER_WEEK,
 } from "@clearpace/core";
 import { useId, useState } from "react";
 import { PeriodNav } from "./controls";
-import { EntryList } from "./rows";
+import { EntryList, volumeText } from "./rows";
 import { useView } from "@/react/view-context";
 import { showDate } from "@/date-format";
 
@@ -55,14 +53,7 @@ export function WeekView({ plans, entries, runs, today }: WeekViewProps) {
         todayLabel={t("week-view.this-week")}
         onToday={() => setStart(weekStart(today))}
       />
-      {week && (
-        <p className="clearpace-panel__summary">
-          {t("plan-view.volume", {
-            done: formatKm(metres(week.volume.actual_distance_m)),
-            planned: formatKm(metres(week.volume.planned_distance_m)),
-          })}
-        </p>
-      )}
+      {week && <p className="clearpace-panel__summary">{volumeText(week.volume, t)}</p>}
       <table className="clearpace-week-grid" aria-label={t("week-view.grid")}>
         <thead>
           <tr>

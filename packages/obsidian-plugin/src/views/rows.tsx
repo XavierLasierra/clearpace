@@ -12,6 +12,7 @@ import {
   type SessionNote,
   type Translate,
   type WeekSession,
+  type WeekVolume,
   SECONDS_PER_MINUTE,
 } from "@clearpace/core";
 import type { PlanFinding } from "@/state/index-state";
@@ -168,6 +169,14 @@ function RunRow({ path, activity, showDay = true }: RunRowProps) {
       </button>
     </li>
   );
+}
+
+/** "8.0 km run of 30.0 km", or only what was run in a week without planned distance. */
+export function volumeText(volume: WeekVolume, t: Translate): string {
+  const done = formatKm(metres(volume.actual_distance_m));
+  return volume.planned_distance_m > 0
+    ? t("plan-view.volume", { done, planned: formatKm(metres(volume.planned_distance_m)) })
+    : t("plan-view.volume-unplanned", { done });
 }
 
 /** A session's status, or "run" for an unplanned run, as a word as well as a colour. */

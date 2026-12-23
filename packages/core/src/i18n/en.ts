@@ -2,8 +2,20 @@
 export const en = {
   "view.title": "Training",
   "view.loading": "Reading your training notes…",
-  "view.empty":
-    "No runs or plans yet. Import your runs, connect a service, or drop .fit, .gpx or .zip files into {folder}: they are imported automatically.",
+  "view.failed": "Could not read your training notes: {reason}",
+  "view.retry": "Try again",
+  "view.problem.more": "And {count} more.",
+  "start.title": "Get started",
+  "start.runs": "Add your runs",
+  "start.runs.text":
+    "Import files or connect a service. Files dropped into {folder} are imported too.",
+  "start.runs.done": "{count} added.",
+  "start.profile": "Fill in your profile",
+  "start.profile.text":
+    "A recent race sets your training paces. ClearPace can estimate it from your runs, or you can enter it in Settings → ClearPace.",
+  "start.profile.done": "Your recent race sets your training paces.",
+  "start.plan": "Make your plan",
+  "start.plan.text": "Pick your race and the days you run. Each session becomes a note.",
   "view.import": "Import runs",
   "view.sync": "Sync",
   "view.connect": "Connect a service",
@@ -19,6 +31,7 @@ export const en = {
     "{path}: written by a newer ClearPace (schema {version}). Update the plugin.",
   "week.row-label": "{day}, {title}, {km}, {status}",
   "week.empty": "No sessions planned this week.",
+  "week.filtered": "Nothing this week matches the filter.",
   "week.no-plan": "No active plan. Make one with New plan.",
   "week.status.planned": "Planned",
   "week.status.done": "Done",
@@ -251,6 +264,8 @@ export const en = {
   "plan-view.week": "Week {n} · {date}",
   "plan-view.week-current": "Week {n} · {date} · this week",
   "plan-view.volume": "{done} run of {planned}",
+  "plan-view.volume-unplanned": "{done} run",
+  "plan-view.all-hidden": "Every plan is hidden. Turn one on above.",
   "plan-view.sessions": "{done} of {total} done",
   "rule.warn": "Worth a look",
   "rule.fail": "Breaks a safety rule",
@@ -396,6 +411,8 @@ export const en = {
   "activity.pace": "Pace",
   "activity.hr": "Avg HR",
   "activity.notes": "Notes",
+  "card.unavailable":
+    "No card to show. If this is a ClearPace note, the training view says what is wrong with it.",
   "card.planned": "Planned",
   "card.unplanned": "Unplanned run",
   "card.unplanned-strength": "Unplanned strength workout",
@@ -529,8 +546,10 @@ export const en = {
   "settings.profile.fill.desc":
     "Estimates the empty fields below from your last few months of runs. Resting heart rate is yours to enter.",
   "settings.profile.fill.done": "Profile filled in from your runs. Check the values.",
+  "settings.profile.fill.no-race":
+    "Profile filled in, but your runs show no clear race. Enter a recent one in Settings → ClearPace.",
   "settings.profile.fill.nothing":
-    "Nothing to fill in: no empty field can be estimated from your runs.",
+    "Nothing to fill in from your runs. You can enter empty fields yourself in Settings → ClearPace.",
   "settings.profile.load-filled": "Training load added to {count} runs.",
   "settings.profile.hr.invalid": "Use a whole number from 30 to 230, or leave it empty.",
   "settings.date.placeholder": "YYYY-MM-DD",

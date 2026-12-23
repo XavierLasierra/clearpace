@@ -48,6 +48,9 @@ export class TrainingView extends ItemView {
         onKeep={(id) => void this.plugin.keepPlan(id)}
         onRecalculate={(planId) => this.plugin.recalculate(planId)}
         onNewPlan={() => this.plugin.openNewPlan()}
+        hasRace={this.plugin.settings.raceDistance !== "" && this.plugin.settings.raceTime !== ""}
+        onFillProfile={() => void this.plugin.profile.fillProfile()}
+        onRetry={() => void this.plugin.index.rebuild()}
       />
     );
   }

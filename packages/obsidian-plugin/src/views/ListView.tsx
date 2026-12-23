@@ -3,14 +3,12 @@ import {
   type CalendarEntry,
   type CalendarPlan,
   calendarWeeks,
-  formatKm,
   isSession,
-  metres,
   weekStart,
 } from "@clearpace/core";
 import { useId } from "react";
 import type { PlanFinding } from "@/state/index-state";
-import { EntryList, FindingList, stripeClass } from "./rows";
+import { EntryList, FindingList, stripeClass, volumeText } from "./rows";
 import { useView } from "@/react/view-context";
 import { showDate } from "@/date-format";
 
@@ -86,12 +84,7 @@ export function ListView({ plans, entries, visible, runs, findings, today }: Lis
                         date: showDate(volume.week_start, "dayMonth"),
                       })}
                     </span>
-                    <span className="clearpace-num">
-                      {t("plan-view.volume", {
-                        done: formatKm(metres(volume.actual_distance_m)),
-                        planned: formatKm(metres(volume.planned_distance_m)),
-                      })}
-                    </span>
+                    <span className="clearpace-num">{volumeText(volume, t)}</span>
                     <span className="clearpace-panel__muted">
                       {t("plan-view.sessions", { done, total: sessions.length })}
                     </span>
@@ -104,7 +97,9 @@ export function ListView({ plans, entries, visible, runs, findings, today }: Lis
                 </summary>
                 {weekFindings.length > 0 && <FindingList findings={weekFindings} plans={plans} />}
                 {shown.length === 0 ? (
-                  <p className="clearpace-panel__muted">{t("week.empty")}</p>
+                  <p className="clearpace-panel__muted">
+                    {t(sessions.length === 0 ? "week.empty" : "week.filtered")}
+                  </p>
                 ) : (
                   <EntryList entries={shown} plans={plans} />
                 )}

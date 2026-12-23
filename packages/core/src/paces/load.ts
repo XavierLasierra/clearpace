@@ -47,7 +47,7 @@ const TWO_DECIMALS = 100;
 type LoadInput = Pick<ActivityNote, "duration_s" | "distance_m" | "hr_avg_bpm">;
 
 /**
- * Training load of one run (D-016): hours × IF² × 100. IF comes from heart-rate reserve when
+ * Training load of one run: hours × IF² × 100. IF comes from heart-rate reserve when
  * the run has an average heart rate and the profile has resting and threshold heart rate,
  * otherwise from the oxygen cost of the average pace against threshold pace (VDOT). Undefined
  * when neither is possible.

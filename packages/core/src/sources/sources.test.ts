@@ -2,7 +2,7 @@ import { strToU8 } from "fflate";
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "../i18n/translator";
 import { GARMIN_BASE_URL } from "../garmin/client";
-import type { HttpRequest, HttpResponse } from "../garmin/http";
+import type { HttpRequest, HttpResponse } from "./http";
 import { base64UrlEncode } from "../testing/base64url";
 import { MemoryStore } from "../testing/memory-store";
 import { NoteIndex } from "../vault/note-index";

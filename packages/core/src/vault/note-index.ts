@@ -8,7 +8,7 @@ export interface Skipped {
 }
 
 /**
- * In-memory index of ClearPace notes, rebuilt from the files at any time (D-002). It is a
+ * In-memory index of ClearPace notes, rebuilt from the files at any time. It is a
  * cache: losing it loses nothing.
  */
 export class NoteIndex {

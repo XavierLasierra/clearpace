@@ -1,6 +1,6 @@
 import { strFromU8 } from "fflate";
 import { SourceError } from "../sources/source";
-import type { Http, HttpResponse } from "./http";
+import type { Http, HttpResponse } from "../sources/http";
 
 /** Garmin Connect Personal API, per Garmin's official Python client (connect-personal-api-python). */
 export const GARMIN_BASE_URL = "https://personal.connectapi.garmin.com";
@@ -56,7 +56,7 @@ export function jwtExpiryMs(token: string): number | undefined {
 }
 
 /**
- * Pull-only client for one user's own key (D-010). The access token lives in memory only;
+ * Pull-only client for one user's own key. The access token lives in memory only;
  * there is no refresh token, so a new one is requested when it nears expiry.
  */
 export class GarminClient {

@@ -3,8 +3,8 @@ import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 export const plan: PlanNote = {
   clearpace: 1,
   kind: "plan",
-  id: "half-marathon-2027",
-  name: "Half Marathon 2027",
+  id: "spring-half",
+  name: "Spring Half",
   race_distance: "half",
   race_date: "2027-02-14",
   goal_time_s: 5220,
@@ -15,7 +15,7 @@ export const plan: PlanNote = {
 export const session: SessionNote = {
   clearpace: 1,
   kind: "session",
-  plan: "half-marathon-2027",
+  plan: "spring-half",
   date: "2026-12-15",
   type: "intervals",
   title: "5x1000m @ 3:50, 90s jog",

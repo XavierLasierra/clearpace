@@ -22,8 +22,8 @@ describe("NoteIndex", () => {
     await index.rebuild();
 
     expect(index.size).toBe(4);
-    expect(index.plans().map(([, p]) => p.id)).toEqual(["half-marathon-2027"]);
-    expect(index.sessions("half-marathon-2027").map(([, s]) => s.date)).toEqual([
+    expect(index.plans().map(([, p]) => p.id)).toEqual(["spring-half"]);
+    expect(index.sessions("spring-half").map(([, s]) => s.date)).toEqual([
       "2026-12-14",
       "2026-12-15",
     ]);

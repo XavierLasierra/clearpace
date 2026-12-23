@@ -3,7 +3,7 @@ import esbuild from "esbuild";
 
 const production = process.argv[2] === "production";
 const outdir = "dist";
-// Node builtins are not external: the plugin runs on mobile (D-001), so any dependency that
+// Node builtins are not external: the plugin runs on mobile, so any dependency that
 // needs one must bundle a browser polyfill (fit-file-parser brings `buffer`) or the build fails.
 
 /** Obsidian loads main.js, manifest.json and styles.css side by side from the plugin folder. */

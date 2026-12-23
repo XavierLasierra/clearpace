@@ -20,7 +20,7 @@ interface DailyNotesHost {
 
 /**
  * Link target of the daily note for a date (YYYY-MM-DD), read from the Daily notes core
- * plugin's settings; undefined when that plugin is off, so no link is written (TSK-011).
+ * plugin's settings; undefined when that plugin is off, so no link is written.
  */
 export function dailyNoteLinker(app: App): ((date: string) => string | undefined) | undefined {
   try {

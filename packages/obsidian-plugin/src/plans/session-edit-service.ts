@@ -6,7 +6,7 @@ import { showDate } from "@/date-format";
 /** Sessions this many days either side can swap with the one being edited. */
 const SWAP_WINDOW_DAYS = 14;
 
-/** Opens the edit form for a session and writes the change (TSK-027). */
+/** Opens the edit form for a session and writes the change. */
 export class SessionEditService {
   constructor(private readonly plugin: ClearPacePlugin) {}
 

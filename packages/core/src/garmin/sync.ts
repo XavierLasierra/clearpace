@@ -26,7 +26,7 @@ export const isImportedType = (typeKey: string): boolean =>
 
 /**
  * Pulls runs and strength workouts since the last sync and imports them through the file import, so
- * a run imported by hand and synced later is one activity (D-010).
+ * a run imported by hand and synced later is one activity.
  */
 export async function syncGarmin(
   client: GarminClient,

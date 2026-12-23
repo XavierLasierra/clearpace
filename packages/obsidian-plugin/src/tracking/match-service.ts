@@ -11,14 +11,14 @@ import type ClearPacePlugin from "@/main";
 
 const MAX_FAILURES_SHOWN = 3;
 /**
- * SHORTCUT(owner): waits a fixed delay after an import so the metadata cache has indexed the
+ * SHORTCUT(clearpace): waits a fixed delay after an import so the metadata cache has indexed the
  * new notes — ceiling: a slow vault may need more, and the run then misses the newest
  * activities until the next one; upgrade: when imports return the notes they wrote and the
  * index takes them directly.
  */
 const AFTER_IMPORT_DELAY_MS = 3000;
 
-/** Links activities to the sessions of active plans and sets session status (TSK-009). */
+/** Links activities to the sessions of active plans and sets session status. */
 export class MatchService {
   private running = false;
   private stopped = false;

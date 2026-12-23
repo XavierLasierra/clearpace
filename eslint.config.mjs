@@ -25,21 +25,21 @@ export default defineConfig([
     },
   },
   {
-    // D-001: the core is framework-free, so it runs in Obsidian, tests and any future app.
+    // The core is framework-free, so it runs in Obsidian, tests and any future app.
     files: ["packages/core/**/*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
-            { group: ["obsidian"], message: "Core must not depend on Obsidian (D-001)." },
+            { group: ["obsidian"], message: "Core must not depend on Obsidian." },
             {
               group: ["react", "react-dom", "react/*", "react-dom/*"],
-              message: "Core has no UI (D-001).",
+              message: "Core has no UI.",
             },
             {
               group: NODE_BUILTINS,
-              message: "Core must run on mobile: no Node or Electron APIs (D-001).",
+              message: "Core must run on mobile: no Node or Electron APIs.",
             },
           ],
         },
@@ -49,7 +49,7 @@ export default defineConfig([
         ...["window", "document", "navigator", "localStorage", "fetch", "process", "require"].map(
           (name) => ({
             name,
-            message: "Core must not touch the DOM, network or Node globals (D-001).",
+            message: "Core must not touch the DOM, network or Node globals.",
           })
         ),
       ],

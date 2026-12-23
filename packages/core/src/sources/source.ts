@@ -1,5 +1,5 @@
 import type { ImportContext, ImportOutcome } from "../activities/import";
-import type { Http } from "../garmin/http";
+import type { Http } from "./http";
 import type { MessageKey } from "../i18n/translator";
 
 export type SourceErrorKind = "unauthorized" | "rate-limited" | "server" | "network" | "unexpected";
@@ -43,7 +43,7 @@ export interface SourceSyncResult {
 }
 
 /**
- * A service runs can come from, set up with a key the user creates (D-019). Its runs go
+ * A service runs can come from, set up with a key the user creates. Its runs go
  * through the file import, so duplicates and notes behave as for imported files.
  */
 export interface ActivitySource {

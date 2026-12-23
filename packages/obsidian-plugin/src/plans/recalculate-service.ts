@@ -12,7 +12,7 @@ import { profileFrom } from "@/settings/settings";
 import type ClearPacePlugin from "@/main";
 import { showDate } from "@/date-format";
 
-/** "Recalculate remaining weeks" from an alert (TSK-009, D-017). */
+/** "Recalculate remaining weeks" from an alert. */
 export class RecalculateService {
   constructor(private readonly plugin: ClearPacePlugin) {}
 

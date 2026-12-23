@@ -22,7 +22,7 @@ const MAX_CACHED = 20;
 
 /**
  * Laps and per-second streams of an activity, read once from the original FIT file kept next
- * to its note (D-002). GPX files are not read: without a kept FIT there is nothing to draw.
+ * to its note. GPX files are not read: without a kept FIT there is nothing to draw.
  */
 export class FitReader {
   private readonly cache = new Map<string, Cached>();

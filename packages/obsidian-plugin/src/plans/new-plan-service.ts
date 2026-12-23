@@ -10,7 +10,7 @@ import { INTENSITY_IDS, INTENSITY_SHORT_LABEL } from "@/settings/settings";
 import type ClearPacePlugin from "@/main";
 import { NewPlanModal } from "./new-plan-modal";
 
-/** "New plan": collects the generator's inputs and writes the plan notes (TSK-007, TSK-010). */
+/** "New plan": collects the generator's inputs and writes the plan notes. */
 export class NewPlanService {
   constructor(private readonly plugin: ClearPacePlugin) {}
 

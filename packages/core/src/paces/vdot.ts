@@ -29,7 +29,7 @@ const RIEGEL_EXPONENT = 1.06;
 
 const EASY_SLOW_SHARE = 0.63;
 const EASY_FAST_SHARE = 0.73;
-/** Threshold pace costs this share of VDOT; the load metric (D-016) builds on it. */
+/** Threshold pace costs this share of VDOT; the load metric builds on it. */
 export const THRESHOLD_SHARE = 0.88;
 const INTERVAL_SHARE = 0.975;
 const REPETITION_SHARE = 1.07;

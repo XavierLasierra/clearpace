@@ -6,7 +6,7 @@ import type { Step, WorkoutItem } from "./workout";
 type SessionType = SessionNote["type"];
 
 /**
- * The steps the generator writes for a session (D-024): a warm-up, the work and a cool-down for
+ * The steps the generator writes for a session: a warm-up, the work and a cool-down for
  * quality sessions, one steady step for the rest. The steps always add up to the session's
  * distance, so the plan's weekly volume stays what the rules checked.
  */

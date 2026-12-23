@@ -1,6 +1,6 @@
 # Plan generator
 
-ClearPace makes a race plan from a few answers, with no AI (vault decisions D-003 and D-006). The same input always gives the same plan. Every session note says what the session is for. The code is in `packages/core/src/plans/` (`generate.ts`, `methods.ts`, `write-plan.ts`).
+ClearPace makes a race plan from a few answers, with no AI. The same input always gives the same plan. Every session note says what the session is for. The code is in `packages/core/src/plans/` (`generate.ts`, `methods.ts`, `write-plan.ts`).
 
 ## Input
 
@@ -17,7 +17,7 @@ ClearPace makes a race plan from a few answers, with no AI (vault decisions D-00
 
 ## Methods
 
-Each layer is a method in an internal registry, so new methods plug in later (D-006).
+Each layer is a method in an internal registry, so new methods plug in later.
 
 - **Pace, fitness score.** Easy, marathon, threshold, interval and repetition paces from the Daniels and Gilbert (1979) equations. Quality sessions get the pace ± 3 s/km, and tempo runs get marathon pace ± 5 s/km. Easy and long runs get the easy range. The race gets the predicted race pace.
 - **Intensity, polarized or pyramidal.** These choose the quality sessions of each phase. Polarized keeps them at interval and repetition pace. Pyramidal adds threshold work. Marathon plans in both models use a marathon-pace run for race-specific work, the one moderate-intensity session. The generator chooses session types only; it does not enforce an 80/20 split of time. A 2024 meta-analysis of 17 studies found polarized training improved VO2peak more, mostly in programmes under 12 weeks, with no advantage in other performance measures (Oliveira, Boppre and Fonseca, Sports Medicine, 2024, https://doi.org/10.1007/s40279-024-02034-z).

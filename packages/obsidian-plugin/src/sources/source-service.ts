@@ -16,7 +16,7 @@ import { localToday } from "@/local-date";
 import type ClearPacePlugin from "@/main";
 import { profileFrom } from "@/settings/settings";
 
-/** Connects services runs come from, keeps their keys in secret storage and syncs them (D-019). */
+/** Connects services runs come from, keeps their keys in secret storage and syncs them. */
 export class SourceService {
   private readonly running = new Set<string>();
 

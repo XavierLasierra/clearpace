@@ -4,7 +4,7 @@ import { localToday } from "@/local-date";
 import type ClearPacePlugin from "@/main";
 import { ExportModal } from "./export-modal";
 
-/** Writes the coming sessions as workout files to copy to a watch (TSK-021). */
+/** Writes the coming sessions as workout files to copy to a watch. */
 export class ExportService {
   private running = false;
 

@@ -25,8 +25,8 @@ const PHASE_NAME = {
 } as const satisfies Record<Phase, string>;
 
 /**
- * Writes a generated plan as a plan note and one session note per session, marked generated
- * (TSK-007). Never touches an existing plan: a plan with the same id throws PlanExistsError.
+ * Writes a generated plan as a plan note and one session note per session, marked generated.
+ * Never touches an existing plan: a plan with the same id throws PlanExistsError.
  */
 export async function writeGeneratedPlan(
   store: Store,
@@ -34,7 +34,7 @@ export async function writeGeneratedPlan(
   index: NoteIndex,
   plan: GeneratedPlan,
   t: Translate,
-  /** Link target of the daily note for a date, when the user keeps daily notes (TSK-011). */
+  /** Link target of the daily note for a date, when the user keeps daily notes. */
   dailyNote?: (date: string) => string | undefined
 ): Promise<{ planPath: string; created: number }> {
   const wanted = planNotePath(layout, plan.id, plan.input.name);
@@ -153,7 +153,7 @@ export function sessionFingerprint(session: SessionNote, body: string): string {
     session.target_pace_max_s_per_km ?? null,
     // Appended only when set, so sessions written before slots keep their fingerprint.
     ...(session.slot === undefined ? [] : [session.slot]),
-    // Likewise for steps (D-024).
+    // Likewise for steps.
     ...(session.steps === undefined ? [] : [session.steps]),
   ];
   return hash53(`${JSON.stringify(fields)}\n${fingerprintBody(body)}`);
@@ -161,7 +161,7 @@ export function sessionFingerprint(session: SessionNote, body: string): string {
 
 /**
  * A session note's body: the card, the text ClearPace writes, then an empty Notes section that
- * is the runner's (TSK-034).
+ * is the runner's.
  */
 export function sessionBody(text: string, t: Translate): string {
   return [
@@ -177,7 +177,7 @@ export function sessionBody(text: string, t: Translate): string {
 /**
  * What of a body counts as written by ClearPace. The card and an empty heading at the end (the
  * Notes section, until the runner writes in it) are left out, so adding the card to an older
- * note keeps its fingerprint and a recalculation can still replace it (D-017).
+ * note keeps its fingerprint and a recalculation can still replace it.
  */
 function fingerprintBody(body: string): string {
   return withoutCardSection(body, SESSION_CARD)

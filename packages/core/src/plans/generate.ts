@@ -33,7 +33,7 @@ import {
   weekPatternIssues,
 } from "./week-pattern";
 
-/** What the runner tells the generator (TSK-007). */
+/** What the runner tells the generator. */
 export interface PlanInput {
   readonly name: string;
   readonly raceDistance: RaceDistance;
@@ -280,7 +280,7 @@ export function maxWeeklyVolume_m(
 }
 
 /**
- * A deterministic plan from the input (D-003): the structure sets each week's phase and
+ * A deterministic plan from the input: the structure sets each week's phase and
  * volume, the intensity model its quality sessions, the pace model their paces. Throws
  * RangeError when `planInputIssues` reports a problem.
  */

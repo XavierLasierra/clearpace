@@ -1,7 +1,7 @@
 import { reviewNotePath, weeklyReviewBody } from "@clearpace/core";
 import type ClearPacePlugin from "@/main";
 
-/** "Create weekly review": a note for this week, written once and then only opened (TSK-011). */
+/** "Create weekly review": a note for this week, written once and then only opened. */
 export class WeeklyReviewService {
   constructor(private readonly plugin: ClearPacePlugin) {}
 

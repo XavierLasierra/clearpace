@@ -8,7 +8,7 @@ import { HARD_SESSION_TYPES } from "./methods";
 import { expandSteps, type WorkoutItem } from "../workouts/workout";
 import { checkPlan, type PlanShape, type PlanWeek, type RuleFinding } from "./rules";
 
-/** What the user may change on a session by hand (TSK-027). */
+/** What the user may change on a session by hand. */
 export interface SessionChanges {
   readonly date?: string;
   readonly target_distance_m?: number;
@@ -17,7 +17,7 @@ export interface SessionChanges {
   readonly status?: "planned" | "skipped";
   /** The time of day, or null for any time. */
   readonly slot?: SessionSlot | null;
-  /** The workout's steps, or null to clear them (D-024). */
+  /** The workout's steps, or null to clear them. */
   readonly steps?: readonly WorkoutItem[] | null;
 }
 

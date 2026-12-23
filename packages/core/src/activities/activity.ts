@@ -8,7 +8,7 @@ export interface LapSummary {
 }
 
 export interface ActivitySummary {
-  /** Runs and strength workouts become activities; other sports are skipped (D-013). */
+  /** Runs and strength workouts become activities; other sports are skipped. */
   readonly type: ActivitySport | undefined;
   /** Sport as the file names it, for messages ("cycling", "running"). */
   readonly sport: string;

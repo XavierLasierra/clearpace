@@ -37,15 +37,15 @@ export const INTENSITY_SHORT_LABEL: Record<IntensityId, MessageKey> = {
 export interface ClearPaceSettings {
   /** Vault folder that holds plans, sessions and activities. */
   root: string;
-  /** Keep each imported FIT or GPX file next to its activity note (D-002, D-014). */
+  /** Keep each imported FIT or GPX file next to its activity note. */
   keepOriginal: boolean;
   /** Intensity model the "New plan" form starts with. */
   defaultIntensity: IntensityId;
-  /** How much of the route the activity card draws (D-022). */
+  /** How much of the route the activity card draws. */
   routeShape: RouteShape;
-  /** Connected services by source id; keys stay in Obsidian's secret storage (D-019). */
+  /** Connected services by source id; keys stay in Obsidian's secret storage. */
   sources: Record<string, SourceSettings>;
-  /** Runner profile for load and paces (D-016); 0 means not set. */
+  /** Runner profile for load and paces; 0 means not set. */
   hrRestBpm: number;
   hrThresholdBpm: number;
   hrMaxBpm: number;

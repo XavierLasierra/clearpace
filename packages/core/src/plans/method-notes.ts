@@ -127,12 +127,12 @@ ${DISCLAIMER_LINK}
     title: "ClearPace - Strength training",
     body: `# Strength training
 
-**What it is.** Heavy lifts (squats, deadlifts, step-ups, calf raises) and jumps (hops, bounds, box jumps), added to your running. With **Strength sessions a week** set when you make a plan, ClearPace adds 1 or 2 of them a week.
+**What it is.** Heavy lifts (squats, deadlifts, step-ups, calf raises) and jumps (hops, bounds, box jumps), added to your running. Pick up to 2 **strength days** when you make a plan, and ClearPace adds a session on each.
 
-**Where ClearPace puts them.**
+**When to do them.** You choose the days; only the long-run day is ruled out. On a day that also has a run, ClearPace puts strength in the afternoon.
 
-- First choice: the afternoon of a hard-run day. Run first, lift at least 3 hours later, so hard days stay hard and easy days stay easy.
-- Otherwise a rest day, then the afternoon of an easy day. Never on the long-run day, and never the day before the long run or a hard session.
+- Best: the afternoon of a hard-run day. Run first, lift at least 3 hours later, so hard days stay hard and easy days stay easy.
+- Otherwise a rest day, then the afternoon of an easy day. Avoid the day before the long run or a hard session.
 - While building: 40 minutes each. In the race-specific weeks: one of 40 minutes and, with two a week, one light one of 25. In the taper: one light session of 20 minutes, early in the week. Race week: none.
 
 **What the evidence says.** In controlled trials, 2–3 strength sessions a week for 8–12 weeks made trained runners more economical: they used less energy at the same pace (Balsalobre-Fernández et al., 2016). A larger review found the best results when heavy lifting and jumps are combined (Llanos-Lagos et al., 2024). Running right after lifting, or lifting right after running, blunts both: a gap of 6 hours or more worked better than none (Robineau et al., 2016). The benefit lasts for weeks, so cutting back before a race costs little.

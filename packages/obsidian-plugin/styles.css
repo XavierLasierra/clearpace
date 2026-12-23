@@ -194,6 +194,8 @@
 }
 
 .clearpace-new-plan__group {
+  /* A fieldset is otherwise never narrower than its content. */
+  min-width: 0;
   margin: 0;
   padding: var(--size-4-3);
   border: var(--border-width) solid var(--background-modifier-border);

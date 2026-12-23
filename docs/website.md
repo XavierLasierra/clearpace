@@ -1,6 +1,6 @@
 # Copy for clearpace.lasierra.app
 
-Draft for the public page. Publish it once ClearPace is in the Obsidian Community directory, because the install steps depend on that. Screenshots go where marked.
+Draft for the public page. Publish it once ClearPace is in the Obsidian Community directory, because the install steps depend on that. The screenshots use made-up data.
 
 ---
 
@@ -8,13 +8,13 @@ Draft for the public page. Publish it once ClearPace is in the Obsidian Communit
 
 **A running planner inside Obsidian.** Plan a road race from 5K to the marathon, understand every session, and see how your runs compare with the plan. Everything stays in your vault as plain notes and files.
 
-[Screenshot: training view, Week]
+![Training view, Week](images/week.png)
 
 ## A plan that explains itself
 
 Give ClearPace your race date, a recent race time and the days you can train. It builds a plan from published training methods, and each session tells you why it is there.
 
-[Screenshot: New plan preview]
+![New plan preview](images/new-plan.png)
 
 ## Your week, your changes
 
@@ -24,7 +24,7 @@ Move, swap, skip or edit any session. If a change breaks a safety rule, ClearPac
 
 Import FIT, GPX or ZIP files, or connect Garmin with your own Personal API key. ClearPace matches your runs to the plan. When your training drifts, it gives the reasons and lets you keep the plan or recalculate the rest.
 
-[Screenshot: training view, Month]
+![Training view, Month](images/month.png)
 
 ## Your data stays yours
 

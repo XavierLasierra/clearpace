@@ -4,6 +4,8 @@ A running planner inside Obsidian. ClearPace builds science-based plans for road
 
 > **Status: alpha.** ClearPace works end to end, but it is still being tested over a full training block. Expect changes to the note format before 1.0.
 
+![The training view: a week of sessions, with the distance run against the distance planned](docs/images/week.png)
+
 ## Principles
 
 - **Your files.** Plans, sessions and activities are plain notes with frontmatter. You can read, edit, query, sync and keep them without ClearPace.

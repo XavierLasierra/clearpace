@@ -58,7 +58,7 @@ describe("method notes", () => {
       `stops at ${RUN_CAP_MIN.long} minutes (${RUN_CAP_MIN.marathonLong} for the marathon) and every other run at ${RUN_CAP_MIN.other}`
     );
     const strength = METHOD_NOTES.strength.body;
-    expect(strength).toContain(`adds 1 or ${GENERATOR.maxStrengthPerWeek} of them a week`);
+    expect(strength).toContain(`up to ${GENERATOR.maxStrengthPerWeek} **strength days**`);
     expect(strength).toContain(`While building: ${STRENGTH_MIN.full} minutes each`);
     expect(strength).toContain(`one light one of ${STRENGTH_MIN.maintain}`);
     expect(strength).toContain(`one light session of ${STRENGTH_MIN.light} minutes`);

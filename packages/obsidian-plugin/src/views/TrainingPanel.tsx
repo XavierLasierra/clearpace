@@ -261,6 +261,7 @@ function Browse({ snapshot, mode, show, onShow, hidden, onToggle, month, onMonth
       ) : mode === "list" ? (
         <ListView
           plans={shownPlans}
+          activePlans={plans}
           entries={snapshot.entries}
           visible={visible}
           runs={snapshot.runs}

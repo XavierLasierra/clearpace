@@ -7,7 +7,7 @@ ClearPace is an Obsidian community plugin, for desktop and mobile, that plans ro
 ## Tech stack
 
 - **Workspace:** pnpm, with packages under `packages/`.
-- **`packages/core`** (`@clearpace/core`): domain logic in pure TypeScript, with zod/mini schemas and Vitest tests. It has no Obsidian, DOM, React or Node imports, and ESLint enforces that (D-001). It is consumed as source, so it has no build step. Inside core, import with relative paths. The package's public API is `src/index.ts`.
+- **`packages/core`** (`@clearpace/core`): domain logic in pure TypeScript, with zod/mini schemas and Vitest tests. It has no Obsidian, DOM, React or Node imports, and ESLint enforces that. It is consumed as source, so it has no build step. Inside core, import with relative paths. The package's public API is `src/index.ts`.
 - **`packages/obsidian-plugin`**: a thin adapter. It provides the views (React 19 in an `ItemView`), commands, settings, and a `Store` implementation over the Vault API. esbuild bundles it to `dist/`. Imports use `@/*` → `src/*`.
 - **Repo root:** `manifest.json` and `versions.json` are the plugin's release metadata. The build copies them into `dist/`.
 - **Language:** every UI string goes through `t()` (`core/src/i18n`). Values are stored in SI units (metres, seconds) and shown in km.
@@ -23,7 +23,7 @@ ClearPace is an Obsidian community plugin, for desktop and mobile, that plans ro
 
 ## Plugin rules
 
-Follow the vault note `Resources/Engineering/Obsidian Plugin Development.md`. In short:
+Follow Obsidian's [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines). In short:
 
 - Use the Vault API, never `vault.adapter`. Write frontmatter with `processFrontMatter`. Normalise paths with `normalizePath`.
 - Make network calls only with `requestUrl`.
@@ -34,6 +34,6 @@ Follow the vault note `Resources/Engineering/Obsidian Plugin Development.md`. In
 - Every dependency must allow distribution under AGPL-3.0. Garmin's FIT SDK (`@garmin/fitsdk`) does not, so never add it. Use `fit-file-parser` instead.
 - Nothing may need Node at runtime. The production build fails if `main.js` requires anything other than `obsidian`, `@codemirror/*` or `@lezer/*`.
 
-## Vault
+## Docs
 
-The vault project is `Projects/ClearPace/` in the owner's Obsidian vault (start at the vault's `AGENTS.md`). Task status, the backlog and ADRs (D-001 to D-014) live there. This repo keeps only the code and lasting docs (`docs/`). Execution plans are not committed.
+This repo keeps only the code and lasting docs (`docs/`). Execution plans are not committed.

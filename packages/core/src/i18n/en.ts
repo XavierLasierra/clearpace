@@ -76,7 +76,7 @@ export const en = {
     "A new plan from {start} to the race: {weeks} weeks, starting at {volume} a week (your recent running or this week's plan, whichever is lower).",
   "recalc.replace": "{count} planned sessions will move to the trash and be replaced.",
   "recalc.keep":
-    "{count} sessions stay as they are: ones you ran, skipped, linked or changed. They are not planned again.",
+    "Sessions kept as they are: {count}. These are ones you ran, skipped, linked or changed, and they are not planned again.",
   "recalc.confirm": "Recalculate",
   "recalc.cancel": "Cancel",
   "recalc.done": "Plan recalculated: {removed} sessions replaced by {created}.",

@@ -15,6 +15,8 @@ import { showDate } from "@/date-format";
 interface ListViewProps {
   /** Active plans the filters show. */
   plans: readonly CalendarPlan[];
+  /** Every active plan, hidden ones too: hiding a plan must not change the weeks or totals. */
+  activePlans: readonly CalendarPlan[];
   /** Every entry: the plans' sessions set the weeks listed and the planned totals. */
   entries: readonly CalendarEntry[];
   /** The entries the filters let through, which the weeks list. */
@@ -25,10 +27,18 @@ interface ListViewProps {
 }
 
 /** The active plans week by week, one collapsible week each; this week starts open. */
-export function ListView({ plans, entries, visible, runs, findings, today }: ListViewProps) {
+export function ListView({
+  plans,
+  activePlans,
+  entries,
+  visible,
+  runs,
+  findings,
+  today,
+}: ListViewProps) {
   const { t, open } = useView();
   const titleId = useId();
-  const raceDate = new Map(plans.map((p) => [p.id, p.race_date]));
+  const raceDate = new Map(activePlans.map((p) => [p.id, p.race_date]));
   // A plan's sessions up to race day set the span; a mistyped later date would stretch it.
   const inPlans = (e: CalendarEntry) =>
     isSession(e) && e.date <= (raceDate.get(e.session.plan) ?? "");

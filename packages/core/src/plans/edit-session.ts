@@ -1,7 +1,7 @@
 import { addDays, daysBetween, DAYS_PER_WEEK } from "../tracking/dates";
 import { weekStart } from "../tracking/weekly";
 import { sessionNotePath, type VaultLayout } from "../vault/paths";
-import type { PlanNote, SessionNote, SessionSlot } from "../vault/schema";
+import { isStrength, type PlanNote, type SessionNote, type SessionSlot } from "../vault/schema";
 import { parseFrontmatter } from "../vault/frontmatter";
 import { type NotePatch, patchNote, renameNote, type Store } from "../vault/store";
 import { HARD_SESSION_TYPES } from "./methods";
@@ -161,7 +161,7 @@ function notesShape(
     const from = addDays(start, w * DAYS_PER_WEEK);
     const to = addDays(from, DAYS_PER_WEEK);
     const inWeek = kept.filter((s) => s.date >= from && s.date < to);
-    const runs = inWeek.filter((s) => s.type !== "race");
+    const runs = inWeek.filter((s) => s.type !== "race" && !isStrength(s));
     const hard = inWeek.filter((s) => HARD_SESSION_TYPES.has(s.type));
     weeks.push({
       distance_m: runs.reduce((sum, s) => sum + (s.target_distance_m ?? 0), 0),

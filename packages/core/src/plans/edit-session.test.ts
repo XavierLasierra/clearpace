@@ -11,7 +11,7 @@ import { writeGeneratedPlan } from "./write-plan";
 
 const layout = { root: "CP" };
 
-async function setup() {
+async function setup(strengthPerWeek = 0) {
   const store = new MemoryStore();
   const index = new NoteIndex(store, "CP");
   const plan = generatePlan({
@@ -23,6 +23,7 @@ async function setup() {
     weeklyVolume_m: 25_000,
     runningDays: 4,
     hardPerWeek: 1,
+    strengthPerWeek,
     intensity: "pyramidal",
   });
   await writeGeneratedPlan(store, layout, index, plan, createTranslator());
@@ -171,6 +172,16 @@ describe("checkPlanNotes", () => {
         sessions.map(([, s]) => s)
       )
     ).toEqual([]);
+  });
+
+  it("leaves strength out of the run count, so the long run keeps its larger share", async () => {
+    const { plan, sessions, planNote } = await setup(2);
+    const notes = sessions.map(([, s]) => s);
+    expect(notes.some((s) => s.type === "strength")).toBe(true);
+    expect(planShapeFromNotes(planNote, notes)?.weeks.map((w) => w.runs)).toEqual(
+      planShape(plan).weeks.map((w) => w.runs)
+    );
+    expect(checkPlanNotes(planNote, notes)).toEqual([]);
   });
 
   it("finds nothing in an untouched generated plan, whatever the race weekday", () => {

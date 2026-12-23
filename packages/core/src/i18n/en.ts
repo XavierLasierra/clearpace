@@ -13,6 +13,8 @@ export const en = {
     "Pick .fit, .gpx or .zip files. Files dropped into {folder} are imported automatically.",
   "view.summary": "Plans: {plans} · Sessions: {sessions} · Runs: {activities}",
   "view.problem.invalid": "{path}: {issues}",
+  "view.problem.duplicate":
+    "{path}: a second note of the same run as {of}. It is not counted; delete the one you don't need.",
   "view.problem.unsupported-version":
     "{path}: written by a newer ClearPace (schema {version}). Update the plugin.",
   "week.row-label": "{day}, {title}, {km}, {status}",
@@ -457,7 +459,7 @@ export const en = {
     "Starts with your earliest active plan, or 30 days ago. You can go back to {date}; more runs take longer.",
   "connect.from-invalid": "Choose a start date from {date} to today.",
   "connect.privacy":
-    "The key is kept in Obsidian's secret storage. Runs go straight from {service} into your vault and nowhere else.",
+    "The key stays in Obsidian's secret storage on this device, not in your notes or plugin settings, and is sent only to {service}. Set up each device you want to sync on. Runs go straight from {service} into your vault.",
   "connect.submit": "Connect and sync",
   "connect.checking": "Checking the key…",
   "connect.key-missing": "Paste the key first.",
@@ -469,7 +471,10 @@ export const en = {
   "settings.sources.set-up": "Set up",
   "settings.sources.replace": "Replace key",
   "settings.sources.disconnect": "Disconnect",
-  "settings.sources.disconnected": "{service} disconnected and its key removed.",
+  "settings.sources.disconnect-desc":
+    "Removes the key from this device. Your runs stay, and other devices stay connected.",
+  "settings.sources.disconnected":
+    "{service} disconnected on this device and its key removed from it.",
   "plan-new.name": "Plan name",
   "plan-new.distance": "Race distance",
   "plan-new.race-date": "Race date",

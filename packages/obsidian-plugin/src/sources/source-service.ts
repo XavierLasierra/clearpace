@@ -70,13 +70,15 @@ export class SourceService {
     }
   }
 
-  /** Clears the stored key and forgets the service's settings. */
-  async disconnect(id: string): Promise<void> {
+  /**
+   * Clears the key from this device. The service's settings stay: they sync with the vault, and
+   * other devices still use them.
+   */
+  disconnect(id: string): void {
     const { plugin } = this;
     const settings = plugin.settings.sources[id];
     if (settings) plugin.app.secretStorage.setSecret(settings.secretId, "");
-    const { [id]: _removed, ...rest } = plugin.settings.sources;
-    await plugin.updateSettings({ sources: rest });
+    plugin.rerenderViews();
     const source = sourceById(id);
     if (source) {
       plugin.notify(

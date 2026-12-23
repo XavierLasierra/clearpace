@@ -45,7 +45,9 @@ describe("fillMissingLoads", () => {
   });
 
   it("skips a note it cannot write and fills the rest", async () => {
-    const store = new MemoryStore().seed("CP/a.md", run()).seed("CP/b.md", run());
+    const store = new MemoryStore()
+      .seed("CP/a.md", run())
+      .seed("CP/b.md", { ...run(), source_id: "fit-other" });
     const index = await indexed(store);
     await store.trash("CP/a.md");
     expect(await fillMissingLoads(store, index, PROFILE)).toBe(1);

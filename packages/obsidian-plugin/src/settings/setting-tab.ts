@@ -219,7 +219,11 @@ export class ClearPaceSettingTab extends PluginSettingTab {
       },
       {
         name: `${service}: ${t("settings.sources.disconnect")}`,
-        action: () => void this.plugin.sources.disconnect(source.id).then(() => this.update()),
+        desc: t("settings.sources.disconnect-desc"),
+        action: () => {
+          this.plugin.sources.disconnect(source.id);
+          this.update();
+        },
       },
     ];
   }

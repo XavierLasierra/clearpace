@@ -12,7 +12,7 @@ function seeded(): MemoryStore {
     .seed("CP/Plans/half/2026-12-14 Easy.md", { ...session, date: "2026-12-14", type: "easy" })
     .seed("CP/Activities/2026/2026-12-15 Run.md", activity)
     .seed("CP/Readme.md", { type: "note" })
-    .seed("CP/Broken.md", { ...activity, distance_m: "ten" })
+    .seed("CP/Broken.md", { ...activity, source_id: "fit-2", distance_m: "ten" })
     .seed("Elsewhere/Run.md", activity);
 }
 
@@ -52,6 +52,29 @@ describe("NoteIndex", () => {
 
     index.remove("CP/Moved.md");
     expect(index.activities()).toHaveLength(1);
+  });
+
+  it("counts a run once when sync left a conflict copy, and says which note is the copy", async () => {
+    const run = "CP/Activities/2026/2026-12-15 Run.md";
+    const copy = "CP/Activities/2026/2026-12-15 Run.sync-conflict-20261215-101500.md";
+    const store = seeded().seed(copy, activity);
+    const index = new NoteIndex(store, ROOT);
+    await index.rebuild();
+    expect(index.activities().map(([path]) => path)).toEqual([run]);
+    expect(index.problems()).toContainEqual({
+      path: copy,
+      failure: { reason: "duplicate", of: run },
+    });
+
+    // The note a session is linked to stays, whichever file it is.
+    await store.updateFrontmatter(copy, (fm) => {
+      fm.session = "[[2026-12-15 Intervals]]";
+    });
+    await index.refresh(copy);
+    expect(index.activities().map(([path]) => path)).toEqual([copy]);
+
+    index.remove(copy);
+    expect(index.activities().map(([path]) => path)).toEqual([run]);
   });
 
   it("ignores paths outside the root, including a similar prefix", async () => {

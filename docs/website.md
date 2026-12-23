@@ -42,7 +42,7 @@ ClearPace is free and open source under AGPL-3.0. Read the [guide and source cod
 
 ## Before you start
 
-ClearPace is written and reviewed by a runner, not a certified coach or a medical professional. Its plans are general guidance, not medical advice. Check with a doctor before starting a training plan, especially after an injury or a long break, and stop if something hurts.
+ClearPace is written and reviewed by a runner, not a certified coach or a medical professional. Its plans are general guidance, not medical advice. ClearPace is not designed for runners under 18. Check with a doctor before starting a training plan, especially after an injury or a long break, and stop if something hurts.
 
 ClearPace is not affiliated with or endorsed by Garmin or Obsidian.
 

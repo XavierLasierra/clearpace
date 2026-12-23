@@ -70,7 +70,7 @@ export const en = {
   "method.pyramidal": "Pyramidal (adds threshold work)",
   "method.polarized.short": "Polarized",
   "method.pyramidal.short": "Pyramidal",
-  "method.block": "Block periodization",
+  "method.block": "Phased periodization",
   "plan.input.name": "Give the plan a name with letters or numbers.",
   "plan.input.distance": "Choose a race distance.",
   "plan.input.method": "Choose a training method.",

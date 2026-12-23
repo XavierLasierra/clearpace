@@ -37,9 +37,9 @@ Import FIT, GPX or ZIP files, or connect Garmin with your own Personal API key. 
 
 1. In Obsidian 1.13.0 or later, open **Settings → Community plugins** and select **Browse**.
 2. Search for **ClearPace**, install it and enable it.
-3. Run **New plan** from the command palette.
+3. Open the training view from the footprints icon and follow **Get started**.
 
-ClearPace is free and open source under AGPL-3.0. Read the [guide and source code](https://github.com/XavierLasierra/clearpace), or [report a problem](https://github.com/XavierLasierra/clearpace/issues).
+ClearPace is free and open source under AGPL-3.0. Read the [guides and source code](https://github.com/XavierLasierra/clearpace#guides), or [report a problem](https://github.com/XavierLasierra/clearpace/issues).
 
 ## Before you start
 

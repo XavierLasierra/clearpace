@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PaceRange } from "../units/pace-range";
 import { SESSION_TYPES } from "../vault/schema";
-import { stepsFor } from "./templates";
+import { MAX_WORK_MIN, stepsFor } from "./templates";
 import { expandSteps, isRepeat, stepsSchema } from "./workout";
 
 const EASY: PaceRange = [330, 360];
@@ -30,21 +30,40 @@ describe("stepsFor", () => {
     ]);
   });
 
-  it("builds intervals as a warm-up, 1 km repeats with 400 m jogs, and a cool-down with the rest", () => {
+  it("builds intervals as a warm-up, 1 km repeats with 400 m jogs, and the rest split around them", () => {
     const steps = stepsFor("intervals", 10_000, PACE, EASY) ?? [];
     expect(steps.map((s) => (isRepeat(s) ? `${s.repeat}x` : s.kind))).toEqual([
       "warmup",
       "4x",
       "cooldown",
     ]);
-    expect(steps[0]).toMatchObject({ distance_m: 2000, pace_min_s_per_km: 330 });
+    expect(steps[0]).toMatchObject({ distance_m: 2400, pace_min_s_per_km: 330 });
     expect(steps[1]).toMatchObject({
       steps: [
         { kind: "run", distance_m: 1000, pace_min_s_per_km: 250 },
         { kind: "recover", distance_m: 400 },
       ],
     }); // 10 km - 2 km warm-up - 1.5 km cool-down leaves 6.5 km: four sets of 1.4 km, 900 m over.
-    expect(steps[2]).toMatchObject({ kind: "cooldown", distance_m: 2400 });
+    expect(steps[2]).toMatchObject({ kind: "cooldown", distance_m: 2000 });
+  });
+
+  it("keeps fast running within its time limit, however long the session", () => {
+    for (const type of ["tempo", "threshold", "intervals", "repetition"] as const) {
+      for (const pace of [PACE, [360, 366] as const]) {
+        const steps = expandSteps(stepsFor(type, 30_000, pace, EASY) ?? []);
+        const fast_m = steps
+          .filter((s) => s.kind === "run")
+          .reduce((sum, s) => sum + (s.distance_m ?? 0), 0);
+        const minutes = ((fast_m / 1000) * (pace[0] + pace[1])) / 2 / 60;
+        expect(minutes).toBeLessThanOrEqual(MAX_WORK_MIN[type] ?? 0);
+        expect(minutes).toBeGreaterThan((MAX_WORK_MIN[type] ?? 0) * 0.8);
+      }
+    }
+  });
+
+  it("shortens intervals for slower runners, so none lasts over 5 minutes", () => {
+    const [, repeat] = stepsFor("intervals", 10_000, [357, 363], EASY) ?? [];
+    expect(repeat).toMatchObject({ steps: [{ distance_m: 800 }, { distance_m: 400 }] });
   });
 
   it("runs a short quality session as one block when two sets do not fit", () => {

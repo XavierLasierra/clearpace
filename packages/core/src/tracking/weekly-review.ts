@@ -1,8 +1,8 @@
 import { doneTotal } from "./session-runs";
 import type { MessageKey, Translate } from "../i18n/translator";
-import { formatKm, metres } from "../units/units";
+import { formatKm, metres, SECONDS_PER_MINUTE } from "../units/units";
 import { wikiLink } from "../vault/paths";
-import type { SessionNote } from "../vault/schema";
+import { isStrength, type SessionNote } from "../vault/schema";
 import type { WeekAlert } from "./alerts";
 import type { CurrentWeek } from "./current-week";
 import { addDays } from "./dates";
@@ -30,7 +30,13 @@ export function weeklyReviewBody(
   t: Translate
 ): string {
   const { week: volume, sessions } = week;
-  const km = (m: number | undefined) => (m === undefined ? "" : formatKm(metres(m)));
+  const km = (m: number) => formatKm(metres(m));
+  const amount = (session: SessionNote, distance_m?: number, duration_s?: number) =>
+    isStrength(session) || distance_m === undefined
+      ? duration_s === undefined
+        ? ""
+        : t("rows.minutes", { minutes: Math.round(duration_s / SECONDS_PER_MINUTE) })
+      : km(distance_m);
   const lines = [
     t("review.intro", {
       plan: wikiLink(week.planPath, week.plan.name),
@@ -42,10 +48,12 @@ export function weeklyReviewBody(
     "",
     `| ${t("review.col.date")} | ${t("review.col.session")} | ${t("review.col.planned")} | ${t("review.col.done")} | ${t("review.col.status")} |`,
     "| --- | --- | --- | --- | --- |",
-    ...sessions.map(
-      (s) =>
-        `| ${s.session.date} | ${tableLink(s.path, s.session.title)} | ${km(s.session.target_distance_m)} | ${km(doneTotal(s)?.distance_m)} | ${t(STATUS[s.status])} |`
-    ),
+    ...sessions.map((s) => {
+      const { session } = s;
+      const done = doneTotal(s);
+      const planned = amount(session, session.target_distance_m, session.target_duration_s);
+      return `| ${session.date} | ${tableLink(s.path, session.title)} | ${planned} | ${amount(session, done?.distance_m, done?.duration_s)} | ${t(STATUS[s.status])} |`;
+    }),
     "",
     t("review.totals", {
       done: km(volume.actual_distance_m),

@@ -54,12 +54,16 @@ export const en = {
     "Only plans made with New plan can be recalculated. Edit the sessions of this plan by hand.",
   "recalc.no-fitness":
     "Set a recent race under Settings → ClearPace first: the new weeks take their paces from it.",
+  "recalc.taper":
+    "The taper has started, or is about to: new training no longer helps this race. Keep the plan, and rest if you are tired.",
+  "recalc.volume":
+    "You have run about {km} km a week lately, and this plan needs at least {min} km to build on. Build up with easy runs first.",
   "recalc.title": "Recalculate remaining weeks",
   "recalc.summary":
     "A new plan from {start} to the race: {weeks} weeks, starting at {volume} a week (your recent running or this week's plan, whichever is lower).",
   "recalc.replace": "{count} planned sessions will move to the trash and be replaced.",
   "recalc.keep":
-    "{count} sessions stay as they are: ones you ran, skipped, linked or changed. New sessions skip their days.",
+    "{count} sessions stay as they are: ones you ran, skipped, linked or changed. They are not planned again.",
   "recalc.confirm": "Recalculate",
   "recalc.cancel": "Cancel",
   "recalc.done": "Plan recalculated: {removed} sessions replaced by {created}.",
@@ -115,7 +119,7 @@ export const en = {
   "plan.why.threshold":
     "Threshold running at {pace}, comfortably hard for 20 to 40 minutes in total, helps raise the pace you can hold for about an hour. The pace is for the fast parts only; the distance includes an easy warm-up and cool-down.",
   "plan.why.intervals":
-    "Intervals of 3 to 5 minutes at {pace}, with equal easy jogs, work your maximal oxygen uptake. The pace is for the fast parts only; the distance includes an easy warm-up and cool-down.",
+    "Intervals of 3 to 5 minutes at {pace}, with easy jogs between them, work your maximal oxygen uptake. The pace is for the fast parts only; the distance includes an easy warm-up and cool-down.",
   "plan.why.repetition":
     "Short repetitions of 200 to 400 m at {pace}, with full recovery, train speed and running economy without much fatigue. The pace is for the fast parts only; the distance includes an easy warm-up and cool-down.",
   "plan.why.fartlek":

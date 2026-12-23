@@ -11,6 +11,8 @@ export interface PlanWeek {
   /** Planned running distance, without the goal race itself. */
   readonly distance_m: number;
   readonly long_run_m: number;
+  /** Runs in the week; without it, the stricter long-run share applies. */
+  readonly runs?: number;
   /** Quality sessions: tempo, threshold, intervals, repetition, fartlek, tests and races. */
   readonly hard_sessions: number;
   /** Days of the hard sessions, 0-based from the plan's first day (day 7 is week 2). */
@@ -42,6 +44,9 @@ export interface RuleFinding {
   readonly value: number;
 }
 
+/** Up to this many runs a week, the long run may take a larger share. */
+export const FEW_RUNS = 4;
+
 export const RULES = {
   /** A week may rise this much above the highest week before it… */
   progressionWarnShare: 0.1,
@@ -55,6 +60,7 @@ export const RULES = {
   maxWeeksWithoutDown: 5,
   downWeeksMinPlanWeeks: 12,
   longRunWarnShare: 0.35,
+  longRunWarnShareFewRuns: 0.45,
   longRunFailShare: 0.55,
   hardWarnPerWeek: 2,
   hardFailPerWeek: 3,
@@ -129,7 +135,11 @@ function longRunShare({ weeks }: PlanShape): RuleFinding[] {
     if (share > RULES.longRunFailShare) {
       return [{ rule: "long-run-share", level: "fail", week: i + 1, value: share }];
     }
-    if (share > RULES.longRunWarnShare) {
+    const warnAbove =
+      week.runs !== undefined && week.runs <= FEW_RUNS
+        ? RULES.longRunWarnShareFewRuns
+        : RULES.longRunWarnShare;
+    if (share > warnAbove) {
       return [{ rule: "long-run-share", level: "warn", week: i + 1, value: share }];
     }
     return [];

@@ -4,7 +4,14 @@ import { ALERTS } from "../tracking/alerts";
 import { addDays, daysBetween } from "../tracking/dates";
 import { SAMPLE_PLANS, type ReferencePlan } from "../testing/reference-plans";
 import { RACE_DISTANCES } from "../vault/schema";
-import { GENERATOR, generatePlan, type PlanInput, planInputIssues, planShape } from "./generate";
+import {
+  GENERATOR,
+  generatePlan,
+  maxWeeklyVolume_m,
+  type PlanInput,
+  planInputIssues,
+  planShape,
+} from "./generate";
 import {
   BLOCK,
   builtInMethods,
@@ -12,8 +19,10 @@ import {
   LONG_RUN_CAP_KM,
   MethodRegistry,
   polarizedIntensity,
+  RUN_CAP_MIN,
 } from "./methods";
 import { checkPlan, RULES } from "./rules";
+import { trainingPaces } from "../paces/vdot";
 import { expandSteps } from "../workouts/workout";
 import { weekdayOf } from "./week-pattern";
 
@@ -48,8 +57,10 @@ function randomInput(next: () => number): PlanInput {
   const raceDate = addDays("2027-06-06", Math.floor(next() * 7));
   const minKm = GENERATOR.minWeekly_km[raceDistance];
   const runningDays = Math.round(between(3, 7));
+  const vdot = between(25, 80);
   const low = Math.max(minKm, runningDays * GENERATOR.minRun_km);
-  const high = Math.min(GENERATOR.maxWeekly_km, runningDays * LONG_RUN_CAP_KM[raceDistance]);
+  const most = maxWeeklyVolume_m({ ...base, raceDistance, vdot, runningDays });
+  const high = Math.min(GENERATOR.maxWeekly_km, Math.floor(most / 1000));
   // A quarter of the cases sit exactly at the volume limit for the running days.
   const km = next() < 0.25 ? high : between(low, high);
   return {
@@ -57,7 +68,7 @@ function randomInput(next: () => number): PlanInput {
     raceDistance,
     raceDate,
     startDate: addDays(raceDate, -(weeks * 7 - 1 + Math.floor(next() * 7))),
-    vdot: between(25, 80),
+    vdot,
     weeklyVolume_m: Math.round(km * 1000),
     runningDays,
     hardPerWeek: Math.round(between(0, 2)),
@@ -81,6 +92,36 @@ describe("generatePlan", () => {
         }
       });
     }
+  });
+
+  it("keeps every run within its time limit", () => {
+    const next = random(33);
+    for (let i = 0; i < 300; i++) {
+      const input = randomInput(next);
+      const long = input.raceDistance === "marathon" ? RUN_CAP_MIN.marathonLong : RUN_CAP_MIN.long;
+      const [slow, fast] = trainingPaces(input.vdot).value.easy_s_per_km;
+      for (const s of generatePlan(input).weeks.flatMap((w) => w.sessions)) {
+        if (s.type === "race") continue;
+        const minutes = ((s.distance_m / 1000) * (slow + fast)) / 2 / 60;
+        expect(minutes).toBeLessThanOrEqual((s.type === "long" ? long : RUN_CAP_MIN.other) + 1);
+      }
+    }
+  });
+
+  it("does not build a beginner's marathon plan past what four days can hold", () => {
+    const plan = generatePlan({
+      ...base,
+      raceDistance: "marathon",
+      raceDate: "2027-06-06",
+      startDate: "2027-02-01",
+      vdot: 38,
+      weeklyVolume_m: 35_000,
+      runningDays: 4,
+      hardPerWeek: 1,
+    });
+    const peak = Math.max(...plan.weeks.map((w) => w.distance_m));
+    expect(peak).toBeGreaterThan(60_000);
+    expect(peak).toBeLessThan(72_000);
   });
 
   it("schedules one session a day, inside the plan, ending with the race", () => {

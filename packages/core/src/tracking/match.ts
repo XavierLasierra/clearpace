@@ -6,6 +6,7 @@ import {
   type SessionNote,
 } from "../vault/schema";
 import { activitySlot } from "./slots";
+import { doneTotal, minutesBetween, type RunTotal } from "./session-runs";
 import { type NotePatch, patchNote, type Store } from "../vault/store";
 import { addDays } from "./dates";
 
@@ -16,6 +17,8 @@ export type Entry<N> = readonly [path: string, note: N];
 export const PARTIAL_SHARE = 0.8;
 /** A plan stays active this many days after its race, so a late import still matches. */
 export const ACTIVE_PLAN_GRACE_DAYS = 7;
+/** A free run this close to a session's main run, before or after, is its warm-up or cool-down. */
+export const NEARBY_RUN_MINUTES = 60;
 /** Cost of pairing with a session that has no target: worse than a close match, better than a far one. */
 const NO_TARGET_COST = 0.5;
 /**
@@ -55,7 +58,10 @@ export interface SessionMatch {
   readonly session: SessionNote;
   /** The status the session should have now. */
   readonly status: SessionNote["status"];
+  /** The session's main run. */
   readonly activity?: string;
+  /** Other runs that count toward the session, such as a warm-up and a cool-down. */
+  readonly extras: readonly string[];
   /** True when the notes already link the pair (by hand or an earlier match); never overridden. */
   readonly explicit: boolean;
 }
@@ -101,7 +107,8 @@ type LinkState =
  * Pairs activities with planned sessions (TSK-009). Links already in the notes win.
  * Otherwise an activity goes to a session on the same date, the closest to its target distance
  * (or duration) first, with a penalty when its laps disagree with the session type. An activity
- * the user unlinked stays out.
+ * the user unlinked stays out. A run left over within NEARBY_RUN_MINUTES of a session's main run
+ * joins that session (D-026).
  */
 export function matchActivities(input: MatchInput): MatchResult {
   const { planIds, today } = input;
@@ -113,6 +120,10 @@ export function matchActivities(input: MatchInput): MatchResult {
   const pairs = new Map<string, { activity: string; explicit: boolean }>();
   const held = new Set<string>();
   const claimed = new Set<string>();
+  const extras = new Map<string, string[]>();
+  const addExtra = (session: string, activity: string) =>
+    extras.set(session, [...(extras.get(session) ?? []), activity]);
+  const activityNotes = new Map(activities);
 
   for (const [path, session] of sessions) {
     // A session the user skipped on purpose stays out of matching.
@@ -125,15 +136,21 @@ export function matchActivities(input: MatchInput): MatchResult {
       held.add(path);
     }
   }
+  const pointing = new Map<string, Array<Entry<ActivityNote>>>();
   for (const [path, activity] of activities) {
     const link = links.session(activity.session);
     if (link.kind === "held") claimed.add(path);
     if (link.kind !== "found" || claimed.has(path)) continue;
-    // An activity that points at a session already paired keeps its link and stays out of matching.
     claimed.add(path);
-    if (!pairs.has(link.path) && !held.has(link.path)) {
-      pairs.set(link.path, { activity: path, explicit: true });
-    }
+    pointing.set(link.path, [...(pointing.get(link.path) ?? []), [path, activity]]);
+  }
+  for (const [sessionPath, runs] of pointing) {
+    if (held.has(sessionPath)) continue;
+    // Without a main run, the longest run that points at the session becomes it.
+    const main = pairs.get(sessionPath)?.activity ?? longest(runs);
+    if (main === undefined) continue;
+    if (!pairs.has(sessionPath)) pairs.set(sessionPath, { activity: main, explicit: true });
+    for (const [path] of runs) if (path !== main) addExtra(sessionPath, path);
   }
 
   const candidates: Array<{ session: string; activity: string; cost: number }> = [];
@@ -166,23 +183,64 @@ export function matchActivities(input: MatchInput): MatchResult {
     claimed.add(activity);
   }
 
-  const activityNotes = new Map(activities);
+  // Runs left over join the session whose main run is nearest in time.
+  const joined = new Set<string>();
+  for (const [date, runs] of freeByDate) {
+    const mains = inPlan.flatMap(([path, session]) => {
+      const main = activityNotes.get(pairs.get(path)?.activity ?? "");
+      return main &&
+        main.date === date &&
+        isRun(main) &&
+        !isStrength(session) &&
+        !session.skipped_by
+        ? [{ path, main }]
+        : [];
+    });
+    for (const [path, run] of runs) {
+      if (claimed.has(path) || !isRun(run)) continue;
+      const nearest = mains
+        .map((m) => ({ path: m.path, gap: minutesBetween(m.main, run) }))
+        .filter((m) => m.gap <= NEARBY_RUN_MINUTES)
+        .sort((a, b) => a.gap - b.gap)[0];
+      if (nearest === undefined) continue;
+      claimed.add(path);
+      joined.add(nearest.path);
+      addExtra(nearest.path, path);
+    }
+  }
+
   const results = inPlan.map(([path, session]): SessionMatch => {
-    if (session.skipped_by === "user") return { path, session, status: "skipped", explicit: false };
+    if (session.skipped_by === "user") {
+      return { path, session, status: "skipped", extras: [], explicit: false };
+    }
     const pair = pairs.get(path);
     const activity = pair && activityNotes.get(pair.activity);
     if (pair && activity) {
+      const paths = extras.get(path) ?? [];
+      const total = doneTotal({
+        activity,
+        extras: paths.flatMap((extra) => activityNotes.get(extra) ?? []),
+      });
       return {
         path,
         session,
-        status: pairedStatus(session, activity, pair.explicit),
+        status: pairedStatus(session, total ?? activity, pair.explicit, joined.has(path)),
         activity: pair.activity,
+        extras: paths,
         explicit: pair.explicit,
       };
     }
-    if (held.has(path)) return { path, session, status: session.status, explicit: false };
+    if (held.has(path)) {
+      return { path, session, status: session.status, extras: [], explicit: false };
+    }
     const gone = links.activity(session.activity).kind === "gone";
-    return { path, session, status: unmatchedStatus(session, today, gone), explicit: false };
+    return {
+      path,
+      session,
+      status: unmatchedStatus(session, today, gone),
+      extras: [],
+      explicit: false,
+    };
   });
 
   const first = inPlan[0]?.[1].date;
@@ -228,6 +286,7 @@ export function matchPatches(input: MatchInput, result: MatchResult): AnyMatchPa
     if (match.activity !== undefined && !pairedSession.has(match.activity)) {
       pairedSession.set(match.activity, match.path);
     }
+    for (const extra of match.extras) pairedSession.set(extra, match.path);
     if (match.activity !== undefined && (link.kind === "none" || link.kind === "gone")) {
       changes.activity = noteLink(match.activity);
     } else if (match.activity === undefined && link.kind === "gone") {
@@ -280,24 +339,26 @@ export async function applyMatchPatches(
 
 /**
  * A linked pair already marked done or partial keeps that status, so a hand-set "partial"
- * survives; otherwise the status follows how much of the target the run covered.
+ * survives; otherwise the status follows how much of the target the runs covered. A run that
+ * just joined can complete a partial session, but never lowers a status.
  */
 function pairedStatus(
   session: SessionNote,
-  activity: ActivityNote,
-  explicit: boolean
+  total: RunTotal,
+  explicit: boolean,
+  runJoined: boolean
 ): SessionNote["status"] {
-  if (explicit && (session.status === "done" || session.status === "partial")) {
-    return session.status;
-  }
-  const share = targetShare(session, activity);
-  return share !== undefined && share < PARTIAL_SHARE ? "partial" : "done";
+  const share = targetShare(session, total);
+  const covered = share !== undefined && share < PARTIAL_SHARE ? "partial" : "done";
+  if (explicit && session.status === "done") return "done";
+  if (explicit && session.status === "partial" && !runJoined) return "partial";
+  return covered;
 }
 
-/** Share of the target the run covered: distance when the session has one, else duration. */
-function targetShare(session: SessionNote, activity: ActivityNote): number | undefined {
-  if (session.target_distance_m) return activity.distance_m / session.target_distance_m;
-  if (session.target_duration_s) return activity.duration_s / session.target_duration_s;
+/** Share of the target that was covered: distance when the session has one, else duration. */
+function targetShare(session: SessionNote, done: RunTotal): number | undefined {
+  if (session.target_distance_m) return done.distance_m / session.target_distance_m;
+  if (session.target_duration_s) return done.duration_s / session.target_duration_s;
   return undefined;
 }
 
@@ -327,6 +388,36 @@ function cost(session: SessionNote, activity: ActivityNote): number {
   return intervalRun === INTERVAL_TYPES.has(session.type)
     ? distance + slot
     : distance + slot + TYPE_MISMATCH_COST;
+}
+
+/** Path of the longest run; the first one listed wins a tie. */
+function longest(runs: readonly Entry<ActivityNote>[]): string | undefined {
+  return [...runs].sort(
+    ([, a], [, b]) => b.distance_m - a.distance_m || b.duration_s - a.duration_s
+  )[0]?.[0];
+}
+
+/**
+ * Runs whose notes link to a session without being any session's main run, by session path.
+ * They count toward the session next to its main run.
+ */
+export function linkedExtras(
+  input: Pick<MatchInput, "sessions" | "activities">
+): Map<string, Array<Entry<ActivityNote>>> {
+  const links = linkReader(input);
+  const mains = new Set(
+    input.sessions.flatMap(([, session]) => {
+      const link = links.activity(session.activity);
+      return link.kind === "found" ? [link.path] : [];
+    })
+  );
+  const extras = new Map<string, Array<Entry<ActivityNote>>>();
+  for (const entry of input.activities) {
+    const link = links.session(entry[1].session);
+    if (link.kind !== "found" || mains.has(entry[0])) continue;
+    extras.set(link.path, [...(extras.get(link.path) ?? []), entry]);
+  }
+  return extras;
 }
 
 /** Reads note links against the indexed sessions and activities. */

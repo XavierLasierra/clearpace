@@ -1,4 +1,4 @@
-import type { SessionCard as Card } from "@clearpace/core";
+import type { DoneRun, SessionCard as Card } from "@clearpace/core";
 import { showDate } from "@/date-format";
 import { useView } from "@/react/view-context";
 import { IconButton } from "./IconButton";
@@ -58,10 +58,19 @@ export function SessionCard({ card, path, activityPath }: SessionCardProps) {
       {card.done && (
         <div className="clearpace-card__done">
           <span className="clearpace-card__label">{t("session-card.done")}</span>
-          <span>
-            {[card.done.distance, card.done.time, card.done.pace].filter(Boolean).join(" · ")}
-          </span>
-          {activityPath && (
+          <span>{doneText(card.done)}</span>
+          {card.done.runs && (
+            <ul className="clearpace-card__runs">
+              {card.done.runs.map((run) => (
+                <li key={run.path}>
+                  <button type="button" className="clearpace-link" onClick={() => open(run.path)}>
+                    {doneText(run)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {activityPath && !card.done.runs && (
             <button type="button" className="clearpace-link" onClick={() => open(activityPath)}>
               {t("session-card.open-activity")}
             </button>
@@ -71,6 +80,9 @@ export function SessionCard({ card, path, activityPath }: SessionCardProps) {
     </div>
   );
 }
+
+const doneText = (run: DoneRun): string =>
+  [run.distance, run.time, run.pace].filter(Boolean).join(" · ");
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (

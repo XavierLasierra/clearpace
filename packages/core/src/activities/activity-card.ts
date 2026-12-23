@@ -137,6 +137,21 @@ export function activityCard(
   };
 }
 
+/**
+ * The session as a warm-up or cool-down shows it: named, but without targets, because they are
+ * meant for the main run.
+ */
+export function withoutTargets(session: SessionNote): SessionNote {
+  const {
+    target_distance_m: _distance,
+    target_duration_s: _duration,
+    target_pace_min_s_per_km: _paceMin,
+    target_pace_max_s_per_km: _paceMax,
+    ...rest
+  } = session;
+  return rest;
+}
+
 /** Fastest and slowest target pace in seconds per km, when the session sets one. */
 export function sessionPaceRange(session: SessionNote): PaceRange | undefined {
   const fast = session.target_pace_min_s_per_km ?? session.target_pace_max_s_per_km;

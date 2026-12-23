@@ -10,6 +10,8 @@ import {
   seconds,
   secondsPerKm,
 } from "../units/units";
+import type { Entry } from "../tracking/match";
+import { doneTotal } from "../tracking/session-runs";
 import { type CardBlock, cardSection, withCardSection } from "../vault/card-block";
 import { type ActivityNote, isRun, type SessionNote, type SessionSlot } from "../vault/schema";
 import {
@@ -49,6 +51,12 @@ export interface StepLine {
 
 export type StepRow = StepLine | { readonly repeat: number; readonly steps: readonly StepLine[] };
 
+export interface DoneRun {
+  readonly distance?: string;
+  readonly time: string;
+  readonly pace?: string;
+}
+
 export interface SessionCard {
   readonly title: string;
   readonly type: MessageKey;
@@ -66,16 +74,23 @@ export interface SessionCard {
     readonly total: string;
   };
   /** What was done, once an activity is linked. */
-  readonly done?: { readonly distance?: string; readonly time: string; readonly pace?: string };
+  readonly done?: DoneRun & {
+    /** Each run in the order it was run, when there are several; the total then has no pace. */
+    readonly runs?: ReadonlyArray<DoneRun & { readonly path: string }>;
+  };
 }
 
-/** A planned session at a glance: what it is, its steps and targets, and what was done. */
+/**
+ * A planned session at a glance: what it is, its steps and targets, and what was done in `runs`,
+ * the main run first.
+ */
 export function sessionCard(
   session: SessionNote,
-  activity: ActivityNote | undefined,
+  runs: readonly Entry<ActivityNote>[],
   t: Translate
 ): SessionCard {
   const range = sessionPaceRange(session);
+  const done = doneView(runs);
   const target = session.target_distance_m
     ? formatKm(metres(session.target_distance_m))
     : session.target_duration_s
@@ -90,7 +105,7 @@ export function sessionCard(
     ...(target ? { target } : {}),
     ...(range ? { pace: formatPaceRange(range) } : {}),
     ...(session.steps ? { workout: workoutView(session.steps, range, t) } : {}),
-    ...(activity ? { done: doneView(activity) } : {}),
+    ...(done ? { done } : {}),
   };
 }
 
@@ -153,7 +168,23 @@ export function formatStepDistance(distance_m: number): string {
   return distance_m < METRES_PER_KM ? `${Math.round(distance_m)} m` : formatKm(metres(distance_m));
 }
 
-function doneView(activity: ActivityNote): NonNullable<SessionCard["done"]> {
+function doneView(all: readonly Entry<ActivityNote>[]): SessionCard["done"] {
+  const [main, ...others] = all;
+  if (main === undefined) return undefined;
+  const extras = others.filter(([, run]) => isRun(run) === isRun(main[1]));
+  const total = doneTotal({ activity: main[1], extras: extras.map(([, run]) => run) });
+  if (extras.length === 0 || total === undefined) return doneRun(main[1]);
+  const inOrder = [main, ...extras].sort(([, a], [, b]) => startOf(a) - startOf(b));
+  return {
+    ...(isRun(main[1]) ? { distance: formatKm(metres(total.distance_m)) } : {}),
+    time: formatDuration(seconds(total.duration_s)),
+    runs: inOrder.map(([path, run]) => ({ path, ...doneRun(run) })),
+  };
+}
+
+const startOf = (activity: ActivityNote): number => Date.parse(activity.start ?? activity.date);
+
+function doneRun(activity: ActivityNote): DoneRun {
   const time = formatDuration(seconds(activity.duration_s));
   if (!isRun(activity)) return { time };
   return {

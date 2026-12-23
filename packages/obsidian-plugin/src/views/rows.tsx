@@ -1,4 +1,5 @@
 import {
+  doneTotal,
   type ActivityNote,
   type CalendarEntry,
   type CalendarPlan,
@@ -84,14 +85,16 @@ interface SessionRowProps {
 }
 
 /** What a row measures: minutes for strength, km for a run; what was done, else the target. */
-function sessionAmount({ session, activity }: WeekSession, t: Translate): string {
+function sessionAmount(item: WeekSession, t: Translate): string {
+  const { session } = item;
+  const done = doneTotal(item);
   if (isStrength(session)) {
-    const s = activity?.duration_s ?? session.target_duration_s;
+    const s = done?.duration_s ?? session.target_duration_s;
     return s === undefined
       ? ""
       : t("rows.minutes", { minutes: Math.round(s / SECONDS_PER_MINUTE) });
   }
-  const m = activity?.distance_m ?? session.target_distance_m;
+  const m = done?.distance_m ?? session.target_distance_m;
   return m === undefined ? "" : formatKm(metres(m));
 }
 

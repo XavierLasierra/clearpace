@@ -33,7 +33,7 @@ const session: SessionNote = {
 
 describe("sessionCard", () => {
   it("shows the session's type, targets and steps", () => {
-    const card = sessionCard(session, undefined, t);
+    const card = sessionCard(session, [], t);
     expect(card).toMatchObject({
       title: "Intervals 10.0 km",
       type: "session-type.intervals",
@@ -63,7 +63,7 @@ describe("sessionCard", () => {
   it("writes short distances in metres and heart rate targets in bpm", () => {
     const card = sessionCard(
       { ...session, steps: [{ kind: "run", distance_m: 400, hr_min_bpm: 150, hr_max_bpm: 165 }] },
-      undefined,
+      [],
       t
     );
     expect(card.workout?.rows[0]).toMatchObject({ detail: "400 m · 150–165 bpm" });
@@ -81,9 +81,53 @@ describe("sessionCard", () => {
       source_id: "a1",
     };
     const { steps: _, ...plain } = session;
-    const card = sessionCard({ ...plain, status: "done" }, activity, t);
+    const card = sessionCard({ ...plain, status: "done" }, [["CP/run.md", activity]], t);
     expect(card.workout).toBeUndefined();
     expect(card.done).toEqual({ distance: "10.1 km", time: "49:00", pace: "4:51 /km" });
+  });
+});
+
+describe("sessionCard with several runs", () => {
+  const run = (start: string, distance_m: number, duration_s: number): ActivityNote => ({
+    clearpace: 1,
+    kind: "activity",
+    date: "2027-02-02",
+    start: `2027-02-02T${start}+01:00`,
+    distance_m,
+    duration_s,
+    pace_s_per_km: (duration_s / distance_m) * 1000,
+    origin: "fit",
+    source_id: start,
+  });
+
+  it("shows the total, then each run in the order it was run", () => {
+    const runs = [
+      ["CP/race.md", run("10:00:00", 5000, 1200)],
+      ["CP/cool-down.md", run("10:40:00", 1000, 360)],
+      ["CP/warm-up.md", run("09:30:00", 2000, 720)],
+    ] as const;
+    expect(sessionCard(session, runs, t).done).toEqual({
+      distance: "8.0 km",
+      time: "38:00",
+      runs: [
+        { path: "CP/warm-up.md", distance: "2.0 km", time: "12:00", pace: "6:00 /km" },
+        { path: "CP/race.md", distance: "5.0 km", time: "20:00", pace: "4:00 /km" },
+        { path: "CP/cool-down.md", distance: "1.0 km", time: "6:00", pace: "6:00 /km" },
+      ],
+    });
+  });
+
+  it("leaves a strength workout linked by hand out of a run's total", () => {
+    const gym: ActivityNote = { ...run("11:00:00", 0, 1800), sport: "strength" };
+    const runs = [
+      ["CP/race.md", run("10:00:00", 5000, 1200)],
+      ["CP/gym.md", gym],
+    ] as const;
+    expect(sessionCard(session, runs, t).done).toEqual({
+      distance: "5.0 km",
+      time: "20:00",
+      pace: "4:00 /km",
+    });
   });
 });
 

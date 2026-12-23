@@ -30,6 +30,7 @@ Follow the vault note `Resources/Engineering/Obsidian Plugin Development.md`. In
 - Keep no references to views. Clean up through `register*`.
 - Write UI text in sentence case. Style with Obsidian CSS variables only.
 - Secrets go in `app.secretStorage`.
+- Real vaults hold ClearPace notes. Every breaking change to the note schema (a renamed, removed or newly required key, or a changed meaning) bumps `SCHEMA_VERSION` and ships with a migration that upgrades notes by their `clearpace` version. A new optional key needs neither.
 - Every dependency must allow distribution under AGPL-3.0. Garmin's FIT SDK (`@garmin/fitsdk`) does not, so never add it. Use `fit-file-parser` instead.
 - Nothing may need Node at runtime. The production build fails if `main.js` requires anything other than `obsidian`, `@codemirror/*` or `@lezer/*`.
 

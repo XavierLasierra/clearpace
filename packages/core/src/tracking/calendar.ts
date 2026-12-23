@@ -1,7 +1,14 @@
 import type { ActivityNote, PlanNote, SessionNote, SessionSlot } from "../vault/schema";
 import type { WeekSession } from "./current-week";
 import { addDays, DAYS_PER_WEEK } from "./dates";
-import { type Entry, linkTarget, type MatchInput, type MatchResult, stripMarkdown } from "./match";
+import {
+  type Entry,
+  linkedExtras,
+  linkTarget,
+  type MatchInput,
+  type MatchResult,
+  stripMarkdown,
+} from "./match";
 import { activitySlot } from "./slots";
 import { weeklyVolume, weekStart, type WeekVolume } from "./weekly";
 
@@ -66,18 +73,22 @@ export function calendarEntries(input: MatchInput, match: MatchResult): Calendar
   const activities = new Map(input.activities);
   const byLink = new Map(input.activities.map(([path]) => [stripMarkdown(path), path]));
   const matched = new Map(match.sessions.map((m) => [m.path, m]));
+  const stored = linkedExtras(input);
   const entries: CalendarEntry[] = [];
   for (const [path, session] of input.sessions) {
     const m = matched.get(path);
     const activityPath = m ? m.activity : storedActivity(session, byLink);
     const activity = activityPath === undefined ? undefined : activities.get(activityPath);
+    const extras = m
+      ? m.extras.flatMap((extra) => activities.get(extra) ?? [])
+      : (stored.get(path) ?? []).map(([, extra]) => extra);
     entries.push({
       kind: "session",
       date: session.date,
       path,
       session,
       status: m ? m.status : session.status,
-      ...(activity ? { activity } : {}),
+      ...(activity ? { activity, extras } : {}),
     });
   }
   for (const path of match.unclaimed) {

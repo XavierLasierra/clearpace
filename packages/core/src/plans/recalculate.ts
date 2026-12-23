@@ -55,7 +55,7 @@ export type RecalcResult =
   | { readonly ok: false; readonly issues: readonly Explanation[] };
 
 /**
- * A new plan for the weeks left before the race (TSK-009), with the same methods and week
+ * A new plan for the weeks left before the race, with the same methods and week
  * (stored weekdays, else the most running, hard and strength sessions of any week) as the old one. It starts from the current fitness score and the lower of
  * the recent weekly distance and this week's planned distance, so missed weeks restart lower.
  */
@@ -116,7 +116,7 @@ export function planRecalculation(
 
 /**
  * Splits the candidates by fingerprint: a session whose fields or body changed since it was
- * written was edited by hand and stays (D-017).
+ * written was edited by hand and stays.
  */
 export async function checkFingerprints(
   store: Store,
@@ -140,7 +140,7 @@ export async function checkFingerprints(
  * Moves the replaced sessions to the trash and writes the new ones. A day with a kept run gets no
  * new run, and a day with kept strength no new strength.
  *
- * SHORTCUT(owner): the plan note's week overview is left as first generated — ceiling: it
+ * SHORTCUT(clearpace): the plan note's week overview is left as first generated — ceiling: it
  * shows the old weekly distances after a recalculation; upgrade: when the Store can rewrite a
  * note body, or the overview moves into the training view.
  */

@@ -20,7 +20,7 @@ export interface SessionEditResult {
   readonly swapWith?: string;
 }
 
-/** Edits one session by hand: date, distance, pace, skip, or swap with another (TSK-027). */
+/** Edits one session by hand: date, distance, pace, skip, or swap with another. */
 export class SessionEditModal extends Modal {
   private date: string;
   private distance: string;

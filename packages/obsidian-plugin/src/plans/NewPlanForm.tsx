@@ -81,7 +81,7 @@ interface NewPlanFormProps {
   onCreate: (plan: GeneratedPlan) => Promise<string | undefined>;
 }
 
-/** The "New plan" form (TSK-010): the generator's inputs, what is missing, and a preview. */
+/** The "New plan" form: the generator's inputs, what is missing, and a preview. */
 export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
   const [name, setName] = useState("");
   const [raceDistance, setRaceDistance] = useState<RaceDistance>("half");

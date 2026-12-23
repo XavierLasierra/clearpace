@@ -3,7 +3,7 @@ import { base64UrlEncode } from "../testing/base64url";
 import { describe, expect, it } from "vitest";
 import { SourceError } from "../sources/source";
 import { GARMIN_BASE_URL, GarminClient, jwtExpiryMs } from "./client";
-import type { HttpRequest, HttpResponse } from "./http";
+import type { HttpRequest, HttpResponse } from "../sources/http";
 
 const NOW = Date.parse("2026-12-15T08:00:00Z");
 const HOUR = 3_600_000;

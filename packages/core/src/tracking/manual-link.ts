@@ -8,7 +8,7 @@ export interface LinkInput {
 
 /**
  * Links an activity to a session by hand, and drops its link to any other session. A session
- * that already has a main run keeps it, and the activity counts next to it (D-026). The session
+ * that already has a main run keeps it, and the activity counts next to it. The session
  * goes back to `planned` and loses `skipped_by`; the next match sets its status from the runs.
  */
 export function linkPatches(

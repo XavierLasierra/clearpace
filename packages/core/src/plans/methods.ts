@@ -4,8 +4,8 @@ import type { PlanNote, SessionNote } from "../vault/schema";
 import { METRES_PER_KM } from "../units/units";
 
 /**
- * Training methods as three separate layers (D-003), registered through one internal registry
- * (D-006): how fast (pace), how hard the week is (intensity), how the plan builds (structure).
+ * Training methods as three separate layers, registered through one internal registry: how fast
+ * (pace), how hard the week is (intensity), how the plan builds (structure).
  */
 export type RaceDistance = PlanNote["race_distance"];
 export type SessionType = SessionNote["type"];
@@ -211,7 +211,7 @@ export const blockStructure: StructureModel = {
   },
 };
 
-/** Registry with the built-in methods (D-003). */
+/** Registry with the built-in methods. */
 export function builtInMethods(): MethodRegistry {
   const registry = new MethodRegistry();
   for (const method of [vdotPaces, polarizedIntensity, pyramidalIntensity, blockStructure]) {

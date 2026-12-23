@@ -1,5 +1,5 @@
 import { GarminClient } from "../garmin/client";
-import type { Http } from "../garmin/http";
+import type { Http } from "./http";
 import { syncGarmin } from "../garmin/sync";
 import type { ActivitySource } from "./source";
 
@@ -17,7 +17,7 @@ function clientFor(http: Http, secret: string): GarminClient {
   return cached.client;
 }
 
-/** Garmin Connect through the user's own Personal API key (D-010). */
+/** Garmin Connect through the user's own Personal API key. */
 export const garminSource: ActivitySource = {
   id: "garmin",
   name: "source.garmin.name",

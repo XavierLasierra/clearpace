@@ -48,7 +48,7 @@ describe("calendarPlans", () => {
     );
     expect(calendarPlans(plans, active).map((p) => [p.id, p.color, p.active])).toEqual([
       ["10k-2026", 0, false],
-      ["half-marathon-2027", 1, true],
+      ["spring-half", 1, true],
     ]);
   });
 });
@@ -119,8 +119,8 @@ describe("calendarEntries", () => {
       []
     );
     expect(entries.map((e) => (e.kind === "session" ? e.session.plan : "-")).sort()).toEqual([
-      "half-marathon-2027",
       "marathon-2027",
+      "spring-half",
     ]);
   });
 });

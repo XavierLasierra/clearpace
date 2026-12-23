@@ -2,7 +2,7 @@ import { joinPath, safeFileName, type VaultLayout } from "../vault/paths";
 import type { Store } from "../vault/store";
 
 /**
- * Notes explaining each method, the safety rules and the disclaimer (TSK-008). They are copied
+ * Notes explaining each method, the safety rules and the disclaimer. They are copied
  * into the vault on the first generated plan, never overwritten, so the user can edit them.
  * English only for now: the titles are link targets, so translating them needs a per-language
  * file name. Numbers in the text are checked against the code in method-notes.test.ts.

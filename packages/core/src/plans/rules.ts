@@ -2,7 +2,7 @@ import type { PlanNote } from "../vault/schema";
 import { DAYS_PER_WEEK } from "../tracking/dates";
 
 /**
- * Safety rules every plan is checked against (D-011, TSK-003). Thresholds and their sources
+ * Safety rules every plan is checked against. Thresholds and their sources
  * are in docs/plan-rules.md; change both together.
  */
 

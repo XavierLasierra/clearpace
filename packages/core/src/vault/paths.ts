@@ -1,4 +1,4 @@
-/** Vault-relative paths ClearPace writes, under a configurable root (D-002, D-014). */
+/** Vault-relative paths ClearPace writes, under a configurable root. */
 export interface VaultLayout {
   readonly root: string;
 }
@@ -21,7 +21,7 @@ export function joinPath(...segments: string[]): string {
     .join("/");
 }
 
-/** Lowercase ASCII slug: "Half Marathon 2027" becomes "half-marathon-2027". */
+/** Lowercase ASCII slug: "Spring Half" becomes "spring-half". */
 export function slugify(text: string): string {
   return text
     .normalize("NFKD")
@@ -85,7 +85,7 @@ export async function uniquePath(
   }
 }
 
-/** The weekly review note for the week starting on `weekStart` (TSK-011). */
+/** The weekly review note for the week starting on `weekStart`. */
 export function reviewNotePath(layout: VaultLayout, weekStart: string): string {
   return joinPath(layout.root, "Reviews", weekStart.slice(0, 4), `${weekStart} Weekly review.md`);
 }

@@ -35,7 +35,7 @@ export type IndexSnapshot =
       problems: readonly Skipped[];
       /** This week of the next race's plan; undefined when no plan is active. */
       week: CurrentWeek | undefined;
-      /** Safety-rule findings of every active plan's notes as they stand (TSK-027). */
+      /** Safety-rule findings of every active plan's notes as they stand. */
       findings: readonly PlanFinding[];
       /** Every plan, oldest race first; `color` picks its stripe in the views. */
       calendarPlans: readonly CalendarPlan[];

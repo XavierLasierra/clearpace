@@ -20,7 +20,7 @@ export * from "./activities/streams";
 export * from "./activities/zones";
 export * from "./activities/import";
 export * from "./activities/load";
-export * from "./garmin/http";
+export * from "./sources/http";
 export * from "./garmin/client";
 export * from "./garmin/sync";
 export * from "./sources/source";

@@ -3,8 +3,8 @@ import type { PaceRange } from "../units/pace-range";
 import { METRES_PER_KM } from "../units/units";
 
 /**
- * A workout is a list of steps, some grouped in a repeat, as a watch runs it (D-024). Values
- * are SI like every other ClearPace field (D-013); a step without a length lasts until the lap
+ * A workout is a list of steps, some grouped in a repeat, as a watch runs it. Values
+ * are SI like every other ClearPace field; a step without a length lasts until the lap
  * button is pressed.
  */
 export const STEP_KINDS = ["warmup", "run", "recover", "rest", "cooldown"] as const;

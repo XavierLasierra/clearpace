@@ -9,7 +9,7 @@ const DAYS_PER_YEAR = 365;
 
 /**
  * "Connect a service": how to get the key, the key, how long it lasts, then a check with the
- * service before anything is saved (D-019). Opens on a list when there is more than one.
+ * service before anything is saved. Opens on a list when there is more than one.
  */
 export class ConnectModal extends Modal {
   private key = "";

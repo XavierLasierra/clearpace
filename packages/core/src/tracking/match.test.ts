@@ -14,7 +14,7 @@ import {
   noteLink,
 } from "./match";
 
-const PLAN = "half-marathon-2027";
+const PLAN = "spring-half";
 const TODAY = "2026-12-20";
 
 const s = (name: string, changes: Partial<SessionNote>): Entry<SessionNote> => [

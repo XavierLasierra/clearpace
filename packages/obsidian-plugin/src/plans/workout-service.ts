@@ -9,7 +9,7 @@ import type ClearPacePlugin from "@/main";
 import type { LibraryWorkout } from "./WorkoutBuilder";
 import { WorkoutBuilderModal } from "./workout-builder-modal";
 
-/** Opens the workout builder for a session, a library workout or a new one, and saves it (D-024). */
+/** Opens the workout builder for a session, a library workout or a new one, and saves it. */
 export class WorkoutService {
   constructor(private readonly plugin: ClearPacePlugin) {}
 

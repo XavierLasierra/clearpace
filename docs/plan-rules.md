@@ -1,6 +1,6 @@
 # Plan rules, load and alerts
 
-ClearPace checks every plan, generated or hand-written, against the rules below (vault decisions D-011 and D-016). Each rule has a threshold and the source it rests on. Where the evidence is weak, the rule says so, and the threshold reflects common open coaching practice.
+ClearPace checks every plan, generated or hand-written, against the rules below. Each rule has a threshold and the source it rests on. Where the evidence is weak, the rule says so, and the threshold reflects common open coaching practice.
 
 A rule gives one of two results. **Warn** asks for a look and is allowed in a plan. **Fail** means the plan breaks the rule, and a generated plan must have none. The code is `packages/core/src/plans/rules.ts` (constants in `RULES`), and its tests run the rules on the sample plans in `packages/core/src/testing/reference-plans.ts`. Change the code, the tests and this document together.
 
@@ -20,13 +20,13 @@ Weekly distance excludes the goal race itself. "Hard" sessions are tempo, thresh
 | **Taper length**: weeks after the peak week, race week included                          | outside 1–2 weeks (5K, 10K, half) or 2–3 weeks (marathon) | none (the last week is the peak), or more than 4                               | Bosquet et al. (2007): an optimal taper lasts about 2 weeks. Common coaching practice tapers for 1–2 weeks (5K to half marathon) or 2–3 weeks (marathon).                                                                                                                                                                                                                                                                                                                                |
 | **Taper volume**: mean taper-week distance against the peak week                         | a cut outside 41–60%                                      | a cut under 20% or over 85%                                                    | Bosquet et al. (2007), meta-analysis of 27 studies: over a taper of about 2 weeks, cut volume by 41–60% and keep intensity and frequency. Wang et al. (2023) found the same band effective for endurance athletes with tapers of up to 21 days. The band is calibrated for 2 weeks, so 1-week tapers may warn.                                                                                                                                                                           |
 
-### Rules that wait for the pace layer (TSK-005)
+### Guidelines that are not checked yet
 
-These need fitness score paces, so they are documented now and enforced once paces exist.
+ClearPace does not check these on a plan, so breaking one gives no warning or failure. They describe what a sound plan should meet.
 
 - **Pace tolerance.** A session's target pace must lie within 3% of the fitness score pace for its type: threshold, interval, repetition and marathon pace. Easy and long runs may be slower than the easy range, never faster than its fast end. The 3% band is ClearPace's tolerance.
-- **Intensity distribution.** At least 70% of planned running time is easy (fail below). Warn below 75%. Seiler (2010) and Casado et al. (2022) put well-trained distance runners at about 75–85% of time at low intensity.
-- **Long-run duration.** Warn when a long run is planned beyond 150 minutes, a widely used coaching guideline. Longer novice marathon runs can exceed it, so it is a warning only. Generated plans already stay within it, or within 180 minutes for the marathon (`docs/plan-generator.md`).
+- **Intensity distribution.** At least 70% of planned running time should be easy, and preferably 75% or more. Seiler (2010) and Casado et al. (2022) put well-trained distance runners at about 75–85% of time at low intensity.
+- **Long-run duration.** A long run should stay within 150 minutes, a widely used coaching guideline. Longer novice marathon runs can exceed it, so a check would only warn. Generated plans already stay within it, or within 180 minutes for the marathon (`docs/plan-generator.md`).
 
 ## Reference fixtures
 
@@ -53,7 +53,7 @@ Limits: average pace under-counts interval sessions, because recoveries pull the
 
 ## Alerts
 
-Alerts compare what was run with the plan (TSK-009). Each signal has a level, and a week's alert takes the highest level of its signals. Two medium signals in one week make a high alert. Every alert names its signals and offers "keep plan", and on a generated plan also "recalculate remaining weeks" (see `docs/vault-format.md`). Nothing changes without the user's choice. Medium signals of two different kinds make a high alert; several spikes in one week count as one signal, the largest.
+Alerts compare what was run with the plan. Each signal has a level, and a week's alert takes the highest level of its signals. Two medium signals in one week make a high alert. Every alert names its signals and offers "keep plan", and on a generated plan also "recalculate remaining weeks" (see `docs/vault-format.md`). Nothing changes without the user's choice. Medium signals of two different kinds make a high alert; several spikes in one week count as one signal, the largest.
 
 The training view shows this week's alert and last week's. This week is still under way, so its volume and ramp are lower bounds, and only sessions dated before today can count as missed. "Keep plan" hides the alert for that plan and week until it rises to a higher level.
 
@@ -72,7 +72,7 @@ A run counts as **hard** when its average pace is within 3% of threshold pace (o
 
 ## Review rubric
 
-The owner reviews sample plans (5K, 10K, half, marathon; two levels each) with this checklist. It is adapted from the 22 criteria in Düking et al. (2024). Rate each item from 1 (bad) to 5 (good), or 0 when it does not apply, and add a comment.
+Before a release, a runner reviews sample plans (5K, 10K, half, marathon; two levels each) with this checklist. It is adapted from the 22 criteria in Düking et al. (2024). Rate each item from 1 (bad) to 5 (good), or 0 when it does not apply, and add a comment.
 
 **Primary**
 

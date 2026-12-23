@@ -24,7 +24,7 @@ const notesOf = (index: NoteIndex): LinkInput => ({
   activities: index.activities(),
 });
 
-/** Links an activity to a session by hand, or unlinks it (TSK-009, rematch by hand). */
+/** Links an activity to a session by hand, or unlinks it. */
 export class LinkService {
   constructor(private readonly plugin: ClearPacePlugin) {}
 

@@ -104,11 +104,11 @@ type LinkState =
   | { readonly kind: "gone" };
 
 /**
- * Pairs activities with planned sessions (TSK-009). Links already in the notes win.
+ * Pairs activities with planned sessions. Links already in the notes win.
  * Otherwise an activity goes to a session on the same date, the closest to its target distance
  * (or duration) first, with a penalty when its laps disagree with the session type. An activity
  * the user unlinked stays out. A run left over within NEARBY_RUN_MINUTES of a session's main run
- * joins that session (D-026).
+ * joins that session.
  */
 export function matchActivities(input: MatchInput): MatchResult {
   const { planIds, today } = input;

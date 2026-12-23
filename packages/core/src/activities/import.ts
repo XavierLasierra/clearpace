@@ -23,12 +23,12 @@ export interface ImportContext {
   readonly layout: VaultLayout;
   readonly index: NoteIndex;
   readonly t: Translate;
-  /** Copy the original file next to its note (D-002); off drops it after import (D-014). */
+  /** Copy the original file next to its note; off drops it after import. */
   readonly keepOriginal: boolean;
   readonly offsetAt?: OffsetAt;
-  /** For the activity's training load (D-016); without it, no load is written. */
+  /** For the activity's training load; without it, no load is written. */
   readonly profile?: RunnerProfile;
-  /** Link target of the daily note for a date, when the user keeps daily notes (TSK-011). */
+  /** Link target of the daily note for a date, when the user keeps daily notes. */
   readonly dailyNote?: (date: string) => string | undefined;
 }
 

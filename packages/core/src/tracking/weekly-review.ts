@@ -21,7 +21,7 @@ const LEVEL: Record<NonNullable<WeekAlert["level"]>, MessageKey> = {
 };
 
 /**
- * The body of a weekly review note (TSK-011): planned against done per session, the week's
+ * The body of a weekly review note: planned against done per session, the week's
  * totals, its alert with every reason, and a free section for how it felt.
  */
 export function weeklyReviewBody(

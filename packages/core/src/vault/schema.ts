@@ -6,8 +6,8 @@ import { stepsSchema } from "../workouts/workout";
 z.config(en());
 
 /**
- * Frontmatter of the notes ClearPace owns (D-002). Keys are snake_case with the unit as a
- * suffix, values in SI units (D-013), so the files read well in Bases and Dataview.
+ * Frontmatter of the notes ClearPace owns. Keys are snake_case with the unit as a
+ * suffix, values in SI units, so the files read well in Bases and Dataview.
  */
 export const SCHEMA_VERSION = 1;
 
@@ -76,7 +76,7 @@ export const sessionSchema = z
     target_duration_s: z.optional(nonNegative),
     target_pace_min_s_per_km: z.optional(nonNegative),
     target_pace_max_s_per_km: z.optional(nonNegative),
-    /** The workout as a watch runs it (D-024); absent runs the targets above as one effort. */
+    /** The workout as a watch runs it; absent runs the targets above as one effort. */
     steps: z.optional(stepsSchema),
     authored: z.enum(AUTHORS),
     status: z.enum(SESSION_STATUSES),

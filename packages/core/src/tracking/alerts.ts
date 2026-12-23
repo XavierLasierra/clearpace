@@ -7,7 +7,7 @@ import { addDays, DAYS_PER_WEEK } from "./dates";
 import type { Entry, MatchResult } from "./match";
 
 /**
- * Drift alerts (TSK-009, D-016): explainable signals comparing what was run with the plan.
+ * Drift alerts: explainable signals comparing what was run with the plan.
  * Thresholds and sources are in docs/plan-rules.md; change both together.
  */
 export const ALERT_LEVELS = ["low", "medium", "high"] as const;

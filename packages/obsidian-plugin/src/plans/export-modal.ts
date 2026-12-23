@@ -29,6 +29,7 @@ export class ExportModal extends Modal {
     if (skipped.length > 0) {
       contentEl.createEl("p", { text: t("export.skipped", { titles: skipped.join(", ") }) });
     }
+    contentEl.createEl("p", { text: t("export.garmin-only") });
     const steps = contentEl.createEl("ol", { cls: "clearpace-connect__steps" });
     for (const step of STEPS) steps.createEl("li", { text: t(step, { folder }) });
     for (const note of ["export.update", "export.no-drive"] as const) {

@@ -49,7 +49,7 @@ Each run also gets `steps` (`packages/core/src/workouts/templates.ts`) that add 
 
 ### Strength
 
-With **Strength sessions a week** above 0, each week gets strength sessions measured in time (`target_duration_s`), with no distance:
+With one or two strength days chosen, each week gets strength sessions measured in time (`target_duration_s`), with no distance:
 
 | Phase          | Sessions                                       |
 | :------------- | :--------------------------------------------- |
@@ -58,7 +58,7 @@ With **Strength sessions a week** above 0, each week gets strength sessions meas
 | Taper          | One light 20 min, on the earliest strength day |
 | Race week      | None                                           |
 
-Strength goes on the chosen strength days. On a day that also has a run, it is set to the afternoon (`slot: afternoon`), so the run comes first. The taper's one session takes the earliest strength day. The suggested days, in order of preference: the afternoon of a hard-run day, so hard days stay hard; then a rest day; then the afternoon of an easy day. Never the long-run day, and never the day before the long run or a hard session. Strength adds `strength` to the plan's `method`, links the "Strength training" method note, and changes nothing in the running weeks or the safety rules. Recalculation keeps the plan's strength sessions a week. Sources: Balsalobre-Fernández et al. 2016, Llanos-Lagos et al. 2024 and Robineau et al. 2016, cited in the method note.
+Strength goes on the chosen strength days. On a day that also has a run, it is set to the afternoon (`slot: afternoon`), so the run comes first. The taper's one session takes the earliest strength day. The runner may pick any day but the long-run day. The method note recommends, in order: the afternoon of a hard-run day, so hard days stay hard; then a rest day; then the afternoon of an easy day; and not the day before the long run or a hard session. Strength adds `strength` to the plan's `method`, links the "Strength training" method note, and changes nothing in the running weeks or the safety rules. Recalculation keeps the plan's strength sessions a week. Sources: Balsalobre-Fernández et al. 2016, Llanos-Lagos et al. 2024 and Robineau et al. 2016, cited in the method note.
 
 ## Checks
 

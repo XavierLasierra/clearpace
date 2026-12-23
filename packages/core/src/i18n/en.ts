@@ -96,7 +96,8 @@ export const en = {
   "plan.input.weeks-short":
     "There are {weeks} whole weeks before the race; this plan needs at least {min}.",
   "plan.input.weeks-long": "There are {weeks} weeks before the race; plans go up to {max}.",
-  "plan.input.vdot": "Enter a recent race, or a fitness score between {min} and {max}.",
+  "plan.input.vdot":
+    "Enter a recent race and its time, such as 25:00. It must give a fitness score between {min} and {max}.",
   "plan.input.volume": "Enter your weekly distance now, between {min} and {max} km.",
   "plan.input.volume-days":
     "{max} km a week is the most this plan spreads over {days} running days. Add running days.",

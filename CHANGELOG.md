@@ -1,0 +1,34 @@
+# Changelog
+
+Versions follow [Semantic Versioning](https://semver.org). Until 1.0, the note format may change between versions.
+
+## 0.1.0 (unreleased)
+
+The first public version. It needs Obsidian 1.11.4 or later and works on desktop and mobile.
+
+### Plan
+
+- Create a plan for a 5K, 10K, half marathon or marathon from your race date, a recent race time and your current weekly distance.
+- Choose the weekdays you run, run long, run hard and do strength training.
+- Pick polarized or pyramidal intensity. Every session says why it is there and links to notes on the method, with sources.
+- Move, swap, skip or change any session. ClearPace warns you when a change breaks a safety rule, and never blocks it.
+- Build workouts step by step and keep the ones you reuse in a library.
+
+### Runs
+
+- Import FIT, GPX and ZIP files, or connect Garmin with your own Personal API key.
+- See pace, heart rate, elevation, laps and route shape on each activity note. Charts need the original FIT file.
+- Export planned runs to a Garmin watch over USB.
+
+### Plan against reality
+
+- Runs are matched to planned sessions, and you can link or unlink them by hand.
+- Week, List and Month views show what was planned and what was done.
+- Alerts explain when training drifts from the plan. You choose whether to keep the plan or recalculate the remaining weeks.
+- Weekly review notes, and links to your daily notes.
+
+### Known limits
+
+- Kilometres and English only.
+- Garmin is the only service that syncs. Files from other watches can be imported by hand.
+- Plans are for healthy runners who already run. They do not cover trail races, ultras, or coming back from an injury.

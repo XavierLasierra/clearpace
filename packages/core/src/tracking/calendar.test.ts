@@ -9,8 +9,9 @@ import {
   entrySlot,
   visibleEntries,
 } from "./calendar";
-import { activePlanIds, type Entry, type MatchInput, matchActivities } from "./match";
+import { activePlanIds, type MatchInput, matchActivities } from "./match";
 import { doneTotal } from "./session-runs";
+import type { Entry } from "./links";
 
 const TODAY = "2026-12-16";
 const past: PlanNote = { ...plan, id: "10k-2026", name: "10K 2026", race_date: "2026-10-04" };

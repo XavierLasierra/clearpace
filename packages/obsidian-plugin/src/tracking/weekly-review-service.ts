@@ -1,4 +1,5 @@
 import {
+  errorMessage,
   intensitySplit,
   isSession,
   reviewNotePath,
@@ -47,9 +48,7 @@ export class WeeklyReviewService {
       }
       await plugin.app.workspace.openLinkText(path, "", false);
     } catch (error) {
-      plugin.notify(
-        t("review.failed", { reason: error instanceof Error ? error.message : String(error) })
-      );
+      plugin.notify(t("review.failed", { reason: errorMessage(error) }));
     }
   }
 }

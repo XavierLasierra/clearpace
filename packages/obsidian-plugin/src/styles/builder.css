@@ -1,0 +1,129 @@
+/* Workout builder: one row of fields per step, wrapping on narrow screens. */
+.clearpace-builder-modal {
+  width: var(--dialog-width);
+  max-width: var(--dialog-max-width);
+}
+
+.clearpace-builder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+.clearpace-builder label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-builder__meta,
+.clearpace-builder__to-library {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--size-4-2);
+}
+
+.clearpace-builder__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clearpace-builder__step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2-2) var(--size-4-2);
+  padding: var(--size-4-2);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-inline-start: var(--size-4-1) solid var(--text-faint);
+  border-radius: var(--radius-s);
+}
+
+.clearpace-builder__step.clearpace-step--run {
+  border-inline-start-color: var(--interactive-accent);
+}
+
+.clearpace-builder__fields {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+}
+
+.clearpace-builder__fields input[type="text"] {
+  width: 7rem;
+}
+
+.clearpace-builder__fields .clearpace-builder__note {
+  flex: 1 1 8rem;
+}
+
+.clearpace-builder__fields input[aria-invalid="true"] {
+  border-color: var(--text-error);
+}
+
+.clearpace-builder__order {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+.clearpace-builder__repeat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  padding: var(--size-4-2);
+  border: var(--border-width) dashed var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.clearpace-builder__repeat-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--size-4-2);
+}
+
+.clearpace-builder__repeat-head input {
+  width: 5rem;
+}
+
+.clearpace-builder__repeat > button,
+.clearpace-builder__add button,
+.clearpace-builder__to-library button,
+.clearpace-builder__actions button {
+  min-height: var(--input-height);
+}
+
+.clearpace-builder__repeat > button {
+  align-self: flex-start;
+}
+
+.clearpace-builder__add,
+.clearpace-builder__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+
+.clearpace-builder__actions {
+  justify-content: flex-end;
+}
+
+.clearpace-builder__error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+}
+
+.is-mobile .clearpace-builder select,
+.is-mobile .clearpace-builder input,
+.is-mobile .clearpace-builder button {
+  min-height: 44px;
+}

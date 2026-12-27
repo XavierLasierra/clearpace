@@ -3,8 +3,8 @@ import { createTranslator } from "../i18n/translator";
 import { trainingPaces } from "../paces/vdot";
 import { activity, session } from "../testing/fixtures";
 import type { ActivityNote, SessionNote } from "../vault/schema";
-import { harderThanPlanned, intensitySplit, isHardRun } from "./intensity";
-import { shownStatus, splitText } from "./weekly-review";
+import { harderThanPlanned, intensitySplit, isHardRun, splitText } from "./intensity";
+import { shownStatus } from "./session-status";
 
 const limits = { paces: trainingPaces(50).value, hrThresholdBpm: 165 };
 const [, easyFast] = limits.paces.easy_s_per_km;

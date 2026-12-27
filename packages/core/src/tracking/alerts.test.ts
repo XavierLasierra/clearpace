@@ -4,7 +4,8 @@ import { trainingPaces } from "../paces/vdot";
 import { session, activity } from "../testing/fixtures";
 import type { SessionNote, ActivityNote } from "../vault/schema";
 import { type AlertInput, weekAlert } from "./alerts";
-import { type Entry, matchActivities } from "./match";
+import { matchActivities } from "./match";
+import type { Entry } from "./links";
 
 const WEEK = "2026-12-14";
 const PLAN = session.plan;

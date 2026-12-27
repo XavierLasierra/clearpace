@@ -3,16 +3,9 @@ import { plan, session, activity } from "../testing/fixtures";
 import { MemoryStore } from "../testing/memory-store";
 import { parseFrontmatter } from "../vault/frontmatter";
 import type { SessionNote, ActivityNote } from "../vault/schema";
-import {
-  activePlanIds,
-  applyMatchPatches,
-  type Entry,
-  linkTarget,
-  type MatchInput,
-  matchPatches,
-  matchActivities,
-  noteLink,
-} from "./match";
+import { activePlanIds, type MatchInput, matchActivities } from "./match";
+import { matchPatches, applyMatchPatches } from "./apply-match";
+import { type Entry, noteLink, linkTarget } from "./links";
 
 const PLAN = "spring-half";
 const TODAY = "2026-12-20";

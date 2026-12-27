@@ -22,3 +22,11 @@ export function isIsoDate(text: string): boolean {
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / MS_PER_DAY);
 }
+
+/** Monday of the ISO week containing an ISO date (YYYY-MM-DD). */
+export function weekStart(date: string): string {
+  if (!isIsoDate(date)) throw new RangeError(`Expected a calendar date (YYYY-MM-DD), got ${date}`);
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  const daysSinceMonday = (weekday + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
+  return addDays(date, -daysSinceMonday);
+}

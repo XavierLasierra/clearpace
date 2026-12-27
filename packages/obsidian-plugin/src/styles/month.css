@@ -1,0 +1,122 @@
+.clearpace-month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  container-type: inline-size;
+}
+
+.clearpace-month__grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.clearpace-month__grid th {
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+  color: var(--text-muted);
+}
+
+.clearpace-month__grid td {
+  padding: 1px;
+}
+
+.clearpace-month button.clearpace-month__day,
+.clearpace-month button.clearpace-month__warning {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: var(--size-2-1);
+  background: transparent;
+  box-shadow: none;
+  border-radius: var(--radius-s);
+}
+
+.clearpace-month button.clearpace-month__day:hover,
+.clearpace-month button.clearpace-month__warning:hover {
+  background: var(--background-modifier-hover);
+}
+
+.clearpace-month button.clearpace-month__day[aria-pressed="true"],
+.clearpace-month button.clearpace-month__warning[aria-pressed="true"] {
+  background: var(--background-modifier-active-hover);
+}
+
+.clearpace-month__day--today {
+  outline: var(--border-width) solid var(--interactive-accent);
+}
+
+.clearpace-month__day--outside {
+  opacity: 0.45;
+}
+
+.clearpace-month__date {
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-month__markers {
+  font-size: var(--font-ui-smaller);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.clearpace-marker.clearpace-stripe {
+  padding-inline-start: 1px;
+  border-inline-start-width: 2px;
+}
+
+.clearpace-marker--planned {
+  color: var(--text-muted);
+}
+
+.clearpace-marker--done {
+  color: var(--text-success);
+}
+
+.clearpace-marker--partial {
+  color: var(--text-warning);
+}
+
+.clearpace-marker--skipped {
+  color: var(--text-error);
+  opacity: 0.7;
+}
+
+.clearpace-marker--run {
+  color: var(--text-faint);
+}
+
+.clearpace-month__km {
+  display: none;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@container (min-width: 480px) {
+  .clearpace-month__km {
+    display: block;
+  }
+}
+
+.clearpace-month button.clearpace-month__warning {
+  justify-content: center;
+  color: var(--text-warning);
+}
+
+.clearpace-month__legend {
+  margin: 0;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.clearpace-month__details-title {
+  margin: 0 0 var(--size-4-1);
+  font-size: var(--font-ui-small);
+}

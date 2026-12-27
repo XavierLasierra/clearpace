@@ -4,6 +4,7 @@ import {
   type MatchInput,
   matchPatches,
   matchActivities,
+  errorMessage,
 } from "@clearpace/core";
 import { debounce } from "obsidian";
 import { localToday } from "@/local-date";
@@ -77,7 +78,7 @@ export class MatchService {
     } catch (error) {
       plugin.notify(
         plugin.t("match.failed", {
-          reason: error instanceof Error ? error.message : String(error),
+          reason: errorMessage(error),
         }),
         "long"
       );

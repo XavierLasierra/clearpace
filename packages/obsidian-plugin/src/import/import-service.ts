@@ -1,4 +1,9 @@
-import { type ActivityFile, importActivityFiles, type ImportOutcome } from "@clearpace/core";
+import {
+  type ActivityFile,
+  errorMessage,
+  importActivityFiles,
+  type ImportOutcome,
+} from "@clearpace/core";
 import { debounce, Platform, type TAbstractFile, TFile } from "obsidian";
 import { dailyNoteOption } from "@/daily-notes";
 import type ClearPacePlugin from "@/main";
@@ -103,7 +108,7 @@ export class ImportService {
   }
 
   private fail(error: unknown): void {
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = errorMessage(error);
     this.plugin.notify(this.plugin.t("import.failed", { reason }), "long");
   }
 

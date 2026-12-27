@@ -1,65 +1,29 @@
 import {
-  addDays,
-  checkPlan,
   defaultWeekPattern,
   type Explanation,
-  formatDuration,
-  formatKm,
   type GeneratedPlan,
   generatePlan,
-  HARD_SESSION_TYPES,
   isIsoDate,
-  type MessageKey,
-  metres,
   parseDuration,
   patternCounts,
   type PlanInput,
   planInputIssues,
-  planShape,
   RACE_DISTANCE_M,
   RACE_DISTANCES,
   type RaceDistance,
-  ruleFindingMessage,
-  type SessionType,
-  seconds,
   type Translate,
   vdotFromRace,
   weekdayOf,
   type WeekPattern,
-  METRES_PER_KM,
-  SECONDS_PER_MINUTE,
-  DAYS_PER_WEEK,
   parseKm,
 } from "@clearpace/core";
 import { type SyntheticEvent, useId, useMemo, useState } from "react";
-import { showDate } from "@/date-format";
 import { SegmentedControl } from "@/views/controls";
+import { PlanPreview, planSummary } from "./PlanPreview";
 import { WeekDaysPicker } from "./WeekDaysPicker";
 
 /** The week suggested until the runner picks days: 4 runs, 1 hard, long on race weekday. */
 const SUGGESTED = { runs: 4, hard: 1 } as const;
-
-const PHASE: Record<GeneratedPlan["weeks"][number]["phase"], MessageKey> = {
-  base: "plan.phase.base",
-  build: "plan.phase.build",
-  specific: "plan.phase.specific",
-  taper: "plan.phase.taper",
-};
-
-const SESSION_TYPE: Record<SessionType, MessageKey> = {
-  easy: "session-type.easy",
-  recovery: "session-type.recovery",
-  long: "session-type.long",
-  steady: "session-type.steady",
-  tempo: "session-type.tempo",
-  threshold: "session-type.threshold",
-  intervals: "session-type.intervals",
-  repetition: "session-type.repetition",
-  fartlek: "session-type.fartlek",
-  test: "session-type.test",
-  race: "session-type.race",
-  strength: "session-type.strength",
-};
 
 interface IntensityOption {
   readonly id: string;
@@ -260,9 +224,9 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
       <section className="clearpace-new-plan__preview" aria-labelledby={field("preview")}>
         <h3 id={field("preview")}>{t("plan-new.preview")}</h3>
         <p id={field("status")} className="clearpace-panel__summary" aria-live="polite">
-          {plan ? summary(plan, t) : t("plan-new.missing", { count: issues.length })}
+          {plan ? planSummary(plan, t) : t("plan-new.missing", { count: issues.length })}
         </p>
-        {plan ? <Preview plan={plan} t={t} /> : <Issues issues={issues} t={t} />}
+        {plan ? <PlanPreview plan={plan} t={t} /> : <Issues issues={issues} t={t} />}
       </section>
 
       {error && (
@@ -286,112 +250,10 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
 
 function Issues({ issues, t }: { issues: readonly Explanation[]; t: Translate }) {
   return (
-    <>
-      <ul className="clearpace-new-plan__issues">
-        {issues.map((issue) => (
-          <li key={issue.key}>{t(issue.key, issue.vars)}</li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-function summary(plan: GeneratedPlan, t: Translate): string {
-  const peak = Math.max(...plan.weeks.map((w) => w.distance_m));
-  const race = plan.weeks.at(-1)?.sessions.at(-1);
-  const raceTime =
-    race?.pace_s_per_km && race.distance_m > 0
-      ? formatDuration(seconds((race.pace_s_per_km[0] * race.distance_m) / METRES_PER_KM))
-      : "";
-  return t("plan-new.summary", {
-    weeks: plan.weeks.length,
-    start: showDate(plan.startDate, "dayMonthYear"),
-    peak: formatKm(metres(peak)),
-    time: raceTime,
-  });
-}
-
-/** Safety-rule findings for the plan, one per rule, at the first week it happens. */
-function Warnings({ plan, t }: { plan: GeneratedPlan; t: Translate }) {
-  const seen = new Set<string>();
-  const findings = checkPlan(planShape(plan)).filter((f) => {
-    if (seen.has(f.rule)) return false;
-    seen.add(f.rule);
-    return true;
-  });
-  if (findings.length === 0) return null;
-  return (
-    <div className="clearpace-new-plan__warnings">
-      <p>{t("plan-new.warnings")}</p>
-      <ul className="clearpace-new-plan__issues">
-        {findings.map((finding) => {
-          const { level, reason } = ruleFindingMessage(finding);
-          return (
-            <li key={finding.rule}>
-              {t("plan-new.warning", {
-                week: finding.week,
-                message: t("rule.message", {
-                  level: t(level.key, level.vars),
-                  reason: t(reason.key, reason.vars),
-                }),
-              })}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function Preview({ plan, t }: { plan: GeneratedPlan; t: Translate }) {
-  const strength = (plan.input.strengthPerWeek ?? 0) > 0;
-  return (
-    <>
-      <Warnings plan={plan} t={t} />
-      <div className="clearpace-new-plan__table-wrap">
-        <table className="clearpace-new-plan__table">
-          <thead>
-            <tr>
-              <th scope="col">{t("plan-new.col.week")}</th>
-              <th scope="col">{t("plan-new.col.phase")}</th>
-              <th scope="col">{t("plan-new.col.distance")}</th>
-              <th scope="col">{t("plan-new.col.quality")}</th>
-              {strength && <th scope="col">{t("plan-new.col.strength")}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {plan.weeks.map((week, i) => (
-              <tr key={addDays(plan.startDate, i * DAYS_PER_WEEK)}>
-                <th scope="row">
-                  {t("plan-new.week-of", {
-                    n: i + 1,
-                    date: showDate(addDays(plan.startDate, i * DAYS_PER_WEEK), "dayMonth"),
-                  })}
-                </th>
-                <td>{t(PHASE[week.phase])}</td>
-                <td className="clearpace-num">{formatKm(metres(week.distance_m))}</td>
-                <td>
-                  {week.sessions
-                    .filter((s) => HARD_SESSION_TYPES.has(s.type) && s.type !== "race")
-                    .map((s) => t(SESSION_TYPE[s.type]))
-                    .join(", ") || "—"}
-                </td>
-                {strength && (
-                  <td className="clearpace-num">
-                    {week.sessions
-                      .filter((s) => s.type === "strength")
-                      .map((s) =>
-                        t("rows.minutes", { minutes: (s.duration_s ?? 0) / SECONDS_PER_MINUTE })
-                      )
-                      .join(", ") || "—"}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="clearpace-panel__muted">{t("plan-new.edit-later")}</p>
-    </>
+    <ul className="clearpace-new-plan__issues">
+      {issues.map((issue) => (
+        <li key={issue.key}>{t(issue.key, issue.vars)}</li>
+      ))}
+    </ul>
   );
 }

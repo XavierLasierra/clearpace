@@ -1,6 +1,7 @@
 import {
   createWorkoutNote,
   editSession,
+  errorMessage,
   type SessionNote,
   updateWorkoutSteps,
   type WorkoutItem,
@@ -110,7 +111,7 @@ export class WorkoutService {
   }
 
   private failed(error: unknown): string {
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = errorMessage(error);
     return this.plugin.t("workout-builder.failed", { reason });
   }
 }

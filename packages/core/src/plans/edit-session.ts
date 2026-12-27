@@ -1,5 +1,4 @@
-import { addDays, daysBetween, DAYS_PER_WEEK } from "../tracking/dates";
-import { weekStart } from "../tracking/weekly";
+import { addDays, daysBetween, DAYS_PER_WEEK, weekStart } from "../tracking/dates";
 import { sessionNotePath, type VaultLayout } from "../vault/paths";
 import { isStrength, type PlanNote, type SessionNote, type SessionSlot } from "../vault/schema";
 import { parseFrontmatter } from "../vault/frontmatter";

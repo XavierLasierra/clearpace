@@ -1,3 +1,5 @@
+import { percent } from "../numbers";
+import type { Translate, Vars } from "../i18n/translator";
 import type { TrainingPaces } from "../paces/vdot";
 import { HARD_SESSION_TYPES } from "../plans/methods";
 import { type ActivityNote, isRun, isStrength, type SessionNote } from "../vault/schema";
@@ -97,4 +99,13 @@ function easyShare(
   const sum = (list: typeof parts) => list.reduce((total, part) => total + part.distance_m, 0);
   const total = sum(parts);
   return total > 0 ? sum(parts.filter((part) => !part.hard)) / total : undefined;
+}
+
+/** "Easy running 78%, planned 82%", or the half that is known; undefined without either. */
+export function splitText({ planned, done }: IntensitySplit, t: Translate): string | undefined {
+  const vars: Vars = { done: percent(done ?? 0), planned: percent(planned ?? 0) };
+  if (done !== undefined) {
+    return t(planned === undefined ? "intensity.done" : "intensity.split", vars);
+  }
+  return planned === undefined ? undefined : t("intensity.planned", vars);
 }

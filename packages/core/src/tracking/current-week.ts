@@ -1,9 +1,9 @@
 import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
-import { emptyWeek } from "./calendar";
-import { addDays, DAYS_PER_WEEK } from "./dates";
+import { addDays, DAYS_PER_WEEK, weekStart } from "./dates";
 import { harderThanPlanned, type IntensityLimits } from "./intensity";
-import type { Entry, MatchInput, MatchResult } from "./match";
-import { weeklyVolume, weekStart, type WeekVolume } from "./weekly";
+import type { Entry } from "./links";
+import type { MatchInput, MatchResult } from "./match";
+import { emptyWeek, weeklyVolume, type WeekVolume } from "./weekly";
 
 export interface WeekSession {
   readonly path: string;

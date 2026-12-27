@@ -1,8 +1,5 @@
 import { type ActivityNote, isRun, isStrength, type SessionNote } from "../vault/schema";
-import { DAYS_PER_WEEK } from "./dates";
-
-const ISO_DATE_LENGTH = 10;
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+import { addDays, DAYS_PER_WEEK, weekStart } from "./dates";
 
 export interface SessionCounts {
   readonly planned: number;
@@ -43,30 +40,7 @@ interface MutableWeekVolume {
   activities: number;
 }
 
-function parseUtcDate(date: string): Date {
-  const match = ISO_DATE.exec(date);
-  if (!match) {
-    throw new RangeError(`Expected an ISO date (YYYY-MM-DD), got ${date}`);
-  }
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const utc = new Date(Date.UTC(year, month - 1, day));
-  if (
-    utc.getUTCFullYear() !== year ||
-    utc.getUTCMonth() !== month - 1 ||
-    utc.getUTCDate() !== day
-  ) {
-    throw new RangeError(`Invalid calendar date: ${date}`);
-  }
-  return utc;
-}
-
-function formatUtcDate(date: Date): string {
-  return date.toISOString().slice(0, ISO_DATE_LENGTH);
-}
-
-function emptyWeek(weekStartDate: string): MutableWeekVolume {
+export function emptyWeek(weekStartDate: string): MutableWeekVolume {
   return {
     week_start: weekStartDate,
     planned_distance_m: 0,
@@ -76,14 +50,6 @@ function emptyWeek(weekStartDate: string): MutableWeekVolume {
     sessions: { planned: 0, done: 0, partial: 0, skipped: 0 },
     activities: 0,
   };
-}
-
-/** Monday of the ISO week containing an ISO date (YYYY-MM-DD). */
-export function weekStart(date: string): string {
-  const utc = parseUtcDate(date);
-  const daysSinceMonday = (utc.getUTCDay() + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
-  utc.setUTCDate(utc.getUTCDate() - daysSinceMonday);
-  return formatUtcDate(utc);
 }
 
 /**
@@ -133,12 +99,8 @@ export function weeklyVolume(
   if (minWeek === undefined || maxWeek === undefined) return [];
 
   const result: WeekVolume[] = [];
-  const cursor = parseUtcDate(minWeek);
-  for (;;) {
-    const current = formatUtcDate(cursor);
-    if (current > maxWeek) break;
-    result.push(weeks.get(current) ?? emptyWeek(current));
-    cursor.setUTCDate(cursor.getUTCDate() + DAYS_PER_WEEK);
+  for (let start = minWeek; start <= maxWeek; start = addDays(start, DAYS_PER_WEEK)) {
+    result.push(weeks.get(start) ?? emptyWeek(start));
   }
   return result;
 }

@@ -1,0 +1,82 @@
+.clearpace-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2) var(--size-4-3);
+}
+
+.clearpace-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+
+.clearpace-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  height: auto;
+  min-height: calc(var(--input-height) - 4px);
+  padding: 0 var(--size-4-2);
+  background: transparent;
+  box-shadow: none;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-xl);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-chip__dot {
+  width: var(--size-4-2);
+  height: var(--size-4-2);
+  border-radius: 50%;
+  border: 2px solid var(--clearpace-plan, var(--text-muted));
+  background: var(--clearpace-plan, var(--text-muted));
+}
+
+.clearpace-chip[aria-pressed="false"] {
+  color: var(--text-faint);
+}
+
+.clearpace-chip[aria-pressed="false"] .clearpace-chip__dot {
+  background: transparent;
+}
+
+.clearpace-month button:focus-visible {
+  outline: 2px solid var(--text-normal);
+  outline-offset: 2px;
+}
+
+/* Plan colours; stripes show only when two or more plans are on screen. */
+.clearpace-plan--0 {
+  --clearpace-plan: var(--color-blue);
+}
+
+.clearpace-plan--1 {
+  --clearpace-plan: var(--color-purple);
+}
+
+.clearpace-plan--2 {
+  --clearpace-plan: var(--color-cyan);
+}
+
+.clearpace-plan--3 {
+  --clearpace-plan: var(--color-pink);
+}
+
+.clearpace-stripe {
+  border-inline-start: var(--size-4-1) solid var(--clearpace-plan, transparent);
+  padding-inline-start: var(--size-4-1);
+}
+
+.clearpace-plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  margin: 0 0 var(--size-4-2);
+  padding: 0;
+  list-style: none;
+}
+
+.clearpace-status--run {
+  color: var(--text-muted);
+}

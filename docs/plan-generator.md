@@ -1,6 +1,6 @@
 # Plan generator
 
-ClearPace makes a race plan from a few answers, with no AI. The same input always gives the same plan. Every session note says what the session is for. The code is in `packages/core/src/plans/` (`generate.ts`, `methods.ts`, `write-plan.ts`).
+ClearPace makes a race plan from a few answers, with no AI. The same input always gives the same plan. Every session note says what the session is for. The code is in `packages/core/src/plans/` (`plan-input.ts`, `generate.ts`, `methods.ts`, `write-plan.ts`).
 
 ## Input
 

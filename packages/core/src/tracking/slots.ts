@@ -1,4 +1,10 @@
+import type { MessageKey } from "../i18n/translator";
 import type { ActivityNote, SessionSlot } from "../vault/schema";
+
+export const SLOT_LABEL: Record<SessionSlot, MessageKey> = {
+  morning: "slot.morning",
+  afternoon: "slot.afternoon",
+};
 
 const NOON = 12;
 const HOUR_START = 11;

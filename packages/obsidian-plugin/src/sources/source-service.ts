@@ -8,6 +8,7 @@ import {
   SourceError,
   type SourceSettings,
   sourceById,
+  errorMessage,
 } from "@clearpace/core";
 import { Notice } from "obsidian";
 import { requestHttp } from "@/adapters/request-http";
@@ -117,7 +118,7 @@ export class SourceService {
   explain(source: ActivitySource, error: unknown): string {
     const { t } = this.plugin;
     const service = t(source.name);
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = errorMessage(error);
     if (!(error instanceof SourceError)) return t("source.error.unexpected", { service, reason });
     switch (error.kind) {
       case "unauthorized":

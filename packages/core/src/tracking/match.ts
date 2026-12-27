@@ -7,11 +7,8 @@ import {
 } from "../vault/schema";
 import { activitySlot } from "./slots";
 import { doneTotal, minutesBetween, type RunTotal } from "./session-runs";
-import { type NotePatch, patchNote, type Store } from "../vault/store";
 import { addDays } from "./dates";
-
-/** A note and its vault path, as the note index lists them. */
-export type Entry<N> = readonly [path: string, note: N];
+import { append, type Entry, type LinkedNotes, linkReader } from "./links";
 
 /** A session counts as partial when the run covers less than this share of its target. */
 export const PARTIAL_SHARE = 0.8;
@@ -33,24 +30,11 @@ const INTERVAL_TYPES: ReadonlySet<SessionNote["type"]> = new Set([
   "repetition",
   "fartlek",
 ]);
-const MARKDOWN = ".md";
 
 /** Ids of plans whose race is today, ahead, or within the grace period. */
 export function activePlanIds(plans: readonly PlanNote[], today: string): Set<string> {
   const cutoff = addDays(today, -ACTIVE_PLAN_GRACE_DAYS);
   return new Set(plans.filter((plan) => plan.race_date >= cutoff).map((plan) => plan.id));
-}
-
-/** Frontmatter link to a note by its full path, which Obsidian keeps up to date on rename. */
-export function noteLink(path: string): string {
-  return `[[${stripMarkdown(path)}]]`;
-}
-
-/** The note a link points to, as a path without ".md": "[[A/B|alias]]" reads "A/B". */
-export function linkTarget(link: string): string {
-  const inner = link.trim().replace(/^\[\[/, "").replace(/\]\]$/, "");
-  const target = inner.split("|")[0]?.split("#")[0]?.trim() ?? "";
-  return stripMarkdown(target);
 }
 
 export interface SessionMatch {
@@ -77,31 +61,13 @@ export interface MatchResult {
   readonly missed: readonly string[];
 }
 
-export interface MatchInput {
-  /** Every session in the vault; links to sessions of other plans still count as links. */
-  readonly sessions: readonly Entry<SessionNote>[];
-  readonly activities: readonly Entry<ActivityNote>[];
+/** Every note, so that links to sessions of other plans still count as links. */
+export interface MatchInput extends LinkedNotes {
   /** Only sessions of these plans are matched and given a status. */
   readonly planIds: ReadonlySet<string>;
   /** Local date, YYYY-MM-DD: sessions before it without an activity are missed. */
   readonly today: string;
-  /**
-   * Whether any note in the vault answers to a link target (see linkTarget). A link counts as
-   * gone, and is removed, only when this says no. Without it, no link is ever removed.
-   */
-  readonly noteExists?: (target: string) => boolean;
 }
-
-/**
- * How a link on a note reads: "found" names the note; "held" means the note exists but is not
- * one the index knows (ambiguous name, not indexed yet, not valid), so it is left alone;
- * "gone" means no note answers to it. Links are only added or removed, never rewritten.
- */
-type LinkState =
-  | { readonly kind: "none" }
-  | { readonly kind: "found"; readonly path: string }
-  | { readonly kind: "held" }
-  | { readonly kind: "gone" };
 
 /**
  * Pairs activities with planned sessions. Links already in the notes win.
@@ -302,82 +268,6 @@ function pairedMatch(
   };
 }
 
-export interface MatchPatch<K extends "session" | "activity"> {
-  readonly path: string;
-  readonly kind: K;
-  readonly changes: NotePatch<K>;
-}
-
-export type AnyMatchPatch = MatchPatch<"session"> | MatchPatch<"activity">;
-
-/**
- * Frontmatter changes that bring notes in line with a match: session status and both links.
- * A link is written only where none is, and removed only when its note is gone.
- */
-export function matchPatches(input: MatchInput, result: MatchResult): AnyMatchPatch[] {
-  const links = linkReader(input);
-  const pairedSession = new Map<string, string>();
-  const patches: AnyMatchPatch[] = [];
-
-  for (const match of result.sessions) {
-    const { session } = match;
-    const link = links.activity(session.activity);
-    const changes: NotePatch<"session"> = {};
-    if (match.status !== session.status) changes.status = match.status;
-    if (match.activity !== undefined && !pairedSession.has(match.activity)) {
-      pairedSession.set(match.activity, match.path);
-    }
-    for (const extra of match.extras) pairedSession.set(extra, match.path);
-    if (match.activity !== undefined && (link.kind === "none" || link.kind === "gone")) {
-      changes.activity = noteLink(match.activity);
-    } else if (match.activity === undefined && link.kind === "gone") {
-      changes.activity = undefined;
-    }
-    if (Object.keys(changes).length > 0) {
-      patches.push({ path: match.path, kind: "session", changes });
-    }
-  }
-
-  for (const [path, activity] of input.activities) {
-    const wanted = pairedSession.get(path);
-    const link = links.session(activity.session);
-    if (wanted !== undefined && (link.kind === "none" || link.kind === "gone")) {
-      patches.push({ path, kind: "activity", changes: { session: noteLink(wanted) } });
-    } else if (wanted === undefined && link.kind === "gone") {
-      patches.push({ path, kind: "activity", changes: { session: undefined } });
-    }
-  }
-  return patches;
-}
-
-export interface ApplyResult {
-  readonly updated: number;
-  /** Notes that could not be changed, with the reason; the others are still written. */
-  readonly failed: ReadonlyArray<{ readonly path: string; readonly reason: string }>;
-}
-
-/** Writes the patches one note at a time; a note that refuses the change does not stop the rest. */
-export async function applyMatchPatches(
-  store: Store,
-  patches: readonly AnyMatchPatch[]
-): Promise<ApplyResult> {
-  let updated = 0;
-  const failed: Array<{ path: string; reason: string }> = [];
-  for (const patch of patches) {
-    try {
-      if (patch.kind === "session") await patchNote(store, patch.path, "session", patch.changes);
-      else await patchNote(store, patch.path, "activity", patch.changes);
-      updated++;
-    } catch (error) {
-      failed.push({
-        path: patch.path,
-        reason: error instanceof Error ? error.message : String(error),
-      });
-    }
-  }
-  return { updated, failed };
-}
-
 /**
  * A linked pair already marked done or partial keeps that status, so a hand-set "partial"
  * survives; otherwise the status follows how much of the target the runs covered. A run that
@@ -438,77 +328,10 @@ function longest(runs: readonly Entry<ActivityNote>[]): string | undefined {
   )[0]?.[0];
 }
 
-/**
- * Runs whose notes link to a session without being any session's main run, by session path.
- * They count toward the session next to its main run.
- */
-export function linkedExtras(
-  input: Pick<MatchInput, "sessions" | "activities">
-): Map<string, Array<Entry<ActivityNote>>> {
-  const links = linkReader(input);
-  const mains = new Set(
-    input.sessions.flatMap(([, session]) => {
-      const link = links.activity(session.activity);
-      return link.kind === "found" ? [link.path] : [];
-    })
-  );
-  const extras = new Map<string, Array<Entry<ActivityNote>>>();
-  for (const entry of input.activities) {
-    const link = links.session(entry[1].session);
-    if (link.kind !== "found" || mains.has(entry[0])) continue;
-    append(extras, link.path, entry);
-  }
-  return extras;
-}
-
-/** Reads note links against the indexed sessions and activities. */
-export function linkReader(input: Pick<MatchInput, "sessions" | "activities" | "noteExists">) {
-  const exists = input.noteExists ?? (() => true);
-  const read = <N>(entries: readonly Entry<N>[]) => {
-    const find = resolver(entries);
-    return (link: string | undefined): LinkState => {
-      if (link === undefined) return { kind: "none" };
-      const path = find(link);
-      if (path !== undefined) return { kind: "found", path };
-      return exists(linkTarget(link)) ? { kind: "held" } : { kind: "gone" };
-    };
-  };
-  return { session: read(input.sessions), activity: read(input.activities) };
-}
-
-/** Finds the indexed note a link points to: by full path, or by file name when that is unique. */
-function resolver<N>(entries: readonly Entry<N>[]): (link: string) => string | undefined {
-  const byPath = new Map<string, string>();
-  const byName = new Map<string, string | null>();
-  for (const [path] of entries) {
-    const stem = stripMarkdown(path);
-    byPath.set(stem, path);
-    const name = stem.slice(stem.lastIndexOf("/") + 1);
-    byName.set(name, byName.has(name) ? null : path);
-  }
-  return (link) => {
-    const target = linkTarget(link);
-    return (
-      byPath.get(target) ?? (target.includes("/") ? undefined : (byName.get(target) ?? undefined))
-    );
-  };
-}
-
 function byDateThenPath<N extends { readonly date: string }>(a: Entry<N>, b: Entry<N>): number {
   return a[1].date.localeCompare(b[1].date) || a[0].localeCompare(b[0]);
 }
 
 function sortedPaths(entries: readonly Entry<unknown>[]): string[] {
   return entries.map(([path]) => path).sort();
-}
-
-function append<V>(lists: Map<string, V[]>, key: string, value: V): void {
-  const list = lists.get(key);
-  if (list) list.push(value);
-  else lists.set(key, [value]);
-}
-
-/** A vault path without its ".md", as links write it. */
-export function stripMarkdown(path: string): string {
-  return path.endsWith(MARKDOWN) ? path.slice(0, -MARKDOWN.length) : path;
 }

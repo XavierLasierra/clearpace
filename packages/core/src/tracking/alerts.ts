@@ -1,10 +1,12 @@
 import type { MessageKey, Vars } from "../i18n/translator";
+import { sum, percent } from "../numbers";
 import { HARD_SESSION_TYPES } from "../plans/methods";
 import { formatKm, metres } from "../units/units";
 import { type ActivityNote, isRun, isStrength } from "../vault/schema";
 import { addDays, DAYS_PER_WEEK } from "./dates";
 import { harderThanPlanned, type IntensityLimits, isHardRun } from "./intensity";
-import type { Entry, MatchResult } from "./match";
+import type { Entry } from "./links";
+import type { MatchResult } from "./match";
 
 /**
  * Drift alerts: explainable signals comparing what was run with the plan.
@@ -293,12 +295,4 @@ function acuteChronic(activities: readonly Entry<ActivityNote>[], end: string): 
   if (chronicWeekly <= 0) return undefined;
   const acute = load(ALERTS.acwrAcuteDays, 0);
   return Math.round((acute / chronicWeekly) * RATIO_DIGITS) / RATIO_DIGITS;
-}
-
-function sum(values: readonly number[]): number {
-  return values.reduce((total, value) => total + value, 0);
-}
-
-function percent(share: number): number {
-  return Math.round(share * RATIO_DIGITS);
 }

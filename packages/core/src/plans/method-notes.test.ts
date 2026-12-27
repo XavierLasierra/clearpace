@@ -7,9 +7,10 @@ import {
   methodNotePath,
   writeMethodNotes,
 } from "./method-notes";
-import { GENERATOR, STRENGTH_MIN } from "./generate";
+import { STRENGTH_MIN } from "./generate";
 import { BLOCK, builtInMethods, RUN_CAP_MIN } from "./methods";
 import { RULES } from "./rules";
+import { GENERATOR } from "./plan-input";
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 

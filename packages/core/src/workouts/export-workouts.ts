@@ -1,5 +1,6 @@
 import { addDays } from "../tracking/dates";
-import { activePlanIds, type Entry } from "../tracking/match";
+import type { Entry } from "../tracking/links";
+import { activePlanIds } from "../tracking/match";
 import { slugify } from "../vault/paths";
 import { isStrength, type PlanNote, type SessionNote } from "../vault/schema";
 import type { WorkoutItem } from "./workout";

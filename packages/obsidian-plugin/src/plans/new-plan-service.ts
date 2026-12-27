@@ -1,4 +1,5 @@
 import {
+  errorMessage,
   type GeneratedPlan,
   PlanExistsError,
   writeGeneratedPlan,
@@ -53,7 +54,7 @@ export class NewPlanService {
     } catch (error) {
       if (error instanceof PlanExistsError) return t("plan-new.exists");
       return t("plan-new.failed", {
-        reason: error instanceof Error ? error.message : String(error),
+        reason: errorMessage(error),
       });
     }
     // The plan exists now: whatever happens next, the form closes. The method notes the

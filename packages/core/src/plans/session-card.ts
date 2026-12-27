@@ -10,7 +10,6 @@ import {
   seconds,
   secondsPerKm,
 } from "../units/units";
-import type { Entry } from "../tracking/match";
 import { doneTotal } from "../tracking/session-runs";
 import { type CardBlock, cardSection, withCardSection } from "../vault/card-block";
 import { type ActivityNote, isRun, type SessionNote, type SessionSlot } from "../vault/schema";
@@ -23,6 +22,7 @@ import {
   workoutBars,
   workoutTotals,
 } from "../workouts/workout";
+import type { Entry } from "../tracking/links";
 
 /** Name of the fenced code block that shows the card at the top of a session note. */
 export const SESSION_CARD: CardBlock = {

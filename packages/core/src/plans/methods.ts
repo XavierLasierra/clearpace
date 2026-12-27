@@ -122,10 +122,11 @@ function intensity(id: "polarized" | "pyramidal", name: MessageKey): IntensityMo
     ? {
         base: () => ["repetition"],
         build: () => ["intervals", "repetition"],
-        specific: (d) => [
-          "intervals",
-          raceSpecific(d, true) === "intervals" ? "repetition" : "tempo",
-        ],
+        // The race's own session first, so one hard day a week still trains marathon pace.
+        specific: (d) => {
+          const specific = raceSpecific(d, true);
+          return [specific, specific === "intervals" ? "repetition" : "intervals"];
+        },
         taper: (d) => [raceSpecific(d, true)],
       }
     : {

@@ -100,6 +100,9 @@
   height: auto;
   min-height: var(--input-height);
   padding: var(--size-2-3) var(--size-4-2);
+  /* Obsidian centres a button's content, which would push a long word out on both sides. */
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
   text-align: start;
   white-space: normal;
   font-variant-numeric: tabular-nums;
@@ -128,7 +131,8 @@
   color: var(--text-success);
 }
 
-.clearpace-status--partial {
+.clearpace-status--partial,
+.clearpace-status--harder {
   color: var(--text-warning);
 }
 
@@ -172,6 +176,11 @@
 .clearpace-alert button {
   align-self: flex-start;
   min-height: var(--input-height);
+}
+
+/* Obsidian puts the calendar icon on the left but leaves no room for it on Android. */
+.is-android input.clearpace-date[type="date"] {
+  padding-inline-start: var(--size-4-8);
 }
 
 .clearpace-new-plan-modal {
@@ -383,6 +392,7 @@
 }
 
 .clearpace-panel__body {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--size-4-3);
@@ -1123,6 +1133,22 @@
   font-size: var(--font-ui-smaller);
   font-weight: var(--font-normal);
   color: var(--text-muted);
+}
+
+/* In a phone's drawer or a sidebar the pencil goes under the text, which needs the width. */
+@container (max-width: 479px) {
+  .clearpace-week-grid .clearpace-week__sessions li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .clearpace-week-grid .clearpace-week__name {
+    flex-basis: 100%;
+  }
+
+  .clearpace-week-grid .clearpace-icon-button {
+    align-self: flex-end;
+  }
 }
 
 /* rem, not em: the header cell's smaller font would size the column too narrow for "Wed 16". */

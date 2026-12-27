@@ -160,6 +160,7 @@ export function TrainingPanel({
                         plans={snapshot.calendarPlans}
                         entries={snapshot.entries}
                         runs={snapshot.runs}
+                        findings={snapshot.findings}
                         today={snapshot.today}
                       />
                       {noActivePlan && <NoPlan onNewPlan={onNewPlan} />}

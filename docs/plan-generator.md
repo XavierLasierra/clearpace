@@ -26,7 +26,7 @@ Each layer is a method in an internal registry, so new methods plug in later.
   | :------- | :-------------------------------------------------------------------------- | :----------------------------------------- |
   | Base     | Repetitions                                                                 | Fartlek                                    |
   | Build    | Intervals, repetitions                                                      | Threshold, intervals                       |
-  | Specific | Intervals, then repetitions (marathon-pace run for the marathon)            | Race-specific, then threshold or intervals |
+  | Specific | Intervals, then repetitions (marathon: marathon-pace run, then intervals)   | Race-specific, then threshold or intervals |
   | Taper    | One race-specific session a week, race week included (if hard sessions > 0) | Same                                       |
 
 - **Structure, phased periodization.** The weeks before the taper split about 40% base, 30% build and the rest race-specific. Volume starts at what you run now and rises 9% a week over the highest week so far. Every fourth week, counted back from the peak, is 15% lighter (never in the first two weeks), and growth resumes the week after. That step is 1.09 ÷ 0.85, about +28%, under the 30% week-to-week ramp alert. Peak volume is capped at 60, 70, 80 or 110 km by distance, and at what the running days hold with every run within its caps (below), but never below the volume you start at. The taper takes the peak week down to 70% then 40% for 5K, 10K and half (2 weeks, the length the taper evidence is calibrated on), and 75%, 55% then 35% for the marathon. The race itself is not counted.

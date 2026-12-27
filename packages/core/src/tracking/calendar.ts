@@ -1,6 +1,13 @@
-import type { ActivityNote, PlanNote, SessionNote, SessionSlot } from "../vault/schema";
+import {
+  type ActivityNote,
+  isRun,
+  type PlanNote,
+  type SessionNote,
+  type SessionSlot,
+} from "../vault/schema";
 import type { WeekSession } from "./current-week";
 import { addDays, DAYS_PER_WEEK } from "./dates";
+import { harderThanPlanned, type IntensityLimits, isHardRun } from "./intensity";
 import {
   type Entry,
   linkedExtras,
@@ -32,6 +39,8 @@ export interface RunEntry {
   readonly date: string;
   readonly path: string;
   readonly activity: ActivityNote;
+  /** True for a run at threshold effort or harder. */
+  readonly hard?: boolean;
 }
 
 export type CalendarEntry = SessionEntry | RunEntry;
@@ -69,7 +78,11 @@ export function calendarPlans(
  * Every session and every run no session claims, by date. Sessions of active plans carry the
  * status and run from matching; sessions of past plans carry what their notes say.
  */
-export function calendarEntries(input: MatchInput, match: MatchResult): CalendarEntry[] {
+export function calendarEntries(
+  input: MatchInput,
+  match: MatchResult,
+  limits: IntensityLimits = {}
+): CalendarEntry[] {
   const activities = new Map(input.activities);
   const byLink = new Map(input.activities.map(([path]) => [stripMarkdown(path), path]));
   const matched = new Map(match.sessions.map((m) => [m.path, m]));
@@ -88,12 +101,17 @@ export function calendarEntries(input: MatchInput, match: MatchResult): Calendar
       path,
       session,
       status: m ? m.status : session.status,
-      ...(activity ? { activity, extras } : {}),
+      ...(activity
+        ? { activity, extras, harder: harderThanPlanned(session, activity, limits) }
+        : {}),
     });
   }
   for (const path of match.unclaimed) {
     const activity = activities.get(path);
-    if (activity) entries.push({ kind: "run", date: activity.date, path, activity });
+    if (activity) {
+      const hard = isRun(activity) && isHardRun(activity, limits);
+      entries.push({ kind: "run", date: activity.date, path, activity, hard });
+    }
   }
   return entries.sort((a, b) => a.date.localeCompare(b.date) || a.path.localeCompare(b.path));
 }

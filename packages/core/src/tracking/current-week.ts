@@ -1,6 +1,7 @@
 import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 import { emptyWeek } from "./calendar";
 import { addDays, DAYS_PER_WEEK } from "./dates";
+import { harderThanPlanned, type IntensityLimits } from "./intensity";
 import type { Entry, MatchInput, MatchResult } from "./match";
 import { weeklyVolume, weekStart, type WeekVolume } from "./weekly";
 
@@ -13,6 +14,8 @@ export interface WeekSession {
   readonly activity?: ActivityNote;
   /** Its other runs, such as a warm-up; see doneTotal for the sum. */
   readonly extras?: readonly ActivityNote[];
+  /** True when an easy session was run too hard. */
+  readonly harder?: boolean;
 }
 
 export interface CurrentWeek {
@@ -31,7 +34,8 @@ export interface CurrentWeek {
 export function currentWeek(
   plans: readonly Entry<PlanNote>[],
   input: MatchInput,
-  result: MatchResult
+  result: MatchResult,
+  limits: IntensityLimits = {}
 ): CurrentWeek | undefined {
   // The next race first; a race of the last few days only when none is ahead.
   const active = plans
@@ -61,7 +65,7 @@ export function currentWeek(
         path: m.path,
         session: m.session,
         status: m.status,
-        ...(activity ? { activity } : {}),
+        ...(activity ? { activity, harder: harderThanPlanned(m.session, activity, limits) } : {}),
         extras: m.extras.flatMap((path) => activities.get(path) ?? []),
       };
     })

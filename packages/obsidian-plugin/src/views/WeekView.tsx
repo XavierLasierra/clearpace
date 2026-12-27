@@ -5,14 +5,17 @@ import {
   type CalendarPlan,
   calendarWeeks,
   entrySlot,
+  intensitySplit,
   isSession,
   SESSION_SLOTS,
+  splitText,
   weekStart,
   DAYS_PER_WEEK,
 } from "@clearpace/core";
 import { useId, useState } from "react";
 import { PeriodNav } from "./controls";
-import { EntryList, volumeText } from "./rows";
+import type { PlanFinding } from "@/state/index-state";
+import { EntryList, FindingList, volumeText } from "./rows";
 import { useView } from "@/react/view-context";
 import { showDate } from "@/date-format";
 
@@ -22,11 +25,12 @@ interface WeekViewProps {
   plans: readonly CalendarPlan[];
   entries: readonly CalendarEntry[];
   runs: readonly ActivityNote[];
+  findings: readonly PlanFinding[];
   today: string;
 }
 
 /** One week, a row per day split into morning and afternoon, with its distance run and planned. */
-export function WeekView({ plans, entries, runs, today }: WeekViewProps) {
+export function WeekView({ plans, entries, runs, findings, today }: WeekViewProps) {
   const { t } = useView();
   const titleId = useId();
   const [start, setStart] = useState(() => weekStart(today));
@@ -39,6 +43,14 @@ export function WeekView({ plans, entries, runs, today }: WeekViewProps) {
     end
   );
   const shown = week?.entries ?? [];
+  const easy = splitText(
+    intensitySplit(
+      shown.filter(isSession),
+      shown.filter((e) => !isSession(e))
+    ),
+    t
+  );
+  const weekFindings = findings.filter((f) => f.week_start === start);
   const onScreen = plans.filter((p) => shown.some((e) => isSession(e) && e.session.plan === p.id));
 
   return (
@@ -54,6 +66,8 @@ export function WeekView({ plans, entries, runs, today }: WeekViewProps) {
         onToday={() => setStart(weekStart(today))}
       />
       {week && <p className="clearpace-panel__summary">{volumeText(week.volume, t)}</p>}
+      {easy && <p className="clearpace-panel__muted">{easy}</p>}
+      {weekFindings.length > 0 && <FindingList findings={weekFindings} plans={onScreen} />}
       <table className="clearpace-week-grid" aria-label={t("week-view.grid")}>
         <thead>
           <tr>

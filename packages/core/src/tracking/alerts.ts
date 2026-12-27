@@ -77,27 +77,29 @@ export function weekAlert(all: AlertInput, weekStart: string): WeekAlert {
 
   const sessions = input.match.sessions.filter((m) => thisWeek(m.session.date));
   const previousSessions = input.match.sessions.filter((m) => lastWeek(m.session.date));
-  const activities = input.activities.filter(([, w]) => thisWeek(w.date));
-  const previousActivities = input.activities.filter(([, w]) => lastWeek(w.date));
-  const planned = sum(sessions.map((m) => m.session.target_distance_m ?? 0));
-  const actual = sum(activities.map(([, w]) => w.distance_m));
-  const previousActual = sum(previousActivities.map(([, w]) => w.distance_m));
-  const due = (m: MatchResult["sessions"][number]) => m.session.date < input.today;
   const planStart = input.match.sessions.reduce<string | undefined>(
     (first, m) => (first === undefined || m.session.date < first ? m.session.date : first),
     undefined
   );
+  const weekActivities = input.activities.filter(([, w]) => thisWeek(w.date));
+  // Runs from before the plan are only history: the plan had not asked for anything yet.
+  const activities = weekActivities.filter(
+    ([, w]) => planStart !== undefined && w.date >= planStart
+  );
+  const previousActivities = input.activities.filter(([, w]) => lastWeek(w.date));
+  const planned = sum(sessions.map((m) => m.session.target_distance_m ?? 0));
+  const actual = sum(activities.map(([, w]) => w.distance_m));
+  const weekActual = sum(weekActivities.map(([, w]) => w.distance_m));
+  const previousActual = sum(previousActivities.map(([, w]) => w.distance_m));
+  const due = (m: MatchResult["sessions"][number]) => m.session.date < input.today;
 
   const signals: AlertSignal[] = [
     ...spikes(input.activities, activities),
     ...volume(planned, actual),
-    ...ramp(previousActual, actual),
+    ...(activities.length > 0 ? ramp(previousActual, weekActual) : []),
     ...intensity(input, sessions, activities),
     ...missed(sessions.filter(due), previousSessions.filter(due), actual, previousActual),
-    ...extra(
-      input.match.unclaimed,
-      activities.filter(([, w]) => planStart !== undefined && w.date >= planStart)
-    ),
+    ...extra(input.match.unclaimed, activities),
   ];
   const acwr = acuteChronic(input.activities, end);
   return {

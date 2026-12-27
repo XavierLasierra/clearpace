@@ -2,8 +2,6 @@
 
 ClearPace's data is Markdown notes in the user's vault. Everything in this document can be read and edited without ClearPace. The in-memory index is rebuilt from these files, so deleting it loses nothing.
 
-This is a reference. To learn how to use ClearPace, start with [Getting started](getting-started.md).
-
 ## Layout
 
 The root folder is a setting (default `ClearPace`).
@@ -50,7 +48,8 @@ The schemas are the source of truth: `packages/core/src/vault/schema.ts`.
 ## Activity notes
 
 - Each run becomes an activity note: date, local start time, distance, moving time, average pace, heart rate, and the number of laps. The body starts with a "Summary" card, then a laps table and a "Notes" section that is yours to fill in.
-- The note also gets `load` when the runner profile in settings allows it: from heart rate when the run has an average heart rate and the profile has resting and threshold heart rate, otherwise from pace when the profile has a recent race. `load` is the training load on the Training Stress Score scale (100 is one hour at threshold). **Fill in from your runs**, in the profile settings, estimates the fields you left empty from the last 120 days of runs: the highest heart rate seen, the best clearly hard run at a race distance, and 90% of maximum as threshold heart rate (never above the average of a 5K or 10K race) once there is a race effort or a maximum you entered. Runs without a load get one when you close the settings, or when Obsidian starts; a `load` already in a note is never changed. See [the rules](plan-rules.md).
+- The note also gets `load` when the runner profile in settings allows it: from heart rate when the run has an average heart rate and the profile has resting and threshold heart rate, otherwise from pace when the profile has a recent race. `load` is the training load on the Training Stress Score scale (100 is one hour at threshold). Runs without a load get one when you close the settings, or when Obsidian starts; a `load` already in a note is never changed. See [how load is worked out](plan-rules.md#training-load).
+- **Fill in from your runs**, in the profile settings, estimates empty fields from the last 120 days: the highest heart rate seen, the best clearly hard run at a race distance, and 90% of maximum as threshold heart rate (never above the average of a 5K or 10K race) once there is a race effort or a maximum you entered.
 - The original file is copied next to its note, with the same name, unless **Keep original files** is off.
 - A strength workout (FIT `training`/`strength_training`, Garmin `strength_training`) becomes an activity note with `sport: strength`, titled "Strength 40 min": date, local start time, moving time and heart rate, with `distance_m: 0` and no pace, laps or `load`. Its card shows time and heart rate only. Strength never counts toward weekly distance, alerts or the running rules.
 - Activities that are neither runs nor strength are skipped. A recording that was already imported is skipped as a duplicate. The duplicate check uses the device serial number and creation time inside the FIT file, so a manual export and a Garmin sync of the same run are recognised as one. For GPX, it uses a hash of the file.
@@ -77,7 +76,7 @@ steps:
   - { kind: cooldown }
 ```
 
-A step's `kind` is `warmup`, `run`, `recover`, `rest` or `cooldown`. Its length is `distance_m` or `duration_s`; with neither, it lasts until the lap button. Its target is a pace range, a heart rate range (`hr_min_bpm`, `hr_max_bpm`) or none, and it may have a `note`. A repeat runs 2 to 99 times and holds steps, not other repeats. Generated sessions get steps that add up to their distance: one step at the session's pace for easy, recovery, long, steady and race runs; a warm-up, the work and a cool-down for the others, with 1 km repeats for intervals, 400 m for repetitions and 500 m for fartlek when two or more fit. Strength sessions have no steps.
+A step's `kind` is `warmup`, `run`, `recover`, `rest` or `cooldown`. Its length is `distance_m` or `duration_s`; with neither, it lasts until the lap button. Its target is a pace range, a heart rate range (`hr_min_bpm`, `hr_max_bpm`) or none, and it may have a `note`. A repeat runs 2 to 99 times and holds steps, not other repeats. Strength sessions have no steps. [How plans are built](plan-generator.md#weeks-and-sessions) says which steps generated sessions get.
 
 A session copies the steps of a library workout, so changing the library note never changes planned sessions. When every step has a distance (or every step a time), saving in the workout builder sets the session's target from the steps.
 

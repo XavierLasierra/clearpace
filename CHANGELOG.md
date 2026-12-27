@@ -10,7 +10,7 @@ The first public version. It needs Obsidian 1.13.0 or later and works on desktop
 
 - Create a plan for a 5K, 10K, half marathon or marathon from your race date, a recent race time and your current weekly distance.
 - Choose the weekdays you run, run long, run hard and do strength training.
-- Pick polarized or pyramidal intensity. Every session says why it is there and links to notes on the method, with sources.
+- Pick the style of your hard days: polarized or pyramidal. Every session says why it is there and links to notes on the method, with sources.
 - Move, swap, skip or change any session. ClearPace warns you when a change breaks a safety rule, and never blocks it.
 - Build workouts step by step and keep the ones you reuse in a library.
 

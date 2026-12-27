@@ -1,9 +1,7 @@
 import type { Translate } from "../i18n/translator";
 import type { Explanation } from "../paces/vdot";
-import { addDays, DAYS_PER_WEEK, daysBetween } from "../tracking/dates";
+import { addDays, DAYS_PER_WEEK, daysBetween, weekStart } from "../tracking/dates";
 import { METRES_PER_KM } from "../units/units";
-import type { Entry } from "../tracking/match";
-import { weekStart } from "../tracking/weekly";
 import type { VaultLayout } from "../vault/paths";
 import {
   type ActivityNote,
@@ -13,17 +11,12 @@ import {
   type SessionNote,
 } from "../vault/schema";
 import type { Store } from "../vault/store";
-import {
-  GENERATOR,
-  type GeneratedPlan,
-  generatePlan,
-  maxWeeklyVolume_m,
-  planInputIssues,
-  type PlanInput,
-} from "./generate";
+import { type GeneratedPlan, generatePlan } from "./generate";
 import { builtInMethods, HARD_SESSION_TYPES, type MethodRegistry } from "./methods";
 import { sessionFingerprint, writeSessions } from "./write-plan";
 import type { WeekPattern } from "./week-pattern";
+import type { Entry } from "../tracking/links";
+import { type PlanInput, maxWeeklyVolume_m, planInputIssues, GENERATOR } from "./plan-input";
 
 /** Weeks of actual running averaged to set the new starting volume. */
 const RECENT_WEEKS = 2;

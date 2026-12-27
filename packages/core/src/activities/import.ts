@@ -11,6 +11,7 @@ import { parseFitActivity } from "./fit";
 import { parseGpxActivity } from "./gpx";
 import { loadFor } from "./load";
 import { toActivityNote, activityBody, activityTitle } from "./activity-note";
+import { errorMessage } from "../errors";
 
 export type ImportOutcome =
   | { status: "imported"; file: string; path: string }
@@ -46,7 +47,11 @@ export async function importActivityFiles(
   try {
     expanded = expandArchives(files);
   } catch (error) {
-    return files.map((file) => ({ status: "failed", file: file.name, reason: message(error) }));
+    return files.map((file) => ({
+      status: "failed",
+      file: file.name,
+      reason: errorMessage(error),
+    }));
   }
   for (const file of expanded) {
     outcomes.push(await importOne(context, file, seenInBatch));
@@ -99,12 +104,9 @@ async function importOne(
     seenInBatch.set(activity.sourceId, path);
     return { status: "imported", file: file.name, path };
   } catch (error) {
-    return { status: "failed", file: file.name, reason: message(error) };
+    return { status: "failed", file: file.name, reason: errorMessage(error) };
   }
 }
-
-const message = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 function withLoad(note: ActivityNote, profile: RunnerProfile | undefined): ActivityNote {
   const load = loadFor(note, profile);

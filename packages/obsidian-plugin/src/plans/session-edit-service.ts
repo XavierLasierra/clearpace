@@ -1,4 +1,10 @@
-import { addDays, editSession, type SessionNote, swapSessions } from "@clearpace/core";
+import {
+  addDays,
+  editSession,
+  errorMessage,
+  type SessionNote,
+  swapSessions,
+} from "@clearpace/core";
 import type ClearPacePlugin from "@/main";
 import { type SessionEditResult, SessionEditModal } from "./session-edit-modal";
 import { showDate } from "@/date-format";
@@ -57,7 +63,7 @@ export class SessionEditService {
       // Part of a change may be written already, so the form's view of the notes is stale.
       plugin.notify(
         plugin.t("session-edit.failed", {
-          reason: error instanceof Error ? error.message : String(error),
+          reason: errorMessage(error),
         })
       );
     }

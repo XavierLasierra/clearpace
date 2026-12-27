@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { session, activity } from "../testing/fixtures";
 import type { SessionNote, ActivityNote } from "../vault/schema";
-import { weekStart, weeklyVolume } from "./weekly";
+import { weeklyVolume } from "./weekly";
+import { weekStart } from "./dates";
 
 const { target_distance_m: _unusedTargetDistance, ...sessionWithoutTargets } = session;
 

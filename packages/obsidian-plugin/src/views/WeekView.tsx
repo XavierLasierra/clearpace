@@ -8,6 +8,7 @@ import {
   intensitySplit,
   isSession,
   SESSION_SLOTS,
+  SLOT_LABEL,
   splitText,
   weekStart,
   DAYS_PER_WEEK,
@@ -18,8 +19,6 @@ import type { PlanFinding } from "@/state/index-state";
 import { EntryList, FindingList, volumeText } from "./rows";
 import { useView } from "@/react/view-context";
 import { showDate } from "@/date-format";
-
-const SLOT_LABEL = { morning: "slot.morning", afternoon: "slot.afternoon" } as const;
 
 interface WeekViewProps {
   plans: readonly CalendarPlan[];

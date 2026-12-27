@@ -1,11 +1,9 @@
-import type { DoneRun, SessionCard as Card } from "@clearpace/core";
+import { type DoneRun, type SessionCard as Card, SLOT_LABEL } from "@clearpace/core";
 import { showDate } from "@/date-format";
 import { useView } from "@/react/view-context";
 import { IconButton } from "./IconButton";
 import { StatusChip } from "./rows";
 import { WorkoutView } from "./WorkoutView";
-
-const SLOT_LABEL = { morning: "slot.morning", afternoon: "slot.afternoon" } as const;
 
 interface SessionCardProps {
   card: Card;

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { plan, session, activity } from "../testing/fixtures";
 import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 import { currentWeek } from "./current-week";
-import { activePlanIds, type Entry, type MatchInput, matchActivities } from "./match";
+import { activePlanIds, type MatchInput, matchActivities } from "./match";
+import type { Entry } from "./links";
 
 const TODAY = "2026-12-16"; // a Wednesday; the week runs 2026-12-14 to 2026-12-20
 const plans: Entry<PlanNote>[] = [["CP/Plans/hm/HM.md", plan]];

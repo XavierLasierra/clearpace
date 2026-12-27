@@ -1,6 +1,7 @@
 import {
   applyRecalculation,
   checkFingerprints,
+  errorMessage,
   formatKm,
   metres,
   planRecalculation,
@@ -62,10 +63,7 @@ export class RecalculateService {
         );
         plugin.notify(t("recalc.done", done), "long");
       } catch (error) {
-        plugin.notify(
-          t("recalc.failed", { reason: error instanceof Error ? error.message : String(error) }),
-          "long"
-        );
+        plugin.notify(t("recalc.failed", { reason: errorMessage(error) }), "long");
       }
       plugin.matcher.schedule();
     }).open();

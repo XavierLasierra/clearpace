@@ -1,4 +1,10 @@
-import { exportWorkouts, isWorkoutExport, joinPath, watchFolder } from "@clearpace/core";
+import {
+  errorMessage,
+  exportWorkouts,
+  isWorkoutExport,
+  joinPath,
+  watchFolder,
+} from "@clearpace/core";
 import { TFile } from "obsidian";
 import { localToday } from "@/local-date";
 import type ClearPacePlugin from "@/main";
@@ -29,7 +35,7 @@ export class ExportService {
       if (result.workouts > 0) new ExportModal(plugin.app, plugin, folder, result).open();
       else plugin.notify(this.nothing(result.skipped), "long");
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
+      const reason = errorMessage(error);
       plugin.notify(plugin.t("export.failed", { reason }), "long");
     } finally {
       this.running = false;

@@ -1,0 +1,196 @@
+.clearpace-new-plan-modal {
+  width: var(--dialog-width);
+  max-width: var(--dialog-max-width);
+}
+
+.clearpace-new-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-4);
+}
+
+/* The grid sits inside the fieldset: older iOS Safari ignores grid on a fieldset. */
+.clearpace-new-plan__fields {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 1.5fr);
+  gap: var(--size-4-2) var(--size-4-3);
+  align-items: center;
+}
+
+.clearpace-new-plan__group {
+  /* A fieldset is otherwise never narrower than its content. */
+  min-width: 0;
+  margin: 0;
+  padding: var(--size-4-3);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.clearpace-new-plan__group legend {
+  padding: 0 var(--size-4-1);
+  font-weight: var(--font-semibold);
+}
+
+.clearpace-new-plan__fields input,
+.clearpace-new-plan__fields select {
+  width: 100%;
+  min-height: var(--input-height);
+}
+
+.clearpace-new-plan__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.clearpace-new-plan__preview h3 {
+  margin: 0 0 var(--size-4-2);
+  font-size: var(--font-ui-medium);
+}
+
+.clearpace-new-plan__issues {
+  margin: 0;
+  padding-inline-start: var(--size-4-4);
+}
+
+.clearpace-new-plan__table-wrap {
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.clearpace-new-plan__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-new-plan__table th,
+.clearpace-new-plan__table td {
+  padding: var(--size-4-1) var(--size-4-2);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  text-align: start;
+}
+
+.clearpace-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clearpace-new-plan__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.clearpace-new-plan__actions button {
+  min-height: var(--input-height);
+}
+
+.clearpace-new-plan__wide {
+  grid-column: 1 / -1;
+}
+
+.clearpace-new-plan__fields .clearpace-segmented {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.clearpace-new-plan__warnings {
+  padding: var(--size-4-2) var(--size-4-3);
+  margin-bottom: var(--size-4-2);
+  border-inline-start: 3px solid var(--text-warning);
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-new-plan__warnings p {
+  margin: 0 0 var(--size-4-1);
+}
+
+/* Week picker: a row per role, a column per weekday; filled circle = picked. */
+.clearpace-days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+}
+
+.clearpace-days__row {
+  display: grid;
+  grid-template-columns: 5.5rem repeat(7, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.clearpace-days__head {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.clearpace-days__label {
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-days .clearpace-days__day {
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: 50%;
+  background: var(--background-primary);
+  box-shadow: none;
+  cursor: var(--cursor);
+}
+
+.clearpace-days .clearpace-days__day:hover:not(:disabled) {
+  border-color: var(--interactive-accent);
+}
+
+.clearpace-days .clearpace-days__day[aria-pressed="true"],
+.clearpace-days .clearpace-days__day[aria-checked="true"] {
+  border-color: var(--interactive-accent);
+  background: var(--interactive-accent);
+}
+
+.clearpace-days .clearpace-days__day:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.clearpace-days .clearpace-days__day:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.clearpace-days__count {
+  margin: var(--size-4-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-mobile .clearpace-days .clearpace-days__day {
+  width: 40px;
+  height: 40px;
+}
+
+@media (max-width: 480px) {
+  .clearpace-new-plan__fields {
+    grid-template-columns: 1fr;
+  }
+
+  /* Labels go above their row, so the seven days keep full-size touch targets. */
+  .clearpace-days__row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .clearpace-days__label {
+    grid-column: 1 / -1;
+  }
+
+  .clearpace-days__row > span:empty {
+    display: none;
+  }
+}

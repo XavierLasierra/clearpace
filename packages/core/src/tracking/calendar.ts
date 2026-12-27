@@ -6,18 +6,12 @@ import {
   type SessionSlot,
 } from "../vault/schema";
 import type { WeekSession } from "./current-week";
-import { addDays, DAYS_PER_WEEK } from "./dates";
+import { addDays, DAYS_PER_WEEK, weekStart } from "./dates";
 import { harderThanPlanned, type IntensityLimits, isHardRun } from "./intensity";
-import {
-  type Entry,
-  linkedExtras,
-  linkTarget,
-  type MatchInput,
-  type MatchResult,
-  stripMarkdown,
-} from "./match";
+import { type Entry, stripMarkdown, linkedExtras, linkTarget } from "./links";
+import type { MatchInput, MatchResult } from "./match";
 import { activitySlot } from "./slots";
-import { weeklyVolume, weekStart, type WeekVolume } from "./weekly";
+import { emptyWeek, weeklyVolume, type WeekVolume } from "./weekly";
 
 /** A longer span means a mistyped date; views stop there instead of listing years. */
 const MAX_CALENDAR_WEEKS = 60;
@@ -178,18 +172,6 @@ export function calendarWeeks<T extends { readonly date: string }>(
     });
   }
   return weeks;
-}
-
-export function emptyWeek(start: string): WeekVolume {
-  return {
-    week_start: start,
-    planned_distance_m: 0,
-    planned_duration_s: 0,
-    actual_distance_m: 0,
-    actual_duration_s: 0,
-    sessions: { planned: 0, done: 0, partial: 0, skipped: 0 },
-    activities: 0,
-  };
 }
 
 function storedActivity(session: SessionNote, byLink: Map<string, string>): string | undefined {

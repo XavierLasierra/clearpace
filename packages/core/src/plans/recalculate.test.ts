@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { createTranslator } from "../i18n/translator";
 import { activity } from "../testing/fixtures";
 import { MemoryStore } from "../testing/memory-store";
-import type { Entry } from "../tracking/match";
 import { parseFrontmatter } from "../vault/frontmatter";
 import { NoteIndex } from "../vault/note-index";
 import type { PlanNote, SessionNote, ActivityNote } from "../vault/schema";
 import { generatePlan } from "./generate";
 import { applyRecalculation, checkFingerprints, planRecalculation } from "./recalculate";
 import { sessionFingerprint, writeGeneratedPlan } from "./write-plan";
+import type { Entry } from "../tracking/links";
 
 const ROOT = "CP";
 const TODAY = "2027-02-17";

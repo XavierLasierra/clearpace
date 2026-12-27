@@ -6,11 +6,10 @@ const outdir = "dist";
 // Node builtins are not external: the plugin runs on mobile, so any dependency that
 // needs one must bundle a browser polyfill (fit-file-parser brings `buffer`) or the build fails.
 
-/** Obsidian loads main.js, manifest.json and styles.css side by side from the plugin folder. */
-async function copyAssets() {
+/** Obsidian loads manifest.json from the plugin folder, next to the bundled main.js and styles.css. */
+async function copyManifest() {
   await mkdir(outdir, { recursive: true });
   await copyFile("../../manifest.json", `${outdir}/manifest.json`);
-  await copyFile("styles.css", `${outdir}/styles.css`);
 }
 
 const ALLOWED_REQUIRES = /^(obsidian|@codemirror\/.+|@lezer\/.+)$/;
@@ -27,7 +26,7 @@ async function assertMobileSafe() {
 }
 
 const context = await esbuild.context({
-  entryPoints: ["src/main.ts"],
+  entryPoints: { main: "src/main.ts", styles: "src/styles/index.css" },
   bundle: true,
   external: ["obsidian", "electron", "@codemirror/*", "@lezer/*"],
   format: "cjs",
@@ -39,10 +38,10 @@ const context = await esbuild.context({
   minify: production,
   treeShaking: true,
   define: { "process.env.NODE_ENV": JSON.stringify(production ? "production" : "development") },
-  outfile: `${outdir}/main.js`,
+  outdir,
 });
 
-await copyAssets();
+await copyManifest();
 if (production) {
   await context.rebuild();
   await context.dispose();

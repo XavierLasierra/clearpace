@@ -76,7 +76,7 @@ export const DEFAULT_SETTINGS: ClearPaceSettings = {
 const MAX_KEPT_ALERTS = 104;
 
 /** Heart rates outside this range are typing mistakes, so they read as not set. */
-export const HR_MIN_BPM = 30;
+const HR_MIN_BPM = 30;
 export const HR_MAX_BPM = 230;
 
 /** Subfolder of the root watched for activity files to import. */

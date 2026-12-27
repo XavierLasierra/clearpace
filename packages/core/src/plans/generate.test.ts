@@ -4,14 +4,7 @@ import { ALERTS } from "../tracking/alerts";
 import { addDays, daysBetween } from "../tracking/dates";
 import { SAMPLE_PLANS, type ReferencePlan } from "../testing/reference-plans";
 import { RACE_DISTANCES } from "../vault/schema";
-import {
-  GENERATOR,
-  generatePlan,
-  maxWeeklyVolume_m,
-  type PlanInput,
-  planInputIssues,
-  planShape,
-} from "./generate";
+import { generatePlan, planShape } from "./generate";
 import {
   BLOCK,
   builtInMethods,
@@ -25,6 +18,7 @@ import { checkPlan, RULES } from "./rules";
 import { trainingPaces } from "../paces/vdot";
 import { expandSteps } from "../workouts/workout";
 import { weekdayOf } from "./week-pattern";
+import { type PlanInput, GENERATOR, maxWeeklyVolume_m, planInputIssues } from "./plan-input";
 
 const base: PlanInput = {
   name: "Spring half",

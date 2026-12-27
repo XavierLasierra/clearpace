@@ -1,6 +1,7 @@
 import { strFromU8 } from "fflate";
 import { SourceError } from "../sources/source";
 import type { Http, HttpResponse } from "../sources/http";
+import { errorMessage } from "../errors";
 
 /** Garmin Connect Personal API, per Garmin's official Python client (connect-personal-api-python). */
 export const GARMIN_BASE_URL = "https://personal.connectapi.garmin.com";
@@ -149,7 +150,7 @@ export class GarminClient {
     try {
       return await this.http({ url, method, headers });
     } catch (error) {
-      throw new SourceError("network", error instanceof Error ? error.message : String(error));
+      throw new SourceError("network", errorMessage(error));
     }
   }
 }

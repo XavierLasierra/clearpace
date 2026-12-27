@@ -36,4 +36,6 @@ Follow Obsidian's [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing
 
 ## Docs
 
+`CONTRIBUTING.md` maps the folders and lists the steps for common changes. Update it when a step changes.
+
 This repo keeps only the code and lasting docs (`docs/`). Execution plans are not committed.

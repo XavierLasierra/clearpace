@@ -1,5 +1,6 @@
 import type { SessionNote, ActivityNote } from "../vault/schema";
-import { type AnyMatchPatch, type Entry, linkReader, noteLink } from "./match";
+import { type Entry, linkReader, noteLink } from "./links";
+import type { AnyMatchPatch } from "./apply-match";
 
 export interface LinkInput {
   readonly sessions: readonly Entry<SessionNote>[];

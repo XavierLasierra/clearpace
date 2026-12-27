@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { session, activity } from "../testing/fixtures";
 import type { SessionNote, ActivityNote } from "../vault/schema";
 import { linkPatches, unlinkPatches } from "./manual-link";
-import type { Entry } from "./match";
+import type { Entry } from "./links";
 
 const s = (name: string, changes: Partial<SessionNote>): Entry<SessionNote> => [
   `CP/Plans/p/${name}.md`,

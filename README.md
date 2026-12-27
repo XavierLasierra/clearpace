@@ -68,15 +68,9 @@ pnpm typecheck
 pnpm build
 ```
 
-To try it, link the build output into a test vault:
+To try it, run `pnpm dev-vault`, which makes a test vault with sample runs in `dev-vault/`. Open that folder in Obsidian and enable ClearPace under **Settings → Community plugins**.
 
-```sh
-ln -s "$PWD/packages/obsidian-plugin/dist" /path/to/vault/.obsidian/plugins/clearpace
-```
-
-Then enable ClearPace under **Settings → Community plugins**. Use a test vault, not your real notes.
-
-The layout and rules are in [AGENTS.md](AGENTS.md), and the note format is in [docs/vault-format.md](docs/vault-format.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains where things are and how to make common changes. The rules for the code are in [AGENTS.md](AGENTS.md), and the note format is in [docs/vault-format.md](docs/vault-format.md).
 
 ## Support
 

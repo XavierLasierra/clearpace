@@ -1,0 +1,52 @@
+.clearpace-week-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.clearpace-week-grid th,
+.clearpace-week-grid td {
+  padding: var(--size-2-2);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  vertical-align: top;
+  text-align: start;
+}
+
+.clearpace-week-grid thead th {
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+  color: var(--text-muted);
+}
+
+/* In a phone's drawer or a sidebar the pencil goes under the text, which needs the width. */
+@container (max-width: 479px) {
+  .clearpace-week-grid .clearpace-week__sessions li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .clearpace-week-grid .clearpace-week__name {
+    flex-basis: 100%;
+  }
+
+  .clearpace-week-grid .clearpace-icon-button {
+    align-self: flex-end;
+  }
+}
+
+/* rem, not em: the header cell's smaller font would size the column too narrow for "Wed 16". */
+.clearpace-week-grid th:first-child {
+  width: 5rem;
+}
+
+.clearpace-week-grid tbody th {
+  font-weight: var(--font-normal);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.clearpace-week-grid__today th[scope="row"] {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+  box-shadow: inset var(--size-2-1) 0 0 var(--interactive-accent);
+}

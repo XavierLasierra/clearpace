@@ -1,0 +1,184 @@
+.clearpace-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  padding: var(--size-4-4);
+}
+
+.clearpace-panel__title {
+  margin: 0;
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+}
+
+.clearpace-panel__meta {
+  margin: calc(-1 * var(--size-4-2)) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-panel__summary {
+  margin: 0;
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-panel__muted {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.clearpace-panel__error {
+  margin: 0;
+  color: var(--text-error);
+}
+
+.clearpace-panel__problems {
+  margin: 0;
+  padding-inline-start: var(--size-4-4);
+  color: var(--text-warning);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-modal__error {
+  margin: 0;
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+}
+
+.clearpace-modal__error:empty {
+  display: none;
+}
+
+.clearpace-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.clearpace-week__title {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+
+.clearpace-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--input-height);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+  height: auto;
+  color: var(--text-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.clearpace-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.clearpace-week__sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clearpace-week__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2-3) var(--size-4-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  min-height: var(--input-height);
+  padding: var(--size-2-3) var(--size-4-2);
+  /* Obsidian centres a button's content, which would push a long word out on both sides. */
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+  text-align: start;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-week__day {
+  min-width: 4.5em;
+  color: var(--text-muted);
+}
+
+.clearpace-week__name {
+  flex: 1 1 8em;
+  color: var(--text-normal);
+}
+
+.clearpace-week__km {
+  color: var(--text-muted);
+}
+
+.clearpace-status {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.clearpace-status--done {
+  color: var(--text-success);
+}
+
+.clearpace-status--partial,
+.clearpace-status--harder {
+  color: var(--text-warning);
+}
+
+.clearpace-status--skipped {
+  color: var(--text-error);
+}
+
+.clearpace-alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  padding: var(--size-4-3);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-inline-start-width: var(--size-4-1);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+}
+
+.clearpace-alert--low {
+  border-inline-start-color: var(--color-blue);
+}
+
+.clearpace-alert--medium {
+  border-inline-start-color: var(--color-orange);
+}
+
+.clearpace-alert--high {
+  border-inline-start-color: var(--color-red);
+}
+
+.clearpace-alert__title {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+
+.clearpace-alert__reasons {
+  margin: 0;
+  padding-inline-start: var(--size-4-4);
+}
+
+.clearpace-alert button {
+  align-self: flex-start;
+  min-height: var(--input-height);
+}
+
+/* Obsidian puts the calendar icon on the left but leaves no room for it on Android. */
+.is-android input.clearpace-date[type="date"] {
+  padding-inline-start: var(--size-4-8);
+}

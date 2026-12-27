@@ -23,6 +23,7 @@ import {
   type NoteIndex,
   type Skipped,
   DAYS_PER_WEEK,
+  errorMessage,
 } from "@clearpace/core";
 
 export type IndexSnapshot =
@@ -99,7 +100,7 @@ export class IndexState {
 
   failed(error: unknown): void {
     this.index = null;
-    this.set({ status: "error", message: error instanceof Error ? error.message : String(error) });
+    this.set({ status: "error", message: errorMessage(error) });
   }
 
   ready(index: NoteIndex): void {

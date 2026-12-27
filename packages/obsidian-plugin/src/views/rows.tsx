@@ -23,10 +23,10 @@ import { showDate } from "@/date-format";
 
 /** Rows shared by the Week, List and Month views. */
 
-/** Plan stripes cycle through this many colours (see styles.css). */
+/** Plan stripes cycle through this many colours (see styles/filters.css). */
 const PLAN_COLOURS = 4;
 
-export function planStripe(color: number): string {
+function planStripe(color: number): string {
   return `clearpace-stripe ${planColor(color)}`;
 }
 

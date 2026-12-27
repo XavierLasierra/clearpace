@@ -1,7 +1,7 @@
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import type ClearPacePlugin from "@/main";
 import { ReactMount } from "@/react/mount";
-import { importFolder } from "@/settings/settings";
+import { hasRace, importFolder } from "@/settings/settings";
 import { TrainingPanel } from "./TrainingPanel";
 
 export const VIEW_TYPE_TRAINING = "clearpace-training";
@@ -48,7 +48,7 @@ export class TrainingView extends ItemView {
         onKeep={(id) => void this.plugin.keepPlan(id)}
         onRecalculate={(planId) => this.plugin.recalculate(planId)}
         onNewPlan={() => this.plugin.openNewPlan()}
-        hasRace={this.plugin.settings.raceDistance !== "" && this.plugin.settings.raceTime !== ""}
+        hasRace={hasRace(this.plugin.settings)}
         onFillProfile={() => void this.plugin.profile.fillProfile()}
         onRetry={() => void this.plugin.index.rebuild()}
       />

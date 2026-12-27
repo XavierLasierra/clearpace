@@ -18,6 +18,11 @@
   color: var(--text-muted);
 }
 
+/* rem, not em: the header cell's smaller font would size the column too narrow for "Wed 16". */
+.clearpace-week-grid th:first-child {
+  width: 5rem;
+}
+
 /* In a phone's drawer or a sidebar the pencil goes under the text, which needs the width. */
 @container (max-width: 479px) {
   .clearpace-week-grid .clearpace-week__sessions li {
@@ -29,14 +34,24 @@
     flex-basis: 100%;
   }
 
+  /* Tight enough for "Unplanned" to stay whole in a sidebar at Obsidian's default width. */
+  .clearpace-week-grid .clearpace-week__row {
+    padding-inline: var(--size-2-2);
+    font-size: var(--font-ui-smaller);
+  }
+
+  .clearpace-week-grid th,
+  .clearpace-week-grid td {
+    padding-inline: var(--size-2-1);
+  }
+
+  .clearpace-week-grid th:first-child {
+    width: 3.5rem;
+  }
+
   .clearpace-week-grid .clearpace-icon-button {
     align-self: flex-end;
   }
-}
-
-/* rem, not em: the header cell's smaller font would size the column too narrow for "Wed 16". */
-.clearpace-week-grid th:first-child {
-  width: 5rem;
 }
 
 .clearpace-week-grid tbody th {

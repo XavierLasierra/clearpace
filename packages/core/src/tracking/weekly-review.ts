@@ -1,18 +1,38 @@
+import type { IntensitySplit } from "./intensity";
 import { doneTotal } from "./session-runs";
-import type { MessageKey, Translate } from "../i18n/translator";
+import type { MessageKey, Translate, Vars } from "../i18n/translator";
 import { formatKm, metres, SECONDS_PER_MINUTE } from "../units/units";
 import { wikiLink } from "../vault/paths";
 import { isStrength, type SessionNote } from "../vault/schema";
 import type { WeekAlert } from "./alerts";
-import type { CurrentWeek } from "./current-week";
+import type { CurrentWeek, WeekSession } from "./current-week";
 import { addDays } from "./dates";
 
-const STATUS: Record<SessionNote["status"], MessageKey> = {
+export type ShownStatus = SessionNote["status"] | "harder";
+
+export const STATUS_LABEL: Record<ShownStatus, MessageKey> = {
   planned: "week.status.planned",
   done: "week.status.done",
   partial: "week.status.partial",
   skipped: "week.status.skipped",
+  harder: "week.status.harder",
 };
+
+/** A finished easy session that was run too hard says so; a partial one stays partial. */
+export const shownStatus = ({ status, harder }: WeekSession): ShownStatus =>
+  status === "done" && harder ? "harder" : status;
+
+/** "Easy running 78%, planned 82%", or the half that is known; undefined without either. */
+export function splitText({ planned, done }: IntensitySplit, t: Translate): string | undefined {
+  const vars: Vars = { done: percent(done), planned: percent(planned) };
+  if (done !== undefined) {
+    return t(planned === undefined ? "intensity.done" : "intensity.split", vars);
+  }
+  return planned === undefined ? undefined : t("intensity.planned", vars);
+}
+
+const percent = (share = 0): number => Math.round(share * 100);
+
 const LAST_DAY_OFFSET = 6;
 const LEVEL: Record<NonNullable<WeekAlert["level"]>, MessageKey> = {
   low: "alert.title.low",
@@ -27,7 +47,8 @@ const LEVEL: Record<NonNullable<WeekAlert["level"]>, MessageKey> = {
 export function weeklyReviewBody(
   week: CurrentWeek,
   alert: WeekAlert | undefined,
-  t: Translate
+  t: Translate,
+  split: IntensitySplit = {}
 ): string {
   const { week: volume, sessions } = week;
   const km = (m: number) => formatKm(metres(m));
@@ -37,6 +58,7 @@ export function weeklyReviewBody(
         ? ""
         : t("rows.minutes", { minutes: Math.round(duration_s / SECONDS_PER_MINUTE) })
       : km(distance_m);
+  const easy = splitText(split, t);
   const lines = [
     t("review.intro", {
       plan: wikiLink(week.planPath, week.plan.name),
@@ -52,7 +74,7 @@ export function weeklyReviewBody(
       const { session } = s;
       const done = doneTotal(s);
       const planned = amount(session, session.target_distance_m, session.target_duration_s);
-      return `| ${session.date} | ${tableLink(s.path, session.title)} | ${planned} | ${amount(session, done?.distance_m, done?.duration_s)} | ${t(STATUS[s.status])} |`;
+      return `| ${session.date} | ${tableLink(s.path, session.title)} | ${planned} | ${amount(session, done?.distance_m, done?.duration_s)} | ${t(STATUS_LABEL[shownStatus(s)])} |`;
     }),
     "",
     t("review.totals", {
@@ -60,6 +82,7 @@ export function weeklyReviewBody(
       planned: km(volume.planned_distance_m),
       unplanned: week.unplanned,
     }),
+    ...(easy === undefined ? [] : ["", easy]),
     "",
     `## ${t("review.alerts")}`,
     "",

@@ -57,6 +57,18 @@ describe("weeklyReviewBody", () => {
     expect(body).toContain("| 10.0 km | 12.1 km | Done |");
   });
 
+  it("shows the share of easy running and an easy session run too hard", () => {
+    const [first] = week.sessions;
+    const body = weeklyReviewBody(
+      { ...week, sessions: [{ ...first!, harder: true }] },
+      undefined,
+      t,
+      { planned: 0.8, done: 0.7 }
+    );
+    expect(body).toContain("| 10.1 km | Harder than planned |");
+    expect(body).toContain("Easy running 70%, planned 80%");
+  });
+
   it("shows strength in minutes", () => {
     const strength: CurrentWeek["sessions"][number] = {
       path: "CP/Plans/hm/2026-12-16 Strength.md",

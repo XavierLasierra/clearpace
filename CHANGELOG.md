@@ -24,11 +24,12 @@ The first public version. It needs Obsidian 1.13.0 or later and works on desktop
 
 - Runs are matched to planned sessions, and you can link or unlink them by hand.
 - Week, List and Month views show what was planned and what was done.
+- See how much of each week was easy running, and which easy runs were harder than planned.
 - Alerts explain when training drifts from the plan. You choose whether to keep the plan or recalculate the remaining weeks.
 - Weekly review notes, and links to your daily notes.
 
 ### Known limits
 
 - Kilometres and English only.
-- Garmin is the only service that syncs. Files from other watches can be imported by hand.
+- Garmin is the only service that syncs, and workouts export to Garmin watches only. Runs from other watches can be imported by hand.
 - Plans are for healthy runners who already run. They do not cover trail races, ultras, or coming back from an injury.

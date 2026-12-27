@@ -8,20 +8,15 @@ import {
   isStrength,
   metres,
   type SessionNote,
+  shownStatus,
+  STATUS_LABEL,
   weekStart,
   DAYS_PER_WEEK,
 } from "@clearpace/core";
 import { moment } from "obsidian";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import type { PlanFinding } from "@/state/index-state";
-import {
-  activityAmount,
-  EntryList,
-  FindingList,
-  STATUS_LABEL,
-  stripeClass,
-  unplannedName,
-} from "./rows";
+import { activityAmount, EntryList, FindingList, stripeClass, unplannedName } from "./rows";
 import { useView } from "@/react/view-context";
 import { PeriodNav } from "./controls";
 import { showDate } from "@/date-format";
@@ -98,7 +93,7 @@ export function MonthView({ plans, entries, findings, today, month, onMonth }: M
   const label = (date: string) => {
     const items = dayEntries(date).map((e) =>
       isSession(e)
-        ? `${e.session.title}, ${t(STATUS_LABEL[e.status])}`
+        ? `${e.session.title}, ${t(STATUS_LABEL[shownStatus(e)])}`
         : `${unplannedName(e.activity, t)}, ${activityAmount(e.activity, t)}`
     );
     return t("month.day-label", {

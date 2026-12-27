@@ -4,7 +4,7 @@
 
 The training view has three tabs:
 
-- **Week** shows one week, day by day, split into morning and afternoon.
+- **Week** shows one week, day by day, split into morning and afternoon, with the share of easy running and any warnings for that week.
 - **List** shows every week of your active plans, with the distance run and planned, and any warnings.
 - **Month** is a calendar, past plans included. Tap a day to see its sessions and runs. The marks mean: ○ planned, ✓ done, ◐ partial, ✕ missed, • unplanned run, ⚑ race.
 
@@ -14,7 +14,7 @@ Select any row to open its note.
 
 ## Runs and sessions
 
-ClearPace pairs each run with the session planned for that day. A session is **done** once you cover 80% of its distance or time, and **partial** below that. A past session without a run is **skipped**. Runs within an hour of each other, such as a warm-up and a race, count together.
+ClearPace pairs each run with the session planned for that day. A session is **done** once you cover 80% of its distance or time, and **partial** below that. A past session without a run is **skipped**. An easy session run clearly too fast, or at threshold heart rate, shows as **harder than planned**; this needs a recent race or a threshold heart rate in settings. Runs within an hour of each other, such as a warm-up and a race, count together.
 
 If a pairing is wrong, open the run's note:
 
@@ -50,6 +50,6 @@ Recalculating keeps every session you ran, skipped, linked or changed. Replaced 
 
 ## Weekly review and daily notes
 
-**Create weekly review** writes a note for this week with planned against done, any alert, and room for how the week felt. Running it again opens the same note.
+**Create weekly review** writes a note for this week with planned against done, the share of easy running, any alert, and room for how the week felt. Running it again opens the same note.
 
 With the Daily notes core plugin on, new sessions and runs link to that day's note.

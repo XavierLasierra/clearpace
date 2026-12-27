@@ -40,6 +40,7 @@ export * from "./paces/vdot";
 export * from "./paces/load";
 export * from "./paces/estimate-profile";
 export * from "./tracking/dates";
+export * from "./tracking/intensity";
 export * from "./tracking/alerts";
 export * from "./plans/methods";
 export * from "./plans/generate";

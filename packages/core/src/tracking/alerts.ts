@@ -1,9 +1,9 @@
 import type { MessageKey, Vars } from "../i18n/translator";
-import type { TrainingPaces } from "../paces/vdot";
 import { HARD_SESSION_TYPES } from "../plans/methods";
 import { formatKm, metres } from "../units/units";
-import { type ActivityNote, isRun, isStrength, type SessionNote } from "../vault/schema";
+import { type ActivityNote, isRun, isStrength } from "../vault/schema";
 import { addDays, DAYS_PER_WEEK } from "./dates";
+import { harderThanPlanned, type IntensityLimits, isHardRun } from "./intensity";
 import type { Entry, MatchResult } from "./match";
 
 /**
@@ -32,13 +32,11 @@ export interface WeekAlert {
   readonly acwr?: number;
 }
 
-export interface AlertInput {
+/** Without the runner's limits, the intensity checks are skipped. */
+export interface AlertInput extends IntensityLimits {
   readonly match: MatchResult;
   /** Every activity in the vault, for the 30-day and previous-week history. */
   readonly activities: readonly Entry<ActivityNote>[];
-  /** From the runner's VDOT; without it, pace-based intensity checks are skipped. */
-  readonly paces?: TrainingPaces;
-  readonly hrThresholdBpm?: number;
   /** Local date: sessions from today on are not yet due, so they cannot fall short. */
   readonly today: string;
 }
@@ -52,10 +50,6 @@ export const ALERTS = {
   volumeMedium: 0.4,
   rampLow: 0.3,
   rampMinPreviousWeek_m: 10_000,
-  /** An easy run this much faster than the easy range's fast end counts as too hard. */
-  easyFasterShare: 0.05,
-  /** A run within this share of threshold pace (or at threshold heart rate) counts as hard. */
-  hardPaceShare: 0.03,
   missedLow: 2,
   /** Under this share of the planned distance, two weeks in a row, is medium. */
   shortfallShare: 0.5,
@@ -63,7 +57,6 @@ export const ALERTS = {
   acwrChronicDays: 28,
 } as const;
 
-const EASY_TYPES: ReadonlySet<SessionNote["type"]> = new Set(["easy", "recovery", "long"]);
 const RATIO_DIGITS = 100;
 
 /** The alert for the week starting on `weekStart` (a Monday), from the notes as they are. */
@@ -199,39 +192,13 @@ function intensity(
   sessions: MatchResult["sessions"],
   activities: readonly Entry<ActivityNote>[]
 ): AlertSignal[] {
-  const { paces, hrThresholdBpm } = input;
   const notes = new Map(input.activities);
-  const tooHard = (run: ActivityNote): boolean => {
-    const fastEnd = paces?.easy_s_per_km[1];
-    const fasterThanEasy =
-      fastEnd !== undefined &&
-      run.pace_s_per_km !== undefined &&
-      run.pace_s_per_km < fastEnd * (1 - ALERTS.easyFasterShare);
-    const aboveThreshold =
-      hrThresholdBpm !== undefined &&
-      run.hr_avg_bpm !== undefined &&
-      run.hr_avg_bpm >= hrThresholdBpm;
-    return fasterThanEasy || aboveThreshold;
-  };
-  const isHard = (run: ActivityNote): boolean => {
-    const threshold = paces?.threshold_s_per_km;
-    return (
-      (threshold !== undefined &&
-        run.pace_s_per_km !== undefined &&
-        run.pace_s_per_km <= threshold * (1 + ALERTS.hardPaceShare)) ||
-      (hrThresholdBpm !== undefined &&
-        run.hr_avg_bpm !== undefined &&
-        run.hr_avg_bpm >= hrThresholdBpm)
-    );
-  };
-
   const flagged = new Set(
     sessions.flatMap((m) => {
       const run = m.activity === undefined ? undefined : notes.get(m.activity);
       return run !== undefined &&
         m.activity !== undefined &&
-        EASY_TYPES.has(m.session.type) &&
-        tooHard(run)
+        harderThanPlanned(m.session, run, input)
         ? [m.activity]
         : [];
     })
@@ -239,7 +206,9 @@ function intensity(
   const easyTooHard = flagged.size;
   const plannedHard = sessions.filter((m) => HARD_SESSION_TYPES.has(m.session.type)).length;
   // A run already flagged as an easy run done too hard is not counted a second time.
-  const doneHard = activities.filter(([path, w]) => !flagged.has(path) && isHard(w)).length;
+  const doneHard = activities.filter(
+    ([path, w]) => !flagged.has(path) && isHardRun(w, input)
+  ).length;
 
   const result: AlertSignal[] = [];
   if (easyTooHard > 0) {

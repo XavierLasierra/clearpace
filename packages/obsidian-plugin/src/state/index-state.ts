@@ -16,6 +16,7 @@ import {
   weekAlert,
   weekStart,
   type CurrentWeek,
+  type IntensityLimits,
   currentWeek,
   type MatchInput,
   matchActivities,
@@ -117,7 +118,8 @@ export class IndexState {
       today,
     };
     const match = matchActivities(input);
-    const week = currentWeek(plans, input, match);
+    const limits = this.limits();
+    const week = currentWeek(plans, input, match, limits);
     this.set({
       status: "ready",
       plans: plans.length,
@@ -125,7 +127,7 @@ export class IndexState {
       activities: input.activities.length,
       problems: index.problems(),
       week,
-      alerts: week ? this.alerts(week.plan.id, input, match, today) : [],
+      alerts: week ? this.alerts(week.plan.id, input, match, limits, today) : [],
       findings: plans
         .filter(([, plan]) => input.planIds.has(plan.id))
         .flatMap(([, plan]) =>
@@ -135,20 +137,29 @@ export class IndexState {
           ).map((finding) => ({ ...finding, plan: plan.id }))
         ),
       calendarPlans: calendarPlans(plans, input.planIds),
-      entries: calendarEntries(input, match),
+      entries: calendarEntries(input, match, limits),
       runs: input.activities.map(([, a]) => a),
       today,
     });
+  }
+
+  /** What counts as easy and hard for this runner, from the profile in settings. */
+  private limits(): IntensityLimits {
+    const { profile, hrThresholdBpm } = this.context();
+    return {
+      ...(profile.vdot === undefined ? {} : { paces: trainingPaces(profile.vdot).value }),
+      ...(hrThresholdBpm ? { hrThresholdBpm } : {}),
+    };
   }
 
   private alerts(
     planId: string,
     input: MatchInput,
     match: ReturnType<typeof matchActivities>,
+    limits: IntensityLimits,
     today: string
   ): ShownAlert[] {
-    const { profile, hrThresholdBpm, kept } = this.context();
-    const paces = profile.vdot === undefined ? undefined : trainingPaces(profile.vdot).value;
+    const { kept } = this.context();
     const planMatch = {
       ...match,
       sessions: match.sessions.filter((m) => m.session.plan === planId),
@@ -160,8 +171,7 @@ export class IndexState {
         {
           match: planMatch,
           activities: input.activities,
-          ...(paces ? { paces } : {}),
-          ...(hrThresholdBpm ? { hrThresholdBpm } : {}),
+          ...limits,
           today,
         },
         start

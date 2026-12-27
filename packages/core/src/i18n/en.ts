@@ -37,6 +37,10 @@ export const en = {
   "week.status.done": "Done",
   "week.status.partial": "Partial",
   "week.status.skipped": "Missed",
+  "week.status.harder": "Harder than planned",
+  "intensity.split": "Easy running {done}%, planned {planned}%",
+  "intensity.done": "Easy running {done}%",
+  "intensity.planned": "Easy running planned: {planned}%",
   "pace.explain.vdot":
     "Fitness score {vdot}: oxygen cost of race speed (-4.60 + 0.182258v + 0.000104v²) divided by the share of VO2max held for {minutes} min (Daniels and Gilbert).",
   "pace.explain.prediction":

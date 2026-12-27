@@ -6,10 +6,11 @@ import {
   formatKm,
   isRun,
   isStrength,
-  type MessageKey,
   metres,
   ruleFindingMessage,
-  type SessionNote,
+  type ShownStatus,
+  shownStatus,
+  STATUS_LABEL,
   type Translate,
   type WeekSession,
   type WeekVolume,
@@ -21,13 +22,6 @@ import { IconButton } from "./IconButton";
 import { showDate } from "@/date-format";
 
 /** Rows shared by the Week, List and Month views. */
-
-export const STATUS_LABEL: Record<SessionNote["status"], MessageKey> = {
-  planned: "week.status.planned",
-  done: "week.status.done",
-  partial: "week.status.partial",
-  skipped: "week.status.skipped",
-};
 
 /** Plan stripes cycle through this many colours (see styles.css). */
 const PLAN_COLOURS = 4;
@@ -112,7 +106,8 @@ export function unplannedName(activity: ActivityNote, t: Translate): string {
 
 function SessionRow({ item, stripe, showDay = true }: SessionRowProps) {
   const { t, open, edit } = useView();
-  const { path, session, status } = item;
+  const { path, session } = item;
+  const status = shownStatus(item);
   const day = showDate(session.date, "day");
   const km = sessionAmount(item, t);
   const label = t("week.row-label", {
@@ -180,7 +175,7 @@ export function volumeText(volume: WeekVolume, t: Translate): string {
 }
 
 /** A session's status, or "run" for an unplanned run, as a word as well as a colour. */
-export function StatusChip({ status }: { status: SessionNote["status"] | "run" }) {
+export function StatusChip({ status }: { status: ShownStatus | "run" }) {
   const { t } = useView();
   return (
     <span className={`clearpace-status clearpace-status--${status}`}>

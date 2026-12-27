@@ -131,7 +131,8 @@
   color: var(--text-success);
 }
 
-.clearpace-status--partial {
+.clearpace-status--partial,
+.clearpace-status--harder {
   color: var(--text-warning);
 }
 

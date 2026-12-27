@@ -114,6 +114,7 @@ export class ConnectModal extends Modal {
         .setDesc(t("connect.from-desc", { date: showDate(oldest, "dayMonthYear") }))
         .addText((text) => {
           text.inputEl.type = "date";
+          text.inputEl.addClass("clearpace-date");
           text.inputEl.min = oldest;
           text.inputEl.max = today;
           text.inputEl.setAttribute("aria-label", t("connect.from"));

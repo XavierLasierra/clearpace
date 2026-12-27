@@ -61,6 +61,7 @@ export class SessionEditModal extends Modal {
     if (!isRace) {
       new Setting(contentEl).setName(t("session-edit.date")).addText((text) => {
         text.inputEl.type = "date";
+        text.inputEl.addClass("clearpace-date");
         text.inputEl.setAttribute("aria-label", t("session-edit.date"));
         text.setValue(this.date).onChange((value) => (this.date = value));
       });

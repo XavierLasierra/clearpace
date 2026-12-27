@@ -173,6 +173,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
           <input
             id={field("race-date")}
             type="date"
+            className="clearpace-date"
             value={raceDate}
             onChange={(e) => setRaceDate(e.target.value)}
           />
@@ -180,6 +181,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
           <input
             id={field("start-date")}
             type="date"
+            className="clearpace-date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />

@@ -64,7 +64,7 @@ ${DISCLAIMER_LINK}
 
 **What it is.** Most running is easy, and the quality sessions are clearly hard: intervals and short repetitions. Little time is spent in between, at threshold. Descriptions of elite endurance athletes put roughly 80% of sessions at easy intensity (Seiler, 2010).
 
-**How ClearPace uses it.** Base weeks have short repetitions, build weeks intervals and repetitions, and race-specific weeks intervals plus repetitions. Marathon plans swap the repetitions in race-specific weeks for a marathon-pace run, because marathon pace is the race itself. ClearPace chooses the session types; it does not measure or enforce an 80/20 split of your time.
+**How ClearPace uses it.** Base weeks have short repetitions, build weeks intervals and repetitions, and race-specific weeks intervals plus repetitions. Marathon plans swap the repetitions in race-specific weeks for a marathon-pace run, because marathon pace is the race itself; with one hard day a week, that run is the hard session. ClearPace chooses the session types; it does not measure or enforce an 80/20 split of your time.
 
 **What the evidence says, and the limits.** A 9-week trial in well-trained endurance athletes found larger gains with polarized training than with threshold, high-intensity or high-volume training (Stöggl and Sperlich, 2014). A 2024 meta-analysis of 17 studies found polarized training improved VO2peak more than other distributions, mostly in programmes under 12 weeks and in higher-level athletes, with no advantage in time trials or other performance measures (Oliveira et al., 2024). Most studies are short and use trained athletes rather than recreational runners.
 
@@ -131,7 +131,7 @@ ${DISCLAIMER_LINK}
 
 **When to do them.** You choose the days; only the long-run day is ruled out. On a day that also has a run, ClearPace puts strength in the afternoon.
 
-- Best: the afternoon of a hard-run day. Run first, lift at least 3 hours later, so hard days stay hard and easy days stay easy.
+- Best: the afternoon of a hard-run day. Run first, lift at least 3 hours later (6 is better), so hard days stay hard and easy days stay easy.
 - Otherwise a rest day, then the afternoon of an easy day. Avoid the day before the long run or a hard session.
 - While building: 40 minutes each. In the race-specific weeks: one of 40 minutes and, with two a week, one light one of 25. In the taper: one light session of 20 minutes, early in the week. Race week: none.
 

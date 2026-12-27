@@ -185,6 +185,24 @@ describe("generatePlan", () => {
     );
   });
 
+  it("trains marathon pace before the taper with one hard day a week", () => {
+    for (const intensity of ["polarized", "pyramidal"]) {
+      const { weeks } = generatePlan({
+        ...base,
+        raceDistance: "marathon",
+        raceDate: "2027-06-06",
+        startDate: "2027-02-01",
+        hardPerWeek: 1,
+        intensity,
+      });
+      const specific = weeks.filter((w) => w.phase === "specific");
+      expect(specific.length).toBeGreaterThan(0);
+      for (const week of specific) {
+        expect(week.sessions.map((s) => s.type)).toContain("tempo");
+      }
+    }
+  });
+
   it("explains every session with paces filled in", () => {
     const t = createTranslator();
     for (const s of generatePlan(base).weeks.flatMap((w) => w.sessions)) {

@@ -166,6 +166,19 @@ describe("weekAlert", () => {
     expect(a.signals.map((x) => x.kind)).not.toContain("extra");
   });
 
+  it("is quiet about runs from before the plan, however hard or long", () => {
+    const paces = trainingPaces(50).value;
+    const before = [
+      w("2026-12-01", 10),
+      w("2026-12-08", 10),
+      w("2026-12-15", 25, { pace_s_per_km: 250 }),
+    ];
+    expect(alert([s("2026-12-21")], before, { paces }).signals).toEqual([]);
+    // The plan starts midweek: only the run after its first session is compared with it.
+    const midweek = alert([s("2026-12-17")], [...before, w("2026-12-17", 10)], { paces });
+    expect(kinds(midweek)).toEqual([["ramp", "low"]]);
+  });
+
   it("uses threshold heart rate when there are no paces", () => {
     const a = alert(
       [s("2026-12-15")],

@@ -69,7 +69,7 @@ export async function writeGeneratedPlan(
   );
   const methods = methodLinks(plan.method);
   const body = [
-    t("plan.body.intro", { method: plan.method }),
+    t("plan.body.intro"),
     "",
     ...overview,
     "",

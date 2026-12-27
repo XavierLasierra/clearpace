@@ -2,12 +2,28 @@
 
 Thanks for your interest in ClearPace.
 
+## Set up
+
+You need Node 22.13 or later and pnpm 11 (`corepack enable`).
+
+```sh
+pnpm install
+pnpm dev-vault   # builds the plugin and makes a test vault in dev-vault/
+```
+
+Open `dev-vault/` in Obsidian as a vault and trust the plugin. It has sample runs and a `README.md` with manual tests. Run `pnpm dev-vault` again to update the plugin there; your notes stay. Add `--reset` to start over, or `--out <dir>` to use another folder, such as one that syncs to your phone.
+
+`pnpm dev` rebuilds `packages/obsidian-plugin/dist` as you edit.
+
+## Rules
+
 - **Licence.** ClearPace is AGPL-3.0. By opening a pull request you agree that your contribution is licensed under AGPL-3.0. There is no contributor licence agreement.
 - **Before larger changes,** open an issue so we can agree on the approach.
 - **Checks.** `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` must pass. CI runs them on every pull request.
+- **Code.** [AGENTS.md](AGENTS.md) has the rules for the plugin and the note format.
 - **Commits.** Use the `type(scope): subject` form, for example `feat(core): add fitness score paces`.
 - **Training science.** Rules and thresholds that affect generated plans need a cited source.
-- **Privacy.** No telemetry and no analytics. Any network request must be opt-in and listed in the README's "Network use" section.
+- **Privacy.** No telemetry and no analytics. Any network request must be opt-in and listed in the README's "Privacy and network use" section.
 
 ## Where things are
 
@@ -36,11 +52,3 @@ In the plugin, a `*-service.ts` file does the work behind a command, `views/` ha
 - **A training method.** Add it to `builtInMethods()` in `plans/methods.ts` and write its note, with sources, in `plans/method-notes.ts`. An intensity model also needs its id and labels in the plugin's `settings/settings.ts`.
 - **A safety rule or alert.** Change `plans/rules.ts` or `tracking/alerts.ts` together with `docs/plan-rules.md` and the tests.
 - **A note field.** Change `vault/schema.ts` and `docs/vault-format.md`. A breaking change also needs a new `SCHEMA_VERSION` and a migration; [AGENTS.md](AGENTS.md) says which changes are breaking.
-
-## Test vault
-
-Run `pnpm dev-vault` to build the plugin and create or refresh a throwaway Obsidian vault at `dev-vault/` with daily notes, sample FIT files in `ClearPace/Import/`, and a `README.md` checklist of manual tests.
-
-- `pnpm dev-vault` refreshes only the built plugin files when the vault already exists, leaving your notes intact.
-- `pnpm dev-vault --reset` deletes and recreates the vault (refuses if `.clearpace-dev-vault` is missing, so it cannot wipe a real vault).
-- `pnpm dev-vault --out <dir>` targets a different folder, such as an iCloud-synced Obsidian vault folder for testing on a phone.

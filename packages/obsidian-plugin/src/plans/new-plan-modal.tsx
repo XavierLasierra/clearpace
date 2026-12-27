@@ -3,7 +3,7 @@ import type { App } from "obsidian";
 import type { ReactNode } from "react";
 import type ClearPacePlugin from "@/main";
 import { ReactModal } from "@/react/mount";
-import { type NewPlanDefaults, NewPlanForm } from "./NewPlanForm";
+import { type NewPlanDefaults, NewPlanForm, type RecentRace } from "./NewPlanForm";
 
 /** Hosts the React "New plan" form. */
 export class NewPlanModal extends ReactModal {
@@ -11,7 +11,7 @@ export class NewPlanModal extends ReactModal {
     app: App,
     private readonly plugin: ClearPacePlugin,
     private readonly defaults: NewPlanDefaults,
-    private readonly create: (plan: GeneratedPlan) => Promise<string | undefined>
+    private readonly create: (plan: GeneratedPlan, race: RecentRace) => Promise<string | undefined>
   ) {
     super(app);
   }
@@ -27,8 +27,8 @@ export class NewPlanModal extends ReactModal {
       <NewPlanForm
         defaults={this.defaults}
         t={this.plugin.t}
-        onCreate={async (plan) => {
-          const error = await this.create(plan);
+        onCreate={async (plan, race) => {
+          const error = await this.create(plan, race);
           if (error === undefined) this.close();
           return error;
         }}

@@ -38,11 +38,18 @@ export interface NewPlanDefaults {
   readonly recentTime: string;
 }
 
+/** The race the plan's paces come from. */
+export interface RecentRace {
+  readonly distance: RaceDistance;
+  /** As typed, in a form parseDuration reads. */
+  readonly time: string;
+}
+
 interface NewPlanFormProps {
   defaults: NewPlanDefaults;
   t: Translate;
   /** Writes the plan; resolves to an error message to show, or undefined when done. */
-  onCreate: (plan: GeneratedPlan) => Promise<string | undefined>;
+  onCreate: (plan: GeneratedPlan, race: RecentRace) => Promise<string | undefined>;
 }
 
 /** The "New plan" form: the generator's inputs, what is missing, and a preview. */
@@ -103,7 +110,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
     if (!plan || busy) return;
     setBusy(true);
     setError(undefined);
-    const message = await onCreate(plan);
+    const message = await onCreate(plan, { distance: recentDistance, time: recentTime });
     // On success the modal closes and this form unmounts; only an error needs state.
     if (message !== undefined) {
       setError(message);

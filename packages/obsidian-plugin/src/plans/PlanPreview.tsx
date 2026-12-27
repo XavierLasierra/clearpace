@@ -77,7 +77,7 @@ export function PlanPreview({ plan, t }: { plan: GeneratedPlan; t: Translate }) 
               <th scope="col">{t("plan-new.col.week")}</th>
               <th scope="col">{t("plan-new.col.phase")}</th>
               <th scope="col">{t("plan-new.col.distance")}</th>
-              <th scope="col">{t("plan-new.col.quality")}</th>
+              <th scope="col">{t("plan-new.col.hard")}</th>
               {strength && <th scope="col">{t("plan-new.col.strength")}</th>}
             </tr>
           </thead>

@@ -1,7 +1,7 @@
 import { estimateProfile, fillMissingLoads, type NoteIndex } from "@clearpace/core";
 import { localToday } from "@/local-date";
 import type ClearPacePlugin from "@/main";
-import { emptyFieldEstimates, profileFrom } from "./settings";
+import { emptyFieldEstimates, hasRace, profileFrom } from "./settings";
 
 /** Fills in the runner profile from the runs, and the runs' training load from the profile. */
 export class ProfileService {
@@ -23,10 +23,10 @@ export class ProfileService {
       return;
     }
     await plugin.updateSettings(changes);
-    const { raceDistance, raceTime } = plugin.settings;
-    const hasRace = raceDistance !== "" && raceTime !== "";
     plugin.notify(
-      plugin.t(hasRace ? "settings.profile.fill.done" : "settings.profile.fill.no-race")
+      plugin.t(
+        hasRace(plugin.settings) ? "settings.profile.fill.done" : "settings.profile.fill.no-race"
+      )
     );
   }
 

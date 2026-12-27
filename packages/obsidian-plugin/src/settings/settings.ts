@@ -133,18 +133,21 @@ export function readSettings(data: unknown): ClearPaceSettings {
 export const importFolder = (settings: ClearPaceSettings): string =>
   joinPath(settings.root, IMPORT_FOLDER);
 
+/** True once the profile has the recent race that sets training paces. */
+export const hasRace = ({ raceDistance, raceTime }: ClearPaceSettings): boolean =>
+  raceDistance !== "" && raceTime !== "";
+
 /** The estimates for profile fields left empty; a race is one value, so it fills in whole. */
 export function emptyFieldEstimates(
   settings: ClearPaceSettings,
   { hr_max_bpm, hr_threshold_bpm, race }: ProfileEstimate
 ): Partial<ClearPaceSettings> {
-  const hasRace = settings.raceDistance !== "" && settings.raceTime !== "";
   return {
     ...(settings.hrMaxBpm === 0 && hr_max_bpm !== undefined ? { hrMaxBpm: hr_max_bpm } : {}),
     ...(settings.hrThresholdBpm === 0 && hr_threshold_bpm !== undefined
       ? { hrThresholdBpm: hr_threshold_bpm }
       : {}),
-    ...(race && !hasRace
+    ...(race && !hasRace(settings)
       ? {
           raceDistance: race.distance,
           raceTime: formatDuration(seconds(race.time_s)),

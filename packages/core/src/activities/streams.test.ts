@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeFit, MANUFACTURER, SPORT } from "../testing/fit-fixture";
-import { garminRun } from "../testing/fit-fixture";
+import { encodeFit, garminRun, MANUFACTURER, SPORT } from "../testing/fit-fixture";
 import { parseFitDetail } from "./fit";
 import { activityStreams, type FitRecord, STREAM_POINTS } from "./streams";
 

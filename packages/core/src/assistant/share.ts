@@ -3,8 +3,12 @@ import type { RunnerProfile } from "../paces/load";
 import { trainingPaces } from "../paces/vdot";
 import { ruleFindingMessage } from "../plans/rule-messages";
 import type { RuleFinding } from "../plans/rules";
-import type { CalendarEntry, CalendarWeek, SessionEntry } from "../tracking/calendar";
-import { isSession } from "../tracking/calendar";
+import {
+  type CalendarEntry,
+  type CalendarWeek,
+  isSession,
+  type SessionEntry,
+} from "../tracking/calendar";
 import { doneTotal } from "../tracking/session-runs";
 import { shownStatus } from "../tracking/session-status";
 import type { ShownAlert } from "../tracking/training-state";

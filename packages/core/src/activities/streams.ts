@@ -1,3 +1,4 @@
+import { mean } from "../numbers";
 import { METRES_PER_KM } from "../units/units";
 
 /** A watch's per-second record, as fit-file-parser lists it (degrees, metres, m/s). */
@@ -225,6 +226,3 @@ function midpoint(values: readonly number[]): number {
   }
   return (low + high) / 2;
 }
-
-const mean = (values: readonly number[]): number =>
-  values.reduce((sum, v) => sum + v, 0) / values.length;

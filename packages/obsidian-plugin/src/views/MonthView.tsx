@@ -7,6 +7,7 @@ import {
   isSession,
   isStrength,
   metres,
+  type PlanFinding,
   type SessionNote,
   shownStatus,
   STATUS_LABEL,
@@ -15,7 +16,6 @@ import {
 } from "@clearpace/core";
 import { moment } from "obsidian";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
-import type { PlanFinding } from "@clearpace/core";
 import { activityAmount, EntryList, FindingList, stripeClass, unplannedName } from "./rows";
 import { useView } from "@/react/view-context";
 import { PeriodNav } from "./controls";

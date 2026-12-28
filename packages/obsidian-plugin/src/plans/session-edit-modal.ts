@@ -1,4 +1,5 @@
 import {
+  editableParts,
   formatPaceRange,
   isIsoDate,
   isPaceRangeText,
@@ -56,9 +57,8 @@ export class SessionEditModal extends Modal {
     this.setTitle(t("session-edit.title"));
     contentEl.createEl("p", { text: this.session.title, cls: "clearpace-panel__summary" });
 
-    // The goal race stays on the plan's race date: no moving, swapping or skipping it.
-    const isRace = this.session.type === "race";
-    if (!isRace) {
+    const editable = editableParts(this.session);
+    if (editable.schedule) {
       new Setting(contentEl).setName(t("session-edit.date")).addText((text) => {
         text.inputEl.type = "date";
         text.inputEl.addClass("clearpace-date");
@@ -74,8 +74,7 @@ export class SessionEditModal extends Modal {
         });
       }
     }
-    // Strength is measured in time: distance and pace do not apply.
-    if (this.session.type !== "strength") {
+    if (editable.running) {
       const { steps } = this.session;
       new Setting(contentEl)
         .setName(t("session.workout"))
@@ -93,8 +92,7 @@ export class SessionEditModal extends Modal {
             })
         );
     }
-    // With steps, the steps set the distance: one place to change it.
-    if (this.session.type !== "strength" && !this.session.steps) {
+    if (editable.distance) {
       new Setting(contentEl)
         .setName(t("session-edit.distance"))
         .setDesc(t("session-edit.distance-desc"))
@@ -104,7 +102,7 @@ export class SessionEditModal extends Modal {
           text.setValue(this.distance).onChange((value) => (this.distance = value.trim()));
         });
     }
-    if (this.session.type !== "strength") {
+    if (editable.running) {
       new Setting(contentEl)
         .setName(t("session-edit.pace"))
         .setDesc(t("session-edit.pace-desc"))
@@ -125,7 +123,7 @@ export class SessionEditModal extends Modal {
         .setValue(this.slot)
         .onChange((value) => (this.slot = value as SessionSlot | ""));
     });
-    if (!isRace) {
+    if (editable.schedule) {
       new Setting(contentEl).setName(t("session-edit.skip")).addToggle((toggle) => {
         toggle.toggleEl.setAttribute("aria-label", t("session-edit.skip"));
         toggle.setValue(this.skipped).onChange((value) => (this.skipped = value));

@@ -16,7 +16,7 @@ import {
   type WeekVolume,
   SECONDS_PER_MINUTE,
 } from "@clearpace/core";
-import type { PlanFinding } from "@/state/index-state";
+import type { PlanFinding } from "@clearpace/core";
 import { useView } from "@/react/view-context";
 import { IconButton } from "./IconButton";
 import { showDate } from "@/date-format";

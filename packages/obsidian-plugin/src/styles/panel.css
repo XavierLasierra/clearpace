@@ -136,7 +136,7 @@
   color: var(--text-warning);
 }
 
-.clearpace-status--skipped {
+.clearpace-status--missed {
   color: var(--text-error);
 }
 

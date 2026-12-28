@@ -1,3 +1,4 @@
+import { shownStatus, type ShownStatus } from "../tracking/session-status";
 import { sessionPaceRange } from "../activities/activity-card";
 import type { MessageKey, Translate } from "../i18n/translator";
 import { formatPaceRange, type PaceRange } from "../units/pace-range";
@@ -62,7 +63,7 @@ export interface SessionCard {
   readonly type: MessageKey;
   readonly date: string;
   readonly slot?: SessionSlot;
-  readonly status: SessionNote["status"];
+  readonly status: ShownStatus;
   /** "8.0 km" or "45:00". */
   readonly target?: string;
   /** "4:10–4:20 /km" */
@@ -101,7 +102,7 @@ export function sessionCard(
     type: `session-type.${session.type}`,
     date: session.date,
     ...(session.slot ? { slot: session.slot } : {}),
-    status: session.status,
+    status: shownStatus({ status: session.status, session }),
     ...(target ? { target } : {}),
     ...(range ? { pace: formatPaceRange(range) } : {}),
     ...(session.steps ? { workout: workoutView(session.steps, range, t) } : {}),

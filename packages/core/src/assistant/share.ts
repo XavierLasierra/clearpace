@@ -6,6 +6,7 @@ import type { RuleFinding } from "../plans/rules";
 import type { CalendarEntry, CalendarWeek, SessionEntry } from "../tracking/calendar";
 import { isSession } from "../tracking/calendar";
 import { doneTotal } from "../tracking/session-runs";
+import { shownStatus } from "../tracking/session-status";
 import type { ShownAlert } from "../tracking/training-state";
 import { formatPaceRange, type PaceRange } from "../units/pace-range";
 import {
@@ -115,7 +116,7 @@ export class ShareFilter {
     const done = doneTotal(entry);
     return {
       ...session,
-      status: entry.status,
+      status: shownStatus({ status: entry.status, session: entry.session }),
       ...(done
         ? {
             done: {

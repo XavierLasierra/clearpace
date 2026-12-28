@@ -36,8 +36,8 @@ export function safeFileName(text: string): string {
   const name = text
     .replace(/[\\/:*?"<>|#^[\]]/g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .replace(/^\.+/, "");
+    .replace(/^[. ]+/, "")
+    .trim();
   return name === "" ? UNTITLED : name;
 }
 

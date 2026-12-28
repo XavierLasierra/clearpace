@@ -151,6 +151,8 @@ export class AiAppsService {
   private async applied(change: AppliedChange): Promise<void> {
     const { plugin } = this;
     const { t } = plugin;
+    // Now, so a later edit by hand is not mistaken for a write Obsidian has yet to read.
+    await this.store.settle(await plugin.readyIndex());
     switch (change.kind) {
       case "sessions":
         plugin.notify(t("ai.applied.sessions", { count: change.count }), "long");

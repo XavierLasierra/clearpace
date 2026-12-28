@@ -159,6 +159,7 @@ function checkLimits(edit: SessionEdit, session: SessionNote, other?: SessionNot
     if (edit.date !== undefined) refuse("give a date or a swap, not both.");
     if (other.plan !== session.plan) refuse("sessions swap within one plan.");
     if (!editableParts(other).schedule) refuse("the goal race cannot swap.");
+    if (other.date === session.date) refuse("both sessions are on the same day already.");
   }
   if (edit.date !== undefined && !isIsoDate(edit.date)) refuse("the date is not a real date.");
   if (!parts.running && [edit.distance_km, edit.pace, edit.steps].some((v) => v !== undefined)) {
@@ -181,11 +182,16 @@ function changesFor(edit: SessionEdit, session: SessionNote): SessionChanges {
     ...(distance_m === undefined || distance_m === session.target_distance_m
       ? {}
       : { target_distance_m: distance_m }),
-    ...(pace === undefined ? {} : { pace_s_per_km: pace }),
+    ...(pace === undefined || samePace(pace, session) ? {} : { pace_s_per_km: pace }),
     ...(slot === undefined || slot === (session.slot ?? null) ? {} : { slot }),
     ...(steps === undefined ? {} : { steps }),
     ...(skip === undefined || skip === isSkipped ? {} : { status: skip ? "skipped" : "planned" }),
   };
+}
+
+function samePace(pace: readonly [number, number] | null, session: SessionNote): boolean {
+  const { target_pace_min_s_per_km: fast, target_pace_max_s_per_km: slow } = session;
+  return pace === null ? fast === undefined : pace[0] === fast && pace[1] === slow;
 }
 
 /** Safety-rule findings the plans would have and do not have now. */

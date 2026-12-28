@@ -5,6 +5,7 @@ import { generatePlan } from "../plans/generate";
 import { writeGeneratedPlan } from "../plans/write-plan";
 import { activity } from "../testing/fixtures";
 import { MemoryStore } from "../testing/memory-store";
+import { formatDuration, seconds } from "../units/units";
 import { NoteIndex } from "../vault/note-index";
 import type { SessionNote } from "../vault/schema";
 import type { AppliedChange } from "./context";
@@ -175,6 +176,20 @@ describe("what AI apps can read", () => {
     expect(output).toContain("This tool is not available.");
   });
 
+  it("finds a plan's sessions in any range, however wide", async () => {
+    const { ok, refusal, sessions } = await setup();
+    const count = async (range: Json) => {
+      const { weeks } = await ok("get_plan", { plan: PLAN, ...range });
+      return (weeks as { sessions: unknown[] }[]).flatMap((week) => week.sessions).length;
+    };
+    expect(await count({})).toBe(sessions().length);
+    expect(await count({ from: "2001-01-01", to: "2099-12-31" })).toBe(sessions().length);
+    expect(await count({ from: "2099-01-01" })).toBe(0);
+    expect(
+      await refusal("get_plan", { plan: PLAN, from: "2027-03-02", to: "2027-03-01" })
+    ).toContain("before the first");
+  });
+
   it("pages runs, newest first", async () => {
     const { store, index, ok } = await setup();
     for (const day of ["10", "11", "12"]) {
@@ -323,6 +338,13 @@ describe("changing sessions", () => {
     expect(await refuse({ session: stepped, distance_km: 5 })).toContain("steps");
     expect(await refuse({ session: id("easy"), date: "2027-02-30" })).toContain("YYYY-MM-DD");
     expect(await refuse({ session: id("easy") })).toContain("Nothing changes");
+    const { note } = upcoming((s) => s.type === "easy" && s.target_pace_min_s_per_km !== undefined);
+    const [fast, slow] = [note.target_pace_min_s_per_km, note.target_pace_max_s_per_km].map((s) =>
+      formatDuration(seconds(s ?? 0))
+    );
+    expect(await refuse({ session: id("easy"), pace: `${fast}-${slow}` })).toContain(
+      "Nothing changes"
+    );
     expect(await refuse({ session: "../../Private/diary", skip: true })).toContain("no session");
   });
 

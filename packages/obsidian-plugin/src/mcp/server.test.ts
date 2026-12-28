@@ -125,6 +125,15 @@ describe("the MCP server", () => {
     });
   });
 
+  it("answers requests it cannot serve without telling the runner", async () => {
+    const { port, state } = await start();
+    expect((await send(port, { method: "GET" })).status).toBe(405);
+    expect((await send(port, { body: "garbage" })).status).toBe(400);
+    const wrongType = { body: "{}", headers: { "Content-Type": "text/plain" } };
+    expect((await send(port, wrongType)).status).toBe(415);
+    expect(state.errors).toEqual([]);
+  });
+
   it("refuses a missing or wrong token, and the old one after a change", async () => {
     const { port, state } = await start();
     const body = message("tools/list");

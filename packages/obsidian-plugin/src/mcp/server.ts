@@ -37,8 +37,9 @@ export async function startServer(
   { createServer }: Pick<typeof Http, "createServer">,
   options: McpServerOptions
 ): Promise<RunningServer> {
+  // The SDK's own errors are requests it refused: the AI app gets the reason, so the runner is
+  // not told. A tool that fails reports through the assistant.
   const handler = createMcpHandler(() => protocolServer(options), {
-    onerror: options.failed,
     maxRequestBodySize: MAX_BODY_BYTES,
   });
   const server = createServer({ requestTimeout: REQUEST_TIMEOUT_MS }, (req, res) => {

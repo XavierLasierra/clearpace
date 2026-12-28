@@ -27,7 +27,7 @@ What you copy holds a token that lets an app use ClearPace. Treat it like a pass
 
 If the file already lists other servers, add only the `clearpace` part to it.
 
-Claude Code has been tested. The other setups follow each app's documentation from December 2026 and have not been tested yet. If one does not work, please [open an issue](https://github.com/XavierLasierra/clearpace/issues).
+Claude Code has been tested with real conversations. Gemini CLI connects, and Codex and Copilot accept the setup, but no conversation has been tried in them. The other setups follow each app's documentation from December 2026 and have not been tested yet. If one does not work, please [open an issue](https://github.com/XavierLasierra/clearpace/issues).
 
 The websites claude.ai and chatgpt.com, and their phone apps, cannot reach ClearPace, because it only answers apps on your own computer.
 
@@ -54,7 +54,7 @@ The app works with the same plans, methods and [safety rules](plan-rules.md) as 
 
 An app cannot write in one step. It first asks ClearPace for a preview, which lists each session before and after and any safety rule the change would break. A second step writes that preview. ClearPace tells the app to show you the preview and wait for your answer in between.
 
-**That last part depends on the app.** ClearPace cannot check that it asked you. Keep your AI app's own approval turned on for `apply_change`, the only tool that writes. A preview works once, for 10 minutes, and only if the sessions have not changed since.
+**That last part depends on the app.** ClearPace cannot check that it asked you, and in our tests an AI app sometimes went ahead without waiting. Keep your AI app's own approval turned on for `apply_change`, the only tool that writes. A preview works once, for 10 minutes, and only if the sessions have not changed since.
 
 ClearPace shows a notice in Obsidian after every change. Notes that a recalculation replaces go to the trash, as usual.
 
@@ -67,6 +67,8 @@ To let apps read but never write, turn off **Let AI change plans**.
 | Plans, sessions, workout steps, training paces and fitness score                              | **Connect AI apps**      |
 | Completed runs: date and time, distance, pace, laps, and the alerts worked out from them      | **Share completed runs** |
 | Heart rate: averages, maximums, targets, your resting and threshold values, and training load | **Share heart rate**     |
+
+With completed runs off, a recalculation still starts from your recent weekly distance, so the new plan gives an idea of it.
 
 Never shared: routes and GPS, original FIT and GPX files, the text of your notes, and any note that is not ClearPace's.
 

@@ -5,7 +5,13 @@ import obsidianmd from "eslint-plugin-obsidianmd";
 const NODE_BUILTINS = ["node:*", "fs", "fs/*", "path", "os", "crypto", "child_process", "electron"];
 
 export default defineConfig([
-  globalIgnores(["**/node_modules", "**/dist", "**/main.js", "**/esbuild.config.mjs"]),
+  globalIgnores([
+    "**/node_modules",
+    "**/dist",
+    "**/main.js",
+    "**/esbuild.config.mjs",
+    "**/vitest.config.mjs",
+  ]),
   ...obsidianmd.configs.recommended,
   {
     languageOptions: {

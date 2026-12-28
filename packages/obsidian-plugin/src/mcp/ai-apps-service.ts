@@ -40,7 +40,7 @@ export class AiAppsService {
   }
 
   get available(): boolean {
-    return Platform.isDesktopApp;
+    return Platform.isDesktop && Platform.isDesktopApp;
   }
 
   get enabled(): boolean {
@@ -97,7 +97,7 @@ export class AiAppsService {
   }
 
   private async open(): Promise<void> {
-    if (!Platform.isDesktopApp) return;
+    if (!Platform.isDesktop || !Platform.isDesktopApp) return;
     const { plugin } = this;
     const port = plugin.settings.aiPort;
     try {

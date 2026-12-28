@@ -586,7 +586,7 @@ export const en = {
   "ai.app.other": "Other",
   "ai.where.terminal": "Paste it into a terminal and press Enter.",
   "ai.where.claude-desktop":
-    "Copies your token. Download clearpace.mcpb from the ClearPace release on GitHub, drag it onto Claude Desktop, and enter the token and this address: {url}",
+    "Copies your token. Download clearpace.mcpb from the ClearPace release on GitHub, drag it onto Claude Desktop, and enter the token and this address, then turn the extension on: {url}",
   "ai.where.codex":
     "Add it to the file .codex/config.toml in your home folder, then restart the app.",
   "ai.where.antigravity": "Add it to the file .gemini/config/mcp_config.json in your home folder.",

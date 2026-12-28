@@ -27,7 +27,7 @@ What you copy holds a token that lets an app use ClearPace. Treat it like a pass
 
 If the file already lists other servers, add only the `clearpace` part to it.
 
-Claude Code and Antigravity have been tested with real conversations. Gemini CLI connects, and Codex and Copilot accept the setup, but no conversation has been tried in them. The other setups follow each app's documentation from December 2026 and have not been tested yet. If one does not work, please [open an issue](https://github.com/XavierLasierra/clearpace/issues).
+Claude Code, Claude Desktop and Antigravity have been tested with real conversations. Gemini CLI connects, and Codex and Copilot accept the setup, but no conversation has been tried in them. The other setups follow each app's documentation from December 2026 and have not been tested yet. If one does not work, please [open an issue](https://github.com/XavierLasierra/clearpace/issues).
 
 The websites claude.ai and chatgpt.com, and their phone apps, cannot reach ClearPace, because it only answers apps on your own computer.
 
@@ -36,6 +36,7 @@ The websites claude.ai and chatgpt.com, and their phone apps, cannot reach Clear
 1. Download `clearpace.mcpb` from the [latest release](https://github.com/XavierLasierra/clearpace/releases).
 2. Drag it onto the Claude Desktop window and install it.
 3. Paste the token you copied. Leave the address as it is, unless you changed the port in ClearPace.
+4. Turn the extension on with its switch. Claude Desktop leaves it off after you enter the token.
 
 Open Obsidian before Claude Desktop. If Claude Desktop started first, restart it.
 

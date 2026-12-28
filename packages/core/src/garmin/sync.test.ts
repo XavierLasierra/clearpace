@@ -19,6 +19,7 @@ function context(): ImportContext {
     index: new NoteIndex(store, "CP"),
     t: createTranslator(),
     keepOriginal: false,
+    offsetAt: () => 0,
   };
 }
 
@@ -88,6 +89,15 @@ describe("syncGarmin", () => {
     });
     fake.listActivities.mockRejectedValueOnce(limited);
     await expect(syncGarmin(fake.client, context(), from, NOW)).rejects.toBe(limited);
+  });
+
+  it("ends on the runner's own date, ahead of UTC", async () => {
+    const fake = fakeClient([[]]);
+    const sydney = { ...context(), offsetAt: () => 11 * 60 };
+    const lateUtc = Date.parse("2026-12-15T20:00:00Z");
+    const result = await syncGarmin(fake.client, sydney, {}, lateUtc);
+    expect(fake.listActivities.mock.calls[0]?.[0]).toMatchObject({ endDate: "2026-12-16" });
+    expect(result.syncedThrough).toBe("2026-12-16");
   });
 
   it("recognises Garmin's run and strength types", () => {

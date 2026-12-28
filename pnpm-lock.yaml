@@ -33,6 +33,15 @@ importers:
         specifier: ^8.75.0
         version: 8.75.0(eslint@9.39.5)(typescript@5.9.3)
 
+  packages/claude-desktop:
+    devDependencies:
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2))
+
   packages/core:
     dependencies:
       fflate:

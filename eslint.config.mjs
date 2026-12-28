@@ -10,7 +10,14 @@ export default defineConfig([
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ["eslint.config.mjs", "scripts/dev-vault.mjs"] },
+        projectService: {
+          allowDefaultProject: [
+            "eslint.config.mjs",
+            "scripts/dev-vault.mjs",
+            "packages/claude-desktop/*.mjs",
+            "packages/claude-desktop/src/*.mjs",
+          ],
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -19,10 +26,15 @@ export default defineConfig([
     },
   },
   {
-    files: ["scripts/*.mjs"],
+    files: ["scripts/*.mjs", "packages/claude-desktop/**/*.mjs"],
     languageOptions: {
       globals: globals.node,
     },
+  },
+  {
+    // Runs in Claude Desktop, not in Obsidian.
+    files: ["packages/claude-desktop/**/*.mjs"],
+    rules: { "obsidianmd/no-nodejs-modules": "off", "no-restricted-globals": "off" },
   },
   {
     // Node's types are there for src/mcp and tests, but the plugin also runs on mobile.

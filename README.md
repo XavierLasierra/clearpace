@@ -37,6 +37,7 @@ Add your runs from files or [Garmin](docs/garmin.md), and ClearPace matches them
 - [Getting started](docs/getting-started.md)
 - [Garmin](docs/garmin.md): get your runs, and put workouts on your watch
 - [Everyday use](docs/everyday-use.md): follow, change and review your training
+- [AI apps](docs/ai.md): ask Claude, ChatGPT and others about your training, and let them change plans
 - [Troubleshooting](docs/troubleshooting.md)
 - [Privacy](docs/privacy.md)
 
@@ -48,7 +49,9 @@ ClearPace is written by a runner, not a certified coach or a medical professiona
 
 ## Privacy and network use
 
-ClearPace has no server, account or telemetry. It goes online only if you connect Garmin with your own key, and then contacts only `personal.connectapi.garmin.com`, to check the key and download your runs and strength workouts. The key stays in Obsidian's secret storage on your device.
+ClearPace has no account, telemetry or server of its own online. It goes online only if you connect Garmin with your own key, and then contacts only `personal.connectapi.garmin.com`, to check the key and download your runs and strength workouts. The key stays in Obsidian's secret storage on your device.
+
+If you turn on **Connect AI apps**, off by default and only on computers, ClearPace opens a port that only programs on your computer with a secret token can use. The AI app you connect sends what it reads, such as plans, runs and heart rate, to the company behind it. You choose [what is shared](docs/ai.md#what-is-shared).
 
 If you sync or share your vault, your notes and activity files, with their GPS tracks, go with it. More in [Privacy](docs/privacy.md).
 
@@ -60,4 +63,4 @@ Report bugs and ideas as [issues](https://github.com/XavierLasierra/clearpace/is
 
 [AGPL-3.0](LICENSE). Made by [Xavier Lasierra](https://lasierra.app).
 
-ClearPace uses [fit-file-parser](https://github.com/jimmykane/fit-parser), [fflate](https://github.com/101arrowz/fflate), [React](https://react.dev) and [zod](https://zod.dev), all under the MIT licence. It is not affiliated with or endorsed by Garmin. VDOT is a trademark of The Run SMART Project, which is not affiliated with ClearPace; the fitness score uses the equations Daniels and Gilbert published in 1979.
+ClearPace uses [fit-file-parser](https://github.com/jimmykane/fit-parser), [fflate](https://github.com/101arrowz/fflate), [React](https://react.dev) and [zod](https://zod.dev), all under the MIT licence, and the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk), under Apache-2.0. It is not affiliated with or endorsed by Garmin. VDOT is a trademark of The Run SMART Project, which is not affiliated with ClearPace; the fitness score uses the equations Daniels and Gilbert published in 1979.

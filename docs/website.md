@@ -26,11 +26,16 @@ Import FIT, GPX or ZIP files, or connect Garmin with your own Personal API key. 
 
 ![Training view, Month](images/month.png)
 
+## Ask your AI app
+
+Connect Claude, ChatGPT and others on your computer. Ask how your week went, move a session or plan a race. ClearPace gives them its own methods and safety rules, and shows them what a change would do before anything is written. It is off until you turn it on.
+
 ## Your data stays yours
 
 - Plans, sessions and runs are Markdown notes and activity files you can read without ClearPace.
-- There is no ClearPace account or server, and no telemetry.
+- There is no ClearPace account or online server, and no telemetry.
 - ClearPace goes online only if you connect Garmin, and then talks only to Garmin. Your key stays on the device where you enter it.
+- If you connect an AI app, what it reads goes to the company behind it. You choose whether that includes runs and heart rate. Routes are never shared.
 - If you sync or share your vault, your notes and the original activity files, with their GPS tracks, go with it.
 
 ## Install

@@ -1,6 +1,6 @@
 # Privacy
 
-ClearPace has no server, account or telemetry. It collects nothing about you or how you use it.
+ClearPace has no account, telemetry or server of its own online. It collects nothing about you or how you use it.
 
 ## Where your data is
 
@@ -24,6 +24,12 @@ Only if you connect a service. Garmin is the only one today, and ClearPace then 
 It exchanges your key for a short-lived access token, lists your activities, and downloads the original files of your runs and strength workouts straight into your vault. It sends Garmin nothing about your plans or notes.
 
 Without a key, ClearPace works fully offline.
+
+## AI apps
+
+Off by default, and only on computers. If you turn on **Connect AI apps**, ClearPace opens a port that answers only programs on your computer that have a secret token. ClearPace itself still sends nothing over the internet.
+
+The AI app you connect does: what it reads from ClearPace goes to the company behind that app, under that company's privacy terms. By default this includes your plans, completed runs and heart rate. You can turn off runs and heart rate. Routes, original files and the text of your notes are never shared. See [what is shared](ai.md#what-is-shared).
 
 ## Your Garmin key
 

@@ -28,6 +28,12 @@ The first public version. It needs Obsidian 1.13.0 or later and works on desktop
 - Alerts explain when training drifts from the plan. You choose whether to keep the plan or recalculate the remaining weeks.
 - Weekly review notes, and links to your daily notes.
 
+### AI apps
+
+- Connect AI apps on your computer, such as Claude, ChatGPT or Gemini CLI, to read, change and create plans. Off by default.
+- Every change has a preview with its safety warnings before it is written. You can also let apps only read.
+- Choose whether to share completed runs and heart rate. Routes, original files and note text are never shared.
+
 ### Known limits
 
 - Kilometres and English only.

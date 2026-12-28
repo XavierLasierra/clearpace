@@ -231,7 +231,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     const { t, aiApps } = this.plugin;
     const enabled: SettingDefinition = {
       name: t("settings.ai.enabled.name"),
-      desc: aiApps.status ?? t("settings.ai.enabled.desc"),
+      desc: aiApps.problem ?? t("settings.ai.enabled.desc"),
       control: { type: "toggle", key: AI_ENABLED, defaultValue: false },
     };
     if (!aiApps.enabled) return [enabled];

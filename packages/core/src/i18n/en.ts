@@ -560,12 +560,12 @@ export const en = {
   "settings.ai.heading": "AI apps",
   "settings.ai.enabled.name": "Connect AI apps",
   "settings.ai.enabled.desc":
-    "Apps such as Claude or ChatGPT on this computer can read your plans and runs, and change plans when you agree. What they read goes to the company behind the app. Routes, original files and your notes' text are never shared.",
+    "Apps such as Claude or ChatGPT on this computer can read your plans and runs, and change your plans. What they read goes to the company behind the app. Routes, original files and your notes' text are never shared.",
   "settings.ai.app.name": "App",
   "settings.ai.copy.name": "Copy setup",
   "settings.ai.edit.name": "Let AI change plans",
   "settings.ai.edit.desc":
-    "The app shows you each change before it asks ClearPace to write it. Turn off to let apps only read.",
+    "ClearPace tells apps to show you each change and ask first. Turn off to let them only read.",
   "settings.ai.heart-rate.name": "Share heart rate",
   "settings.ai.runs.name": "Share completed runs",
   "settings.ai.port.name": "Port",
@@ -594,7 +594,6 @@ export const en = {
   "ai.where.other":
     "Copies the address and the header. Use them in any app that connects to a local MCP server over HTTP.",
   "ai.copied": "Setup copied. It holds your token, so treat it like a password.",
-  "ai.ready": "Ready at {url}",
   "ai.port-taken":
     "AI apps cannot connect: port {port} is in use, perhaps by ClearPace in another vault. Choose another port in Settings → ClearPace.",
   "ai.not-started": "AI apps cannot connect: {reason}",

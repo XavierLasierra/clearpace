@@ -35,6 +35,8 @@ const context = await esbuild.context({
   external: ["obsidian", "electron", "@codemirror/*", "@lezer/*", DESKTOP_MODULE],
   format: "cjs",
   target: "es2022",
+  // Obsidian provides modules through require only, so import() has to become require().
+  supported: { "dynamic-import": false },
   platform: "browser",
   jsx: "automatic",
   logLevel: "info",

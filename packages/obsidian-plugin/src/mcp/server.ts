@@ -1,10 +1,10 @@
 import {
   createMcpHandler,
-  hostHeaderValidationResponse,
   localhostAllowedHostnames,
   localhostAllowedOrigins,
   McpServer,
-  originValidationResponse,
+  validateHostHeader,
+  validateOriginHeader,
 } from "@modelcontextprotocol/server";
 import { type Assistant, ASSISTANT_INSTRUCTIONS } from "@clearpace/core";
 import type * as Http from "node:http";
@@ -100,25 +100,26 @@ async function answer(
   token: string | null,
   serve: (request: Request) => Promise<Response>
 ): Promise<Response> {
+  // A web page could reach a local port through DNS rebinding; these headers give it away. They
+  // are read here because Obsidian's browser engine leaves them out of a Request.
+  const local =
+    validateHostHeader(req.headers.host, localhostAllowedHostnames()).ok &&
+    validateOriginHeader(req.headers.origin, localhostAllowedOrigins()).ok;
+  if (!local) return new Response(null, { status: 403 });
   const url = new URL(req.url ?? "/", `http://${HOST}`);
+  if (url.pathname !== PATH) return new Response(null, { status: 404 });
+  if (token === null || !sameText(req.headers.authorization ?? "", `Bearer ${token}`)) {
+    return new Response(null, { status: 401, headers: { "WWW-Authenticate": "Bearer" } });
+  }
   const headers = new Headers();
   for (const [name, value] of Object.entries(req.headers)) {
     if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(", ") : value);
   }
-  const head = new Request(url, { method: req.method ?? "GET", headers });
-  // A web page could reach a local port through DNS rebinding; these headers give it away.
-  const foreign =
-    hostHeaderValidationResponse(head, localhostAllowedHostnames()) ??
-    originValidationResponse(head, localhostAllowedOrigins());
-  if (foreign) return foreign;
-  if (url.pathname !== PATH) return new Response(null, { status: 404 });
-  if (token === null || !sameText(headers.get("authorization") ?? "", `Bearer ${token}`)) {
-    return new Response(null, { status: 401, headers: { "WWW-Authenticate": "Bearer" } });
-  }
-  if (req.method !== "POST") return serve(head);
+  const method = req.method ?? "GET";
+  if (method !== "POST") return serve(new Request(url, { method, headers }));
   const body = await readBody(req);
   if (body === undefined) return new Response(null, { status: 413 });
-  return serve(new Request(head, { body }));
+  return serve(new Request(url, { method, headers, body }));
 }
 
 /** Compares every character, so the time taken says nothing about the token. */

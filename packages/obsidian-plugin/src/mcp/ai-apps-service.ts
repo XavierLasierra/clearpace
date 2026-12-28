@@ -47,12 +47,9 @@ export class AiAppsService {
     return this.available && this.plugin.app.loadLocalStorage(ENABLED_KEY) === true;
   }
 
-  /** "Ready at http://127.0.0.1:21097/mcp.", why it is not, or undefined when off. */
-  get status(): string | undefined {
-    if (this.failure !== null) return this.failure;
-    return this.server
-      ? this.plugin.t("ai.ready", { url: serverUrl(this.server.port) })
-      : undefined;
+  /** Why the server is on but not running. */
+  get problem(): string | null {
+    return this.failure;
   }
 
   async setEnabled(enabled: boolean): Promise<void> {

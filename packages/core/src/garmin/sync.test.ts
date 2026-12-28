@@ -59,6 +59,15 @@ describe("syncGarmin", () => {
     expect(result.syncedThrough).toBe("2026-12-15");
   });
 
+  it("ends on the runner's own date, ahead of UTC", async () => {
+    const fake = fakeClient([[]]);
+    const sydney = { ...context(), offsetAt: () => 11 * 60 };
+    const lateUtc = Date.parse("2026-12-15T20:00:00Z");
+    const result = await syncGarmin(fake.client, sydney, {}, lateUtc);
+    expect(fake.listActivities.mock.calls[0]?.[0]).toMatchObject({ endDate: "2026-12-16" });
+    expect(result.syncedThrough).toBe("2026-12-16");
+  });
+
   it("overlaps the last sync by a week and pages until a short page", async () => {
     const fake = fakeClient([page(20, "cycling"), page(20, "cycling"), page(3, "cycling")]);
     await syncGarmin(fake.client, context(), { lastSync: "2026-12-10" }, NOW);
@@ -89,15 +98,6 @@ describe("syncGarmin", () => {
     });
     fake.listActivities.mockRejectedValueOnce(limited);
     await expect(syncGarmin(fake.client, context(), from, NOW)).rejects.toBe(limited);
-  });
-
-  it("ends on the runner's own date, ahead of UTC", async () => {
-    const fake = fakeClient([[]]);
-    const sydney = { ...context(), offsetAt: () => 11 * 60 };
-    const lateUtc = Date.parse("2026-12-15T20:00:00Z");
-    const result = await syncGarmin(fake.client, sydney, {}, lateUtc);
-    expect(fake.listActivities.mock.calls[0]?.[0]).toMatchObject({ endDate: "2026-12-16" });
-    expect(result.syncedThrough).toBe("2026-12-16");
   });
 
   it("recognises Garmin's run and strength types", () => {

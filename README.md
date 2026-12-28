@@ -1,4 +1,9 @@
-# ClearPace
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg" />
+    <img src="docs/images/logo-light.svg" alt="ClearPace" width="320" />
+  </picture>
+</h1>
 
 A running planner inside [Obsidian](https://obsidian.md). ClearPace builds a plan for your road race, from 5K to the marathon, explains every session, and compares the plan with the runs you did. Everything stays in your vault as notes and files you can read without ClearPace.
 

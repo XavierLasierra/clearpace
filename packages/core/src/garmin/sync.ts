@@ -71,9 +71,11 @@ async function syncWindow(
     });
     for (const activity of activities.filter((a) => isImportedType(a.typeKey))) {
       const zip = await client.downloadActivity(activity.id);
-      outcomes.push(
-        ...(await importActivityFiles(context, [{ name: `garmin-${activity.id}.zip`, bytes: zip }]))
-      );
+      const imported = await importActivityFiles(context, [
+        { name: `garmin-${activity.id}.zip`, bytes: zip },
+      ]);
+      // An activity without a recording has nothing to import, and nothing the runner can fix.
+      outcomes.push(...imported.filter((o) => o.status !== "empty"));
     }
     if (activities.length < PAGE_SIZE) break;
   }

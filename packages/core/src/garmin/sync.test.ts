@@ -90,6 +90,12 @@ describe("syncGarmin", () => {
     await expect(syncGarmin(fake.client, context(), from, NOW)).rejects.toBe(limited);
   });
 
+  it("says nothing about an activity without a recording", async () => {
+    const fake = fakeClient([page(1)]);
+    fake.downloadActivity.mockResolvedValueOnce(zipSync({ "readme.txt": new Uint8Array([1]) }));
+    expect((await syncGarmin(fake.client, context(), {}, NOW)).outcomes).toEqual([]);
+  });
+
   it("recognises Garmin's run and strength types", () => {
     expect(
       ["running", "trail_running", "treadmill_running", "track_running"].every(isImportedType)

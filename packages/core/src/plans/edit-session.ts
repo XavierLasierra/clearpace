@@ -20,6 +20,36 @@ export interface SessionChanges {
   readonly steps?: readonly WorkoutItem[] | null;
 }
 
+/** Which parts of a session can be edited; the form and the AI tools follow the same limits. */
+export interface EditableParts {
+  /** Its date, swapping and skipping: the goal race stays on the plan's race date. */
+  readonly schedule: boolean;
+  /** Its pace and steps: strength is measured in time, so neither applies. */
+  readonly running: boolean;
+  /** Its distance: with steps, the steps set it. */
+  readonly distance: boolean;
+}
+
+export function editableParts(session: Pick<SessionNote, "type" | "steps">): EditableParts {
+  const running = session.type !== "strength";
+  return {
+    schedule: session.type !== "race",
+    running,
+    distance: running && session.steps === undefined,
+  };
+}
+
+/** The session as `editSession` would leave it, without writing; throws when it is not valid. */
+export function sessionWithChanges(session: SessionNote, changes: SessionChanges): SessionNote {
+  const next = parseFrontmatter({ ...session, ...patchFor(changes) });
+  if (!next.ok || next.note.kind !== "session") {
+    throw new RangeError(
+      !next.ok && next.reason === "invalid" ? next.issues.join("; ") : "not a session"
+    );
+  }
+  return next.note;
+}
+
 /**
  * Applies a hand edit and marks the session `authored: user`, so a recalculation keeps it.
  * A new date renames the note first, so a failed write never leaves a date and a file name

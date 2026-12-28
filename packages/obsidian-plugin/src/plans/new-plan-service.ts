@@ -1,16 +1,14 @@
 import {
   errorMessage,
-  formatDuration,
   type GeneratedPlan,
   parseDuration,
   PlanExistsError,
-  seconds,
   writeGeneratedPlan,
   writeMethodNotes,
 } from "@clearpace/core";
 import { dailyNoteLinker } from "@/daily-notes";
 import { localToday } from "@/local-date";
-import { hasRace, INTENSITY_IDS, INTENSITY_SHORT_LABEL } from "@/settings/settings";
+import { INTENSITY_IDS, INTENSITY_SHORT_LABEL } from "@/settings/settings";
 import type ClearPacePlugin from "@/main";
 import { NewPlanModal } from "./new-plan-modal";
 import type { RecentRace } from "./NewPlanForm";
@@ -64,20 +62,13 @@ export class NewPlanService {
     // The plan exists now: whatever happens next, the form closes. The method notes the
     // sessions link to are copied after it; ones already there (perhaps edited) are kept.
     await writeMethodNotes(plugin.store, plugin.layout);
-    this.saveRace(race);
+    const time_s = parseDuration(race.time);
+    if (time_s !== undefined) {
+      void plugin.profile.saveFirstRace({ distance: race.distance, time_s });
+    }
     plugin.notify(t("plan-new.done", { sessions: result.created }), "long");
     plugin.matcher.schedule();
     void plugin.app.workspace.openLinkText(result.planPath, "", false).catch(() => undefined);
     return undefined;
-  }
-
-  /** Alerts and recalculation need a race too, so an empty profile takes the one just entered. */
-  private saveRace({ distance, time }: RecentRace): void {
-    const time_s = parseDuration(time);
-    if (time_s === undefined || hasRace(this.plugin.settings)) return;
-    void this.plugin.updateSettings({
-      raceDistance: distance,
-      raceTime: formatDuration(seconds(time_s)),
-    });
   }
 }

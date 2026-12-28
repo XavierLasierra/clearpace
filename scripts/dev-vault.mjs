@@ -31,6 +31,7 @@ Run these manual tests:
 9. Recalculate: with an alert showing on a generated plan, add a line to one future session's text, then "Recalculate remaining weeks"; that session stays, untouched ones are replaced, old ones are in the trash.
 10. Session card and builder: create a new plan; open an interval session and check the card's chart and steps; "Edit workout", add a repeat, save, and check the distance follows; "Save to library", then start another session from it; "New workout" makes a note under Workouts.
 11. Pencil: in a narrow Week grid, the pencil stays inside each session row and opens the edit form.
+12. AI apps: turn on "Connect AI apps", copy the Claude Code setup and connect it. Ask for this week; move a session next to a hard one (a warning shows) and apply it; create a plan; turn off "Share heart rate" and check it is gone; quit Obsidian and check the app says it cannot connect.
 `;
 
 function parseArgs(argv, repoRoot) {

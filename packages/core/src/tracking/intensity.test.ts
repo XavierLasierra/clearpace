@@ -80,4 +80,11 @@ describe("splitText and shownStatus", () => {
     expect(shownStatus({ ...item, status: "done" })).toBe("harder");
     expect(shownStatus({ ...item, status: "partial" })).toBe("partial");
   });
+
+  it("tells a session the runner skipped from one that was missed", () => {
+    const missed = planned("easy");
+    const skipped = { ...missed, skipped_by: "user" as const };
+    expect(shownStatus({ status: "skipped", session: missed })).toBe("missed");
+    expect(shownStatus({ status: "skipped", session: skipped })).toBe("skipped");
+  });
 });

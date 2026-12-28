@@ -1,5 +1,6 @@
 import {
   type ActivitySource,
+  AI_APPS,
   DEFAULT_ROOT,
   isIsoDate,
   type MessageKey,
@@ -21,6 +22,9 @@ import {
   HR_MAX_BPM,
   importFolder,
   isHeartRate,
+  isPort,
+  MAX_PORT,
+  MIN_PORT,
   INTENSITY_IDS,
   INTENSITY_LABEL,
   isRaceTime,
@@ -30,6 +34,10 @@ import { showDate } from "@/date-format";
 
 /** Control keys of the per-service "sync on start" toggles: "source-startup:garmin". */
 const STARTUP_PREFIX = "source-startup:";
+
+/** Control keys the tab answers itself: not saved in the synced settings. */
+const AI_ENABLED = "ai-enabled";
+const AI_APP = "ai-app";
 
 const startupSourceId = (key: string): string | undefined =>
   key.startsWith(STARTUP_PREFIX) ? key.slice(STARTUP_PREFIX.length) : undefined;
@@ -79,6 +87,9 @@ const HEART_RATES = [
 ] as const satisfies ReadonlyArray<{ key: Key; name: MessageKey; desc: MessageKey }>;
 
 export class ClearPaceSettingTab extends PluginSettingTab {
+  /** The AI app whose setup the runner is copying. */
+  private aiApp: string = AI_APPS[0].id;
+
   constructor(
     app: App,
     private readonly plugin: ClearPacePlugin
@@ -175,19 +186,100 @@ export class ClearPaceSettingTab extends PluginSettingTab {
           text(TEXT_FIELDS.raceDate),
         ],
       },
+      ...(this.plugin.aiApps.available
+        ? [
+            {
+              type: "group" as const,
+              heading: t("settings.ai.heading"),
+              items: this.aiDefinitions(),
+            },
+          ]
+        : []),
     ];
   }
 
   getControlValue(key: string): unknown {
+    if (key === AI_ENABLED) return this.plugin.aiApps.enabled;
+    if (key === AI_APP) return this.aiApp;
     const startup = startupSourceId(key);
     if (startup !== undefined) return this.plugin.settings.sources[startup]?.syncOnStartup ?? false;
     return this.plugin.settings[key as Key];
   }
 
   async setControlValue(key: string, value: unknown): Promise<void> {
+    if (key === AI_ENABLED) {
+      await this.plugin.aiApps.setEnabled(value === true);
+      this.update();
+      return;
+    }
+    if (key === AI_APP) {
+      this.aiApp = String(value);
+      this.update();
+      return;
+    }
     const startup = startupSourceId(key);
     if (startup !== undefined) await this.saveStartup(startup, value === true);
     else await this.save(key, value);
+    if (key === "aiPort") {
+      await this.plugin.aiApps.restart();
+      this.update();
+    }
+  }
+
+  /** One switch while off; the setup and what is shared once on. */
+  private aiDefinitions(): SettingDefinition[] {
+    const { t, aiApps } = this.plugin;
+    const enabled: SettingDefinition = {
+      name: t("settings.ai.enabled.name"),
+      desc: aiApps.problem ?? t("settings.ai.enabled.desc"),
+      control: { type: "toggle", key: AI_ENABLED, defaultValue: false },
+    };
+    if (!aiApps.enabled) return [enabled];
+    const app = AI_APPS.find(({ id }) => id === this.aiApp) ?? AI_APPS[0];
+    const toggle = (key: Key, name: MessageKey, desc?: MessageKey): SettingDefinition => ({
+      name: t(name),
+      ...(desc ? { desc: t(desc) } : {}),
+      control: { type: "toggle", key, defaultValue: true },
+    });
+    return [
+      enabled,
+      {
+        name: t("settings.ai.app.name"),
+        control: {
+          type: "dropdown",
+          key: AI_APP,
+          options: Object.fromEntries(AI_APPS.map(({ id, name }) => [id, t(name)])),
+        },
+      },
+      {
+        name: t("settings.ai.copy.name"),
+        desc: t(app.where, { url: aiApps.url }),
+        action: () => void aiApps.copySetup(app.id),
+      },
+      toggle("aiEditPlans", "settings.ai.edit.name", "settings.ai.edit.desc"),
+      toggle("aiShareHeartRate", "settings.ai.heart-rate.name"),
+      toggle("aiShareRuns", "settings.ai.runs.name"),
+      {
+        name: t("settings.ai.port.name"),
+        desc: t("settings.ai.port.desc"),
+        control: {
+          type: "number",
+          key: "aiPort",
+          min: MIN_PORT,
+          max: MAX_PORT,
+          step: 1,
+          validate: (value: number) => (isPort(value) ? undefined : t("settings.ai.port.invalid")),
+        },
+      },
+      {
+        name: t("settings.ai.token.name"),
+        desc: t("settings.ai.token.desc"),
+        action: () => {
+          aiApps.replaceToken();
+          this.plugin.notify(t("settings.ai.token.done"), "long");
+        },
+      },
+    ];
   }
 
   /** Rows for one service: set up, or replace, disconnect and sync on start. */

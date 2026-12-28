@@ -40,6 +40,7 @@ jobs:
             packages/obsidian-plugin/dist/main.js
             packages/obsidian-plugin/dist/manifest.json
             packages/obsidian-plugin/dist/styles.css
+            packages/claude-desktop/dist/clearpace.mcpb
       - name: Create a draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,4 +49,5 @@ jobs:
           gh release create "$TAG" --draft --title "$TAG" --generate-notes \
             packages/obsidian-plugin/dist/main.js \
             packages/obsidian-plugin/dist/manifest.json \
-            packages/obsidian-plugin/dist/styles.css
+            packages/obsidian-plugin/dist/styles.css \
+            packages/claude-desktop/dist/clearpace.mcpb

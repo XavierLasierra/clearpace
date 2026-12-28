@@ -6,7 +6,7 @@ The training view has three tabs:
 
 - **Week** shows one week, day by day, split into morning and afternoon, with the share of easy running and any warnings for that week.
 - **List** shows every week of your active plans, with the distance run and planned, and any warnings.
-- **Month** is a calendar, past plans included. Tap a day to see its sessions and runs. The marks mean: ○ planned, ✓ done, ◐ partial, ✕ missed, • unplanned run, ⚑ race.
+- **Month** is a calendar, past plans included. Tap a day to see its sessions and runs. The marks mean: ○ planned, ✓ done, ◐ partial, ✕ missed or skipped, • unplanned run, ⚑ race.
 
 List and Month can show everything, only sessions or only what you did. With several plans, each gets a colour and a button to hide it. Filters never change the week totals.
 
@@ -14,7 +14,7 @@ Select any row to open its note.
 
 ## Runs and sessions
 
-A **session** is what the plan asks for. A **run** is what you did. ClearPace pairs each run with the session planned for that day. A session is **done** once you cover 80% of its distance or time, and **partial** below that. A past session without a run is **missed**. An easy session run clearly too fast, or at threshold heart rate, shows as **harder than planned**; this needs a recent race or a threshold heart rate in settings. Runs within an hour of each other, such as a warm-up and a race, count together.
+A **session** is what the plan asks for. A **run** is what you did. ClearPace pairs each run with the session planned for that day. A session is **done** once you cover 80% of its distance or time, and **partial** below that. A past session without a run is **missed**; one you chose to skip is **skipped**. An easy session run clearly too fast, or at threshold heart rate, shows as **harder than planned**; this needs a recent race or a threshold heart rate in settings. Runs within an hour of each other, such as a warm-up and a race, count together.
 
 If a pairing is wrong, open the run's note:
 

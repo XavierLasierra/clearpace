@@ -40,6 +40,18 @@
 
 **Recalculating says to keep the plan.** Close to the race, new training no longer helps. Keep the plan, and rest if you are tired.
 
+## AI apps
+
+**The app cannot reach ClearPace.** Obsidian must be open with this vault, and **Connect AI apps** on under **Settings → ClearPace**. If you use Claude Desktop, restart it after you open Obsidian.
+
+**The app says it is not authorised.** The token changed. Select **Copy setup** again and replace the old setup in the app.
+
+**ClearPace says the port is in use.** Another vault or program has it. Choose another **Port**, then copy the setup again.
+
+**The app can read but not change plans.** Turn on **Let AI change plans**, then restart the app so that it sees the new tools.
+
+**There is no AI apps section in settings.** It is only on computers, not on phones or tablets.
+
 ## Something else
 
 [Open an issue](https://github.com/XavierLasierra/clearpace/issues) with your Obsidian and ClearPace versions, your device, and what you did. Issues are public: leave out your key, and don't attach a FIT or GPX file that starts at your home.

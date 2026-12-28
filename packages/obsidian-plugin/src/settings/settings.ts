@@ -55,6 +55,11 @@ export interface ClearPaceSettings {
   raceDate: string;
   /** Alerts the user chose "keep plan" for, as "<plan>:<week>:<level>" ids. */
   keptAlerts: string[];
+  /** AI apps: what they may do and see, and the local port they connect to. */
+  aiEditPlans: boolean;
+  aiShareHeartRate: boolean;
+  aiShareRuns: boolean;
+  aiPort: number;
 }
 
 export const DEFAULT_SETTINGS: ClearPaceSettings = {
@@ -70,7 +75,18 @@ export const DEFAULT_SETTINGS: ClearPaceSettings = {
   raceTime: "",
   raceDate: "",
   keptAlerts: [],
+  aiEditPlans: true,
+  aiShareHeartRate: true,
+  aiShareRuns: true,
+  aiPort: 21097,
 };
+
+/** Ports below this need administrator rights. */
+export const MIN_PORT = 1024;
+export const MAX_PORT = 65535;
+
+export const isPort = (value: number): boolean =>
+  Number.isInteger(value) && value >= MIN_PORT && value <= MAX_PORT;
 
 /** Kept alerts older than this many are forgotten; a year of weekly alerts fits. */
 const MAX_KEPT_ALERTS = 104;
@@ -127,6 +143,11 @@ export function readSettings(data: unknown): ClearPaceSettings {
           -MAX_KEPT_ALERTS
         )
       : [],
+    aiEditPlans: flag(raw.aiEditPlans, DEFAULT_SETTINGS.aiEditPlans),
+    aiShareHeartRate: flag(raw.aiShareHeartRate, DEFAULT_SETTINGS.aiShareHeartRate),
+    aiShareRuns: flag(raw.aiShareRuns, DEFAULT_SETTINGS.aiShareRuns),
+    aiPort:
+      typeof raw.aiPort === "number" && isPort(raw.aiPort) ? raw.aiPort : DEFAULT_SETTINGS.aiPort,
   };
 }
 

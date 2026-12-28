@@ -38,10 +38,11 @@ Open `dev-vault/` in Obsidian as a vault and trust the plugin. It has sample run
 | `plans`                       | Plan input, generator, training methods, safety rules, recalculation, editing |
 | `workouts`                    | Workout steps, the library and export for the watch                           |
 | `tracking`                    | Links and matches runs to sessions, weekly totals, alerts, weekly review      |
+| `assistant`                   | The tools AI apps use, their previews, and the filter on what they can read   |
 | `i18n`                        | Every text the user reads                                                     |
 | `testing`                     | Fixtures and the in-memory `Store` that tests share                           |
 
-In the plugin, a `*-service.ts` file does the work behind a command, `views/` has the training view and the cards inside notes, and `styles/` has one stylesheet per part of the UI. `main.ts` connects them.
+In the plugin, a `*-service.ts` file does the work behind a command, `views/` has the training view and the cards inside notes, and `styles/` has one stylesheet per part of the UI, and `mcp/` is the local server for AI apps, the only code that uses Node. `main.ts` connects them. `packages/claude-desktop` is the extension that connects Claude Desktop to that server.
 
 ## Common changes
 
@@ -51,4 +52,6 @@ In the plugin, a `*-service.ts` file does the work behind a command, `views/` ha
 - **A service to download runs from.** Implement `ActivitySource` (`sources/source.ts`) and add it to `SOURCES` in `sources/registry.ts`. The connect form, sync and settings pick it up from there. List its network use in the README and `docs/privacy.md`.
 - **A training method.** Add it to `builtInMethods()` in `plans/methods.ts` and write its note, with sources, in `plans/method-notes.ts`. An intensity model also needs its id and labels in the plugin's `settings/settings.ts`.
 - **A safety rule or alert.** Change `plans/rules.ts` or `tracking/alerts.ts` together with `docs/plan-rules.md` and the tests.
+- **An AI tool.** Add its schema and text in `assistant/tools.ts`. Build its output in `assistant/share.ts` and extend the privacy tests in `tools.test.ts`. A tool that writes needs a preview.
+- **An AI app's setup.** Add it to `AI_APPS` in `assistant/setup.ts`, in the format its documentation gives, and to `docs/ai.md`.
 - **A note field.** Change `vault/schema.ts` and `docs/vault-format.md`. A breaking change also needs a new `SCHEMA_VERSION` and a migration; [AGENTS.md](AGENTS.md) says which changes are breaking.

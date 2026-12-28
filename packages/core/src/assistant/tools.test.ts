@@ -327,7 +327,7 @@ describe("changing sessions", () => {
   });
 
   it("leaves a session that was run alone, and refuses the same session twice", async () => {
-    const { store, index, refusal, sessions, upcoming } = await setup();
+    const { store, index, refusal, sessions, upcoming, host } = await setup();
     const [path] = sessions()[0] ?? [""];
     await store.updateFrontmatter(path, (f) => (f.status = "done"));
     await index.rebuild();
@@ -335,6 +335,11 @@ describe("changing sessions", () => {
     expect(
       await refusal("preview_session_changes", { changes: [{ session: done, skip: true }] })
     ).toContain("already done");
+    host.access = { ...ALL, runs: false };
+    expect(
+      await refusal("preview_session_changes", { changes: [{ session: done, skip: true }] })
+    ).toBe(`"${done}" cannot change.`);
+    host.access = ALL;
     const easy = upcoming((s) => s.type === "easy").id;
     const twice = [
       { session: easy, skip: true },

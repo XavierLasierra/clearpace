@@ -105,7 +105,10 @@ export function previewSessions(
     }
     if (used.has(path)) throw new AssistantError(`"${id}" is in this change more than once.`);
     used.add(path);
-    if (done.has(path)) throw new AssistantError(`"${id}" is already done, so it stays as it is.`);
+    if (done.has(path)) {
+      const reason = context.share.runs ? "is already done, so it stays as it is" : "cannot change";
+      throw new AssistantError(`"${id}" ${reason}.`);
+    }
     return [path, note];
   };
 

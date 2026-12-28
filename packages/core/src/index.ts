@@ -65,6 +65,7 @@ export * from "./workouts/draft";
 export * from "./workouts/library";
 export * from "./workouts/workout-fit";
 export * from "./workouts/export-workouts";
+export * from "./assistant/setup";
 export * from "./assistant/share";
 export * from "./assistant/context";
 export * from "./assistant/tools";

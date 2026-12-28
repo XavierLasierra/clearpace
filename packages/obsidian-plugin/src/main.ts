@@ -16,6 +16,7 @@ import { VaultStore } from "@/adapters/vault-store";
 import { registerCommands } from "@/commands";
 import { ImportService } from "@/import/import-service";
 import { localToday } from "@/local-date";
+import { AiAppsService } from "@/mcp/ai-apps-service";
 import { ExportService } from "@/plans/export-service";
 import { NewPlanService } from "@/plans/new-plan-service";
 import { RecalculateService } from "@/plans/recalculate-service";
@@ -64,6 +65,7 @@ export default class ClearPacePlugin extends Plugin {
   readonly exporter = new ExportService(this);
   private readonly recalc = new RecalculateService(this);
   readonly weeklyReview = new WeeklyReviewService(this);
+  readonly aiApps = new AiAppsService(this);
 
   async onload(): Promise<void> {
     this.t = createTranslator(dictionaryFor(getLanguage()));
@@ -91,6 +93,7 @@ export default class ClearPacePlugin extends Plugin {
       // Dragging a file into the Import folder inside Obsidian is a move, not a create.
       this.registerEvent(this.app.vault.on("rename", (file) => this.importer.watch(file)));
       this.sources.remindExpiry();
+      void this.aiApps.restart();
       void this.index.rebuild().then(() => {
         void this.profile.fillLoads();
         this.importer.scanWatchedFolder();
@@ -101,6 +104,7 @@ export default class ClearPacePlugin extends Plugin {
 
   onunload(): void {
     this.matcher.stop();
+    this.aiApps.stop();
   }
 
   async updateSettings(changes: Partial<ClearPaceSettings>): Promise<void> {

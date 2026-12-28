@@ -1,4 +1,11 @@
-import { estimateProfile, fillMissingLoads, type NoteIndex } from "@clearpace/core";
+import {
+  estimateProfile,
+  fillMissingLoads,
+  formatDuration,
+  type NoteIndex,
+  type RecentRace,
+  seconds,
+} from "@clearpace/core";
 import { localToday } from "@/local-date";
 import type ClearPacePlugin from "@/main";
 import { emptyFieldEstimates, hasRace, profileFrom } from "./settings";
@@ -28,6 +35,15 @@ export class ProfileService {
         hasRace(plugin.settings) ? "settings.profile.fill.done" : "settings.profile.fill.no-race"
       )
     );
+  }
+
+  /** Alerts and recalculation need a race too, so an empty profile takes one a new plan used. */
+  async saveFirstRace({ distance, time_s }: RecentRace): Promise<void> {
+    if (hasRace(this.plugin.settings)) return;
+    await this.plugin.updateSettings({
+      raceDistance: distance,
+      raceTime: formatDuration(seconds(time_s)),
+    });
   }
 
   /** Gives runs imported before the profile was filled in their training load. */

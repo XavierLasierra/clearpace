@@ -25,6 +25,19 @@ export default defineConfig([
     },
   },
   {
+    // Node's types are there for src/mcp and tests, but the plugin also runs on mobile.
+    files: ["packages/obsidian-plugin/src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        ...["process", "require", "Buffer", "global", "setImmediate", "__dirname"].map((name) => ({
+          name,
+          message: "The plugin must run on mobile: no Node globals.",
+        })),
+      ],
+    },
+  },
+  {
     // The core is framework-free, so it runs in Obsidian, tests and any future app.
     files: ["packages/core/**/*.ts"],
     rules: {

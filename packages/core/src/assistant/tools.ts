@@ -42,7 +42,7 @@ export interface AssistantHost {
   readonly context: () => Promise<AssistantContext>;
   readonly access: () => AssistantAccess;
   readonly now: () => number;
-  /** After a change is written: waits until the index has it and tells the runner. */
+  /** After a change is written, to tell the runner. The next `context` must include it. */
   readonly applied: (change: AppliedChange) => Promise<void>;
   /** An unexpected error: its text may hold vault paths, so only the runner sees it. */
   readonly failed: (error: unknown) => void;
@@ -233,7 +233,12 @@ export class Assistant {
     } catch (error) {
       if (error instanceof AssistantError) return { ok: false, message: error.message };
       this.host.failed(error);
-      return { ok: false, message: "ClearPace could not do this. Obsidian shows the runner why." };
+      const partly =
+        tool === "apply_change" ? " Part of the change may be written: read the plan again." : "";
+      return {
+        ok: false,
+        message: `ClearPace could not do this. Obsidian shows the runner why.${partly}`,
+      };
     }
   }
 

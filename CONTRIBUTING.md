@@ -42,7 +42,7 @@ Open `dev-vault/` in Obsidian as a vault and trust the plugin. It has sample run
 | `i18n`                        | Every text the user reads                                                     |
 | `testing`                     | Fixtures and the in-memory `Store` that tests share                           |
 
-In the plugin, a `*-service.ts` file does the work behind a command, `views/` has the training view and the cards inside notes, and `styles/` has one stylesheet per part of the UI, and `mcp/` is the local server for AI apps, the only code that uses Node. `main.ts` connects them. `packages/claude-desktop` is the extension that connects Claude Desktop to that server.
+In the plugin, a `*-service.ts` file does the work behind a command, `views/` has the training view and the cards inside notes, `styles/` has one stylesheet per part of the UI, and `mcp/` is the local server for AI apps, the only code that uses Node. `main.ts` connects them. `packages/claude-desktop` is the extension that connects Claude Desktop to that server.
 
 ## Common changes
 

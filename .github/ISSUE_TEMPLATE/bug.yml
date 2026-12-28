@@ -1,0 +1,36 @@
+name: Bug
+description: Something in ClearPace does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Troubleshooting](https://github.com/XavierLasierra/clearpace/blob/main/docs/troubleshooting.md) covers the common problems.
+
+        **Issues are public.** Leave out your Garmin key and AI apps token, and don't attach a FIT or GPX file that starts at your home.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce it
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: ClearPace and Obsidian versions
+      placeholder: ClearPace 0.1.0, Obsidian 1.13.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: Mac, iPhone, Android phone…
+    validations:
+      required: true

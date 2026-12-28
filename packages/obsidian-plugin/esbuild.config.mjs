@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import esbuild from "esbuild";
 
 const production = process.argv[2] === "production";
@@ -29,6 +29,33 @@ async function assertMobileSafe() {
   }
 }
 
+/**
+ * Puts the licence of every bundled package at the top of main.js: they ask for it, and Obsidian
+ * installs no other file that could hold them. Fails the build if a package has no licence file.
+ */
+async function addLicences({ inputs }) {
+  const folders = new Set(
+    Object.keys(inputs).flatMap(
+      (file) => /^.*node_modules\/(?:@[^/]+\/)?[^/]+(?=\/)/.exec(file)?.[0] ?? []
+    )
+  );
+  const packagesByText = new Map();
+  for (const folder of [...folders].sort()) {
+    const { name, version } = JSON.parse(await readFile(`${folder}/package.json`, "utf8"));
+    const file = (await readdir(folder)).find((entry) => /^licen[cs]e/i.test(entry));
+    if (!file) throw new Error(`${name} has no licence file`);
+    const text = (await readFile(`${folder}/${file}`, "utf8")).trim().replaceAll("*/", "* /");
+    packagesByText.set(text, [...(packagesByText.get(text) ?? []), `${name} ${version}`]);
+  }
+  const notices = [...packagesByText].map(([text, names]) => `${names.join(", ")}\n\n${text}`);
+  const header = `ClearPace, AGPL-3.0-only: https://github.com/XavierLasierra/clearpace\nIt includes these packages:`;
+  const code = await readFile(`${outdir}/main.js`, "utf8");
+  await writeFile(
+    `${outdir}/main.js`,
+    `/*!\n${[header, ...notices].join("\n\n---\n\n")}\n*/\n${code}`
+  );
+}
+
 const context = await esbuild.context({
   entryPoints: { main: "src/main.ts", styles: "src/styles/index.css" },
   bundle: true,
@@ -45,13 +72,15 @@ const context = await esbuild.context({
   treeShaking: true,
   define: { "process.env.NODE_ENV": JSON.stringify(production ? "production" : "development") },
   outdir,
+  metafile: production,
 });
 
 await copyManifest();
 if (production) {
-  await context.rebuild();
+  const { metafile } = await context.rebuild();
   await context.dispose();
   await assertMobileSafe();
+  await addLicences(metafile);
 } else {
   await context.watch();
 }

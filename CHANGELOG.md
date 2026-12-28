@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, the note format may change between versions.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-29)
 
 The first public version. It needs Obsidian 1.13.0 or later and works on desktop and mobile.
 

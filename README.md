@@ -32,6 +32,12 @@ You need Obsidian 1.13.0 or later, on a computer or phone.
 
 Add your runs from files or [Garmin](docs/garmin.md), and ClearPace matches them to the plan.
 
+## Ask your AI app
+
+On a computer, Claude, ChatGPT and other AI apps can read your training and change your plan. It is off until you turn it on. Each change comes with a preview first, but an app may apply it without waiting for you, so keep that app's own approval on. [Set it up](docs/ai.md).
+
+![A conversation: the runner asks for a 26 km long run, sees the safety warnings in the preview, and settles for 19 km](docs/images/ai.png)
+
 ## Guides
 
 - [Getting started](docs/getting-started.md)
@@ -51,7 +57,7 @@ ClearPace is written by a runner, not a certified coach or a medical professiona
 
 ClearPace has no account, telemetry or server of its own online. It goes online only if you connect Garmin with your own key, and then contacts only `personal.connectapi.garmin.com`, to check the key and download your runs and strength workouts. The key stays in Obsidian's secret storage on your device.
 
-If you turn on **Connect AI apps**, off by default and only on computers, ClearPace opens a port that only programs on your computer with a secret token can use. The AI app you connect sends what it reads, such as plans, runs and heart rate, to the company behind it. You choose [what is shared](docs/ai.md#what-is-shared).
+If you turn on **Connect AI apps**, off by default and only on computers, ClearPace opens a port that only programs on your computer with a secret token can use. ClearPace never edits files outside your vault: you paste the setup into your AI app yourself. The AI app you connect sends what it reads, such as plans, runs and heart rate, to the company behind it. You choose [what is shared](docs/ai.md#what-is-shared).
 
 If you sync or share your vault, your notes and activity files, with their GPS tracks, go with it. More in [Privacy](docs/privacy.md).
 

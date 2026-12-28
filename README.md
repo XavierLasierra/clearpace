@@ -6,6 +6,8 @@ A running planner inside [Obsidian](https://obsidian.md). ClearPace builds a pla
 
 ![The training view: a week of sessions, with the distance run against the distance planned](docs/images/week.png)
 
+![The list view: every week of the plan, with the distance run and planned and the sessions done](docs/images/list.png)
+
 ## Install
 
 You need Obsidian 1.13.0 or later, on a computer or phone.

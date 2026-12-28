@@ -92,7 +92,7 @@
   font-weight: var(--font-semibold);
 }
 
-.clearpace-period-nav__today {
+button.clearpace-period-nav__today {
   height: auto;
   min-height: var(--input-height);
   margin-inline-start: auto;

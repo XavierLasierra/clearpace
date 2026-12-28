@@ -63,7 +63,8 @@
   font-size: var(--font-ui-medium);
 }
 
-.clearpace-link {
+/* `button.` here and below outranks Obsidian's own button colours. */
+button.clearpace-link {
   display: inline-flex;
   align-items: center;
   min-height: var(--input-height);
@@ -75,6 +76,10 @@
   color: var(--text-accent);
   font: inherit;
   cursor: pointer;
+}
+
+.clearpace-link:hover {
+  text-decoration: underline;
 }
 
 .clearpace-link:focus-visible {

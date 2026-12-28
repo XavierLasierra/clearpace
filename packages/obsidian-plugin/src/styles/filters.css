@@ -11,7 +11,7 @@
   gap: var(--size-4-1);
 }
 
-.clearpace-chip {
+button.clearpace-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--size-4-1);
@@ -31,6 +31,10 @@
   border-radius: 50%;
   border: 2px solid var(--clearpace-plan, var(--text-muted));
   background: var(--clearpace-plan, var(--text-muted));
+}
+
+button.clearpace-chip:hover {
+  background: var(--background-modifier-hover);
 }
 
 .clearpace-chip[aria-pressed="false"] {

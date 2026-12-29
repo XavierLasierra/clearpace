@@ -63,7 +63,7 @@ In the plugin, a `*-service.ts` file does the work behind a command, `views/` ha
 - **A language.** Add a dictionary next to `en.ts` and list it in `i18n/translator.ts`. Keep the `{placeholders}`; a test checks them.
 - **A command.** Add a `command.<id>` text, then register the id in the plugin's `commands.ts`.
 - **A service to download runs from.** Implement `ActivitySource` (`sources/source.ts`) and add it to `SOURCES` in `sources/registry.ts`. The connect form, sync and settings pick it up from there. List its network use in the README and `docs/privacy.md`.
-- **A training method.** Add it to `builtInMethods()` in `plans/methods.ts` and write its note, with sources, in `plans/method-notes.ts`. An intensity model also needs its id and labels in the plugin's `settings/settings.ts`.
+- **A training method.** Add it to `builtInMethods()` in `plans/methods.ts` and add its id in `plans/method-notes.ts` and write its note, with sources, in `i18n/method-notes/`. An intensity model also needs its id and labels in the plugin's `settings/settings.ts`.
 - **A safety rule or alert.** Change `plans/rules.ts` or `tracking/alerts.ts` together with `docs/plan-rules.md` and the tests.
 - **An AI tool.** Add its schema and text in `assistant/tools.ts`. Build its output in `assistant/share.ts` and extend the privacy tests in `tools.test.ts`. A tool that writes needs a preview.
 - **An AI app's setup.** Add it to `AI_APPS` in `assistant/setup.ts`, in the format its documentation gives, and to `docs/ai.md`.

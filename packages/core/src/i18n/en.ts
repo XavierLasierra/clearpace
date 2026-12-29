@@ -1,5 +1,8 @@
+import { enMethodNotes } from "./method-notes/en";
+
 /** English strings: the default and the source of every message key. */
 export const en = {
+  ...enMethodNotes,
   "view.title": "Training",
   "view.loading": "Reading your training notes…",
   "view.failed": "Could not read your training notes: {reason}",

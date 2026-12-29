@@ -1,3 +1,4 @@
+import { esMethodNotes } from "./method-notes/es";
 import type { Dictionary } from "./translator";
 
 /**
@@ -5,6 +6,7 @@ import type { Dictionary } from "./translator";
  * The website uses the same terms.
  */
 export const es = {
+  ...esMethodNotes,
   "view.title": "Entrenamiento",
   "view.loading": "Leyendo tus notas de entrenamiento…",
   "view.failed": "No se han podido leer tus notas de entrenamiento: {reason}",

@@ -405,7 +405,7 @@ async function applyPlan(
 ): Promise<AppliedChange> {
   try {
     const { created } = await writeGeneratedPlan(store, layout, index, plan, t, dailyNote);
-    await writeMethodNotes(store, layout);
+    await writeMethodNotes(store, layout, t);
     return { kind: "plan", sessions: created, ...(race ? { race } : {}) };
   } catch (error) {
     if (error instanceof PlanExistsError) throw new AssistantError(t("plan-new.exists"));

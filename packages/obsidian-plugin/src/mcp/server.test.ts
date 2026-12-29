@@ -1,4 +1,4 @@
-import { Assistant, type AssistantContext } from "@clearpace/core";
+import { Assistant, type AssistantContext, createTranslator } from "@clearpace/core";
 import http from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 import { type RunningServer, serverUrl, startServer } from "./server";
@@ -12,7 +12,11 @@ async function start(port = 0) {
   const state = { token: "secret" as string | null, edit: true, errors: [] as unknown[] };
   const assistant = new Assistant({
     context: () =>
-      Promise.resolve({ layout: { root: "" }, share: {} } as unknown as AssistantContext),
+      Promise.resolve({
+        layout: { root: "" },
+        share: {},
+        t: createTranslator(),
+      } as unknown as AssistantContext),
     access: () => ({ edit: state.edit, heartRate: true, runs: true }),
     now: () => 0,
     applied: () => Promise.resolve(),

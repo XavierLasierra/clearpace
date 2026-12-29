@@ -67,14 +67,14 @@ export async function writeGeneratedPlan(
       distance: formatKm(metres(week.distance_m)),
     })
   );
-  const methods = methodLinks(plan.method);
+  const methods = methodLinks(plan.method, t);
   const body = [
     t("plan.body.intro"),
     "",
     ...overview,
     "",
     t("plan.body.methods", {
-      links: [...methods, methodNoteLink("safety"), methodNoteLink("disclaimer")].join(" · "),
+      links: [...methods, methodNoteLink("safety", t), methodNoteLink("disclaimer", t)].join(" · "),
     }),
     "",
   ].join("\n");
@@ -98,7 +98,7 @@ export async function writeSessions(
   dailyNote?: (date: string) => string | undefined,
   skip: (session: GeneratedSession) => boolean = () => false
 ): Promise<number> {
-  const footer = t("plan.body.methods", { links: methodLinks(plan.method).join(" · ") });
+  const footer = t("plan.body.methods", { links: methodLinks(plan.method, t).join(" · ") });
   let created = 0;
   for (const week of weeks) {
     for (const s of week.sessions) {
@@ -186,9 +186,9 @@ function fingerprintBody(body: string): string {
 }
 
 /** Links to the notes of the plan's methods ("block, polarized, fitness-score"), in that order. */
-function methodLinks(method: string): string[] {
+function methodLinks(method: string, t: Translate): string[] {
   const ids = method.split(",").map((id) => id.trim());
   return ids
     .filter((id): id is MethodNoteId => (METHOD_NOTE_IDS as readonly string[]).includes(id))
-    .map(methodNoteLink);
+    .map((id) => methodNoteLink(id, t));
 }

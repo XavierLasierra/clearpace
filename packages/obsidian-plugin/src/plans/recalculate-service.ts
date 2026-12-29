@@ -5,6 +5,7 @@ import {
   formatKm,
   metres,
   planRecalculation,
+  writeMethodNotes,
 } from "@clearpace/core";
 import { type App, Modal, Setting } from "obsidian";
 import { dailyNoteLinker } from "@/daily-notes";
@@ -61,6 +62,8 @@ export class RecalculateService {
           t,
           dailyNoteLinker(plugin.app)
         );
+        // The new sessions link to these notes, missing if Obsidian's language has changed.
+        await writeMethodNotes(store, plugin.layout, t);
         plugin.notify(t("recalc.done", done), "long");
       } catch (error) {
         plugin.notify(t("recalc.failed", { reason: errorMessage(error) }), "long");

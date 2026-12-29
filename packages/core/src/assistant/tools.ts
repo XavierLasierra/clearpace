@@ -1,5 +1,5 @@
 import * as z from "zod/mini";
-import { METHOD_NOTE_IDS, METHOD_NOTES } from "../plans/method-notes";
+import { METHOD_NOTE_IDS, methodNote } from "../plans/method-notes";
 import { calendarWeeks, isSession } from "../tracking/calendar";
 import { addDays, isIsoDate, weekStart } from "../tracking/dates";
 import { parseDuration } from "../units/duration";
@@ -263,7 +263,7 @@ export class Assistant {
       case "list_runs":
         return runs(context, filter, args as Args<"list_runs">);
       case "explain_method": {
-        const { title, body } = METHOD_NOTES[(args as Args<"explain_method">).topic];
+        const { title, body } = methodNote((args as Args<"explain_method">).topic, context.t);
         return { title, text: body };
       }
       case "preview_session_changes": {

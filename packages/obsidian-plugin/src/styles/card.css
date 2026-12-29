@@ -89,10 +89,6 @@
 /* Notes style buttons as boxes; the session name in the card reads as a link. */
 .clearpace-card button.clearpace-link {
   min-height: 0;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--text-accent);
 }
 
 .clearpace-card__bar--shown {

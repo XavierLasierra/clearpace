@@ -124,11 +124,14 @@ export class ConnectModal extends Modal {
         });
     }
 
-    new Setting(contentEl).setName(t("connect.startup")).addToggle((toggle) =>
-      toggle.setValue(this.syncOnStartup).onChange((value) => {
-        this.syncOnStartup = value;
-      })
-    );
+    new Setting(contentEl)
+      .setName(t("connect.startup"))
+      .setDesc(t("connect.startup-desc"))
+      .addToggle((toggle) =>
+        toggle.setValue(this.syncOnStartup).onChange((value) => {
+          this.syncOnStartup = value;
+        })
+      );
 
     contentEl.createEl("p", {
       text: t("connect.privacy", { service }),

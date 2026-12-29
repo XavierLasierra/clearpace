@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, the note format may change between versions.
 
+## 0.1.3 (2026-12-29)
+
+- ClearPace works better on several devices that share a vault. Each device keeps its own last sync and its own **Sync when Obsidian starts**, and your current settings move over by themselves.
+- A sync at startup now waits until your vault has been quiet for 15 seconds, so that runs your other device imported can arrive first. **Sync** still starts at once.
+- Two devices that import the same run write the same files, also when you did two equal runs on one day.
+- New guide: [Several devices](docs/several-devices.md), with Git and Obsidian Sync.
+
 ## 0.1.2 (2026-12-29)
 
 - A run left open when Obsidian closes shows its charts again when it reopens.

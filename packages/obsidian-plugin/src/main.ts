@@ -70,6 +70,7 @@ export default class ClearPacePlugin extends Plugin {
   async onload(): Promise<void> {
     this.t = createTranslator(dictionaryFor(getLanguage()));
     this.settings = readSettings(await this.loadData());
+    this.sources.adoptShared();
 
     this.registerView(VIEW_TYPE_TRAINING, (leaf) => new TrainingView(leaf, this));
     this.registerMarkdownCodeBlockProcessor(ACTIVITY_CARD_BLOCK, (_source, el, ctx) => {
@@ -97,13 +98,14 @@ export default class ClearPacePlugin extends Plugin {
       void this.index.rebuild().then(() => {
         void this.profile.fillLoads();
         this.importer.scanWatchedFolder();
-        void this.sources.syncAll(true);
+        this.sources.syncOnStartup();
       });
     });
   }
 
   onunload(): void {
     this.matcher.stop();
+    this.sources.stop();
     this.aiApps.stop();
   }
 

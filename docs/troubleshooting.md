@@ -16,7 +16,7 @@
 
 **The training view lists a note with a problem.** The message names the note and what is wrong. Correct that property in the note, or undo your last change to it. The keys are in [the note format](vault-format.md#frontmatter).
 
-**It says a note is a copy of a run.** Your sync tool probably left a conflict copy. ClearPace counts the run once. Delete the copy it names.
+**It says a note is a copy of a run.** Your sync tool probably left a conflict copy. ClearPace counts the run once. Delete the copy it names. For other sync problems, see [Several devices](several-devices.md#if-something-goes-wrong).
 
 **It says a note was written by a newer ClearPace.** Update ClearPace on this device.
 
@@ -28,7 +28,9 @@
 
 **Garmin is limiting requests, or having problems.** Wait a while and sync again. ClearPace continues from the last sync.
 
-**My other device says Garmin is not connected.** The key stays on the device where you entered it. [Connect Garmin there too](garmin.md#several-devices), or let your vault sync bring the runs.
+**My other device says Garmin is not connected.** The key stays on the device where you entered it. Let your [vault sync bring the runs](several-devices.md), or connect Garmin there too.
+
+**Nothing happens when Obsidian starts.** With **Sync when Obsidian starts** on, ClearPace waits until your vault has been quiet for 15 seconds, two minutes at most. Press **Sync** to start at once. The switch belongs to each device, so turn it on where you connected Garmin.
 
 **Disconnecting in one vault on my phone disconnected another.** Before version 1.16.2, Obsidian could share secrets between vaults on the same phone. Update Obsidian, then connect again.
 

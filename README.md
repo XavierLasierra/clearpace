@@ -49,6 +49,7 @@ On a computer, Claude, ChatGPT and other AI apps can read your training and chan
 
 - [Getting started](docs/getting-started.md)
 - [Garmin](docs/garmin.md): get your runs, and put workouts on your watch
+- [Several devices](docs/several-devices.md): sync your vault between a computer and a phone
 - [Everyday use](docs/everyday-use.md): follow, change and review your training
 - [AI apps](docs/ai.md): ask Claude, ChatGPT and others about your training, and let them change plans
 - [Troubleshooting](docs/troubleshooting.md)

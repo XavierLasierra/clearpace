@@ -43,7 +43,10 @@ export interface ClearPaceSettings {
   defaultIntensity: IntensityId;
   /** How much of the route the activity card draws. */
   routeShape: RouteShape;
-  /** Connected services by source id; keys stay in Obsidian's secret storage. */
+  /**
+   * Where versions up to 0.1.2 kept connected services. Only read, by DeviceSources.adopt, and
+   * written back unchanged for devices that have not moved it to their own storage yet.
+   */
   sources: Record<string, SourceSettings>;
   /** Runner profile for load and paces; 0 means not set. */
   hrRestBpm: number;

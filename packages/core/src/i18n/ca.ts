@@ -509,6 +509,8 @@ export const ca = {
   "connect.expiry-days": "{days} dies",
   "connect.expiry-year": "1 any",
   "connect.startup": "Sincronitza en obrir Obsidian",
+  "connect.startup-desc":
+    "Només en aquest dispositiu. Comença uns 15 segons després d'obrir-lo, perquè abans se sincronitzi la teva arca.",
   "connect.from": "Importa activitats des del",
   "connect.from-desc":
     "Comença amb el teu pla actiu més antic, o fa 30 dies. Pots anar fins al {date}; com més activitats, més triga.",

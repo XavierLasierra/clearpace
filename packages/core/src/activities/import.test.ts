@@ -50,6 +50,28 @@ describe("importActivityFiles", () => {
     expect(ctx.store.binaries.has("CP/Activities/2026/2026-12-15 Run 3.0 km.fit")).toBe(true);
   });
 
+  it("writes the same note and file on two devices, whatever their time zone or file name", async () => {
+    const shared = {
+      profile: { vdot: 50, hr_rest_bpm: 50, hr_threshold_bpm: 170 },
+      dailyNote: (date: string) => `Daily/${date}`,
+    };
+    const desktop = { ...context(), ...shared, offsetAt: () => 60 };
+    const phone = { ...context(), ...shared, offsetAt: () => -300 };
+    await importActivityFiles(desktop, [{ name: "garmin-1.fit", bytes: garminRun() }]);
+    await importActivityFiles(phone, [
+      { name: "run.zip", bytes: zipSync({ "1_ACTIVITY.fit": garminRun() }) },
+    ]);
+
+    // Compared as text, because key order also decides the bytes of a note.
+    const bytes = ({ store }: { store: MemoryStore }) =>
+      JSON.stringify([
+        [...store.notes],
+        [...store.binaries].map(([path, data]) => [path, [...data]]),
+      ]);
+    expect(desktop.store.notes.size).toBe(1);
+    expect(bytes(phone)).toBe(bytes(desktop));
+  });
+
   it("writes the training load when a profile allows it, and none without", async () => {
     const daily = { ...context(), dailyNote: (date: string) => `Daily/${date}` };
     await importActivityFiles(daily, [{ name: "run.fit", bytes: garminRun() }]);

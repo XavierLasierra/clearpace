@@ -202,7 +202,8 @@ export class ClearPaceSettingTab extends PluginSettingTab {
     if (key === AI_ENABLED) return this.plugin.aiApps.enabled;
     if (key === AI_APP) return this.aiApp;
     const startup = startupSourceId(key);
-    if (startup !== undefined) return this.plugin.settings.sources[startup]?.syncOnStartup ?? false;
+    if (startup !== undefined)
+      return this.plugin.sources.settingsFor(startup)?.syncOnStartup ?? false;
     return this.plugin.settings[key as Key];
   }
 
@@ -218,7 +219,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
       return;
     }
     const startup = startupSourceId(key);
-    if (startup !== undefined) await this.saveStartup(startup, value === true);
+    if (startup !== undefined) this.plugin.sources.setSyncOnStartup(startup, value === true);
     else await this.save(key, value);
     if (key === "aiPort") {
       await this.plugin.aiApps.restart();
@@ -284,7 +285,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
 
   /** Rows for one service: set up, or replace, disconnect and sync on start. */
   private sourceDefinitions(source: ActivitySource): SettingDefinition[] {
-    const { t, settings } = this.plugin;
+    const { t } = this.plugin;
     const service = t(source.name);
     if (!this.isConnected(source)) {
       return [
@@ -303,10 +304,11 @@ export class ClearPaceSettingTab extends PluginSettingTab {
       },
       {
         name: t("connect.startup"),
+        desc: t("connect.startup-desc"),
         control: {
           type: "toggle",
           key: `${STARTUP_PREFIX}${source.id}`,
-          defaultValue: settings.sources[source.id]?.syncOnStartup ?? false,
+          defaultValue: this.plugin.sources.settingsFor(source.id)?.syncOnStartup ?? false,
         },
       },
       {
@@ -326,8 +328,8 @@ export class ClearPaceSettingTab extends PluginSettingTab {
 
   /** "Connected. Key expires 12 Mar 2027. Last sync 14 Dec 2026." */
   private status(source: ActivitySource): string {
-    const { t, settings } = this.plugin;
-    const entry = settings.sources[source.id];
+    const { t, sources } = this.plugin;
+    const entry = sources.settingsFor(source.id);
     const day = (date: string) => showDate(date, "dayMonthYear");
     return [
       t("settings.sources.connected"),
@@ -336,15 +338,6 @@ export class ClearPaceSettingTab extends PluginSettingTab {
         ? [t("settings.sources.synced", { date: day(entry.syncedThrough) })]
         : []),
     ].join(" ");
-  }
-
-  private async saveStartup(id: string, syncOnStartup: boolean): Promise<void> {
-    const { sources } = this.plugin.settings;
-    const entry = sources[id];
-    if (!entry) return;
-    await this.plugin.updateSettings({
-      sources: { ...sources, [id]: { ...entry, syncOnStartup } },
-    });
   }
 
   /** Loads wait for the tab to close: while typing, the profile is half filled in. */

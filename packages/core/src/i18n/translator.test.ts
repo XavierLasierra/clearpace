@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createTranslator, dictionaryFor } from "./translator";
+import { ca } from "./ca";
+import { en } from "./en";
+import { es } from "./es";
+import { createTranslator, dictionaryFor, type MessageKey } from "./translator";
 
 describe("translator", () => {
   it("interpolates variables", () => {
@@ -16,6 +19,18 @@ describe("translator", () => {
   });
 
   it("returns English for untranslated languages", () => {
-    expect(createTranslator(dictionaryFor("es-ES"))("view.title")).toBe("Training");
+    expect(createTranslator(dictionaryFor("fr-FR"))("view.title")).toBe("Training");
+  });
+
+  it("finds a translation by language, with or without a region", () => {
+    expect(createTranslator(dictionaryFor("ca"))("view.import")).toBe("Importa activitats");
+    expect(createTranslator(dictionaryFor("es-ES"))("view.import")).toBe("Importar actividades");
+  });
+
+  it.each(Object.entries({ es, ca }))("keeps the placeholders of every text in %s", (_, texts) => {
+    const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+    for (const [key, text] of Object.entries(texts)) {
+      expect(placeholders(text), key).toEqual(placeholders(en[key as MessageKey]));
+    }
   });
 });

@@ -59,8 +59,8 @@ In the plugin, a `*-service.ts` file does the work behind a command, `views/` ha
 
 ## Common changes
 
-- **A text.** Add the key to `i18n/en.ts` and read it with `t()`. A misspelled key fails the typecheck.
-- **A language.** Add a dictionary next to `en.ts` and list it in `i18n/translator.ts`. Missing keys fall back to English.
+- **A text.** Add the key to `i18n/en.ts` and read it with `t()`. A misspelled key fails the typecheck. Add it to `es.ts` and `ca.ts` too if you can; a missing text shows in English.
+- **A language.** Add a dictionary next to `en.ts` and list it in `i18n/translator.ts`. Keep the `{placeholders}`; a test checks them.
 - **A command.** Add a `command.<id>` text, then register the id in the plugin's `commands.ts`.
 - **A service to download runs from.** Implement `ActivitySource` (`sources/source.ts`) and add it to `SOURCES` in `sources/registry.ts`. The connect form, sync and settings pick it up from there. List its network use in the README and `docs/privacy.md`.
 - **A training method.** Add it to `builtInMethods()` in `plans/methods.ts` and write its note, with sources, in `plans/method-notes.ts`. An intensity model also needs its id and labels in the plugin's `settings/settings.ts`.

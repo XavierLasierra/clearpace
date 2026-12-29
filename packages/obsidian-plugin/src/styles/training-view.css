@@ -1,6 +1,7 @@
 /* Header: title and icon actions, set off from the content by a rule. */
 .clearpace-panel__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--size-4-2);
 }
@@ -52,6 +53,7 @@
   padding: 2px;
   border-radius: var(--radius-m);
   background: var(--background-modifier-hover);
+  flex-wrap: wrap;
 }
 
 .clearpace-segmented button[role="radio"] {

@@ -1,4 +1,6 @@
+import { ca } from "./ca";
 import { en } from "./en";
+import { es } from "./es";
 
 export type MessageKey = keyof typeof en;
 export type Dictionary = Partial<Record<MessageKey, string>>;
@@ -18,7 +20,7 @@ export function createTranslator(dictionary: Dictionary = {}): Translate {
   };
 }
 
-const dictionaries: Readonly<Record<string, Dictionary>> = { en };
+const dictionaries: Readonly<Record<string, Dictionary>> = { en, es, ca };
 
 /** Dictionary for a language code such as "en" or "es-ES"; English when not translated. */
 export function dictionaryFor(language: string): Dictionary {

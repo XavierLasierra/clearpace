@@ -15,7 +15,7 @@ A running planner inside [Obsidian](https://obsidian.md). ClearPace builds a pla
 
 ## Install
 
-You need Obsidian 1.13.0 or later, on a computer or phone.
+You need Obsidian 1.13.0 or later, on a computer or phone. ClearPace follows Obsidian's language: English, Spanish or Catalan. These guides are in English.
 
 1. In Obsidian, open **Settings → Community plugins**. Turn community plugins on if they are off.
 2. Select **Browse**, search for **ClearPace**, install it and enable it.

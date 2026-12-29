@@ -1,6 +1,20 @@
 # Contributing
 
-Thanks for your interest in ClearPace.
+Thanks for your interest in ClearPace. You don't need to code to help:
+
+- **Report a bug or suggest an idea.** [Open an issue](https://github.com/XavierLasierra/clearpace/issues/new/choose). For a security problem, follow [SECURITY.md](SECURITY.md) instead.
+- **Improve the docs.** Open the file on GitHub and select the pencil. GitHub makes a copy for you and opens a pull request.
+- **Change the code.** Follow the steps below.
+
+## Send a change
+
+1. For anything larger than a small fix, open an issue first so we can agree on the approach.
+2. [Fork the repository](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo), clone your fork and create a branch.
+3. [Set up](#set-up) the project and make your change. Add or update tests when behaviour changes.
+4. Run the [checks](#rules).
+5. Push the branch and [open a pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork) to `main`. Say what changed and why, with a screenshot if it changes the UI.
+
+New to pull requests? GitHub's [guide to contributing](https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project) walks through one.
 
 ## Set up
 
@@ -18,7 +32,6 @@ Open `dev-vault/` in Obsidian as a vault and trust the plugin. It has sample run
 ## Rules
 
 - **Licence.** ClearPace is AGPL-3.0. By opening a pull request you agree that your contribution is licensed under AGPL-3.0. There is no contributor licence agreement.
-- **Before larger changes,** open an issue so we can agree on the approach.
 - **Checks.** `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` must pass. CI runs them on every pull request.
 - **Code.** [AGENTS.md](AGENTS.md) has the rules for the plugin and the note format.
 - **Commits.** Use the `type(scope): subject` form, for example `feat(core): add fitness score paces`.

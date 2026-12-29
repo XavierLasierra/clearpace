@@ -92,12 +92,34 @@ Skipping a session sets `skipped_by: user`, and matching then leaves it out.
 
 After an import or a sync, and whenever you run **Match runs to plan**, ClearPace links activities to the sessions of active plans. A plan is active until a week after its race date.
 
-- An activity is linked to a session on the same date. When a day has several sessions or runs, the closest match to the target distance (or, without one, the target duration) wins; a run started in the other half of the day than the session's `slot` counts as a worse match, and the laps break ties: a run whose laps show at least three separate faster bursts (`structure: intervals`) goes to an interval, repetition or fartlek session first, and a steady run to any other type. Runs without laps (GPX) are matched on distance alone.
-- A session can have several runs, such as a warm-up, a race and a cool-down recorded separately. The run matched above is the main run. Any run left over that day within 60 minutes of it, before or after, joins the same session; the gap is measured from the end of the earlier run, using its moving time. Runs without a start time, strength workouts and runs you unlinked never join. Only the main run is in the session's `activity`; the others just carry `session` in their own notes. If several runs link to a session without a main run, the longest becomes it.
-- Both notes get a link: `activity: "[[…]]"` on the session, `session: "[[…]]"` on the activity. ClearPace only adds a link where there is none, and never rewrites one that points at an existing note, so a link you write by hand always wins. To rematch, open the activity and run **Link this run to a session** (sessions of active plans within a week of the run). A session that already has a run keeps it and counts both; to replace a run, unlink the old one. To take a run out, use **Unlink this run from the plan**. Unlinking sets `unplanned_by: user`, so matching leaves the run out until you link it again; the session it counted for gets its status from the runs left, or goes back to `planned` (`skipped` once its date has passed).
+### Which session a run goes to
+
+- A run is linked to a session on the same date.
+- When a day has several sessions or runs, the closest match to the target distance wins, or to the target duration when there is no distance. A run started in the other half of the day than the session's `slot` counts as a worse match.
+- Laps break ties. A run whose laps show at least three separate faster bursts (`structure: intervals`) goes first to an interval, repetition or fartlek session, and a steady run to any other type. Runs without laps (GPX) are matched on distance alone.
+
+### Several runs in one session
+
+- A session can have several runs, such as a warm-up, a race and a cool-down recorded separately. The run matched above is the main run.
+- Any run left over that day joins the same session when it is within 60 minutes of the main run, before or after. The gap is measured from the end of the earlier run, using its moving time.
+- Runs without a start time, strength workouts and runs you unlinked never join.
+- Only the main run is in the session's `activity`; the others just carry `session` in their own notes. If several runs link to a session without a main run, the longest becomes it.
+
+### Links
+
+- Both notes get a link: `activity: "[[…]]"` on the session, `session: "[[…]]"` on the activity.
+- ClearPace only adds a link where there is none, and never rewrites one that points at an existing note, so a link you write by hand always wins.
+- **Link this run to a session** rematches a run, to a session of an active plan within a week of it. A session that already has a run keeps it and counts both; to replace a run, unlink the old one.
+- **Unlink this run from the plan** takes a run out. It sets `unplanned_by: user`, so matching leaves the run out until you link it again. The session gets its status from the runs left, or goes back to `planned` (`skipped` once its date has passed).
 - A link whose note ClearPace cannot pick out (two notes with the same name, say) is left alone, and so is its session.
-- The session's `status` becomes `done`, or `partial` when its runs together covered less than 80% of the target distance (or duration). When a run is newly linked, the status is worked out from it; once the link is in the note, a `done` or `partial` status stays as it is, so you can correct it by hand. The one exception: a run that joins later can turn `partial` into `done`. A past session with no activity becomes `skipped`. A status you set by hand on a session without an activity is kept, so you can mark a run you did without a watch as `done`.
-- If a linked note is deleted, its link is removed. A session that was `done` or `partial` through its main run goes back to `planned` (or `skipped` once its date has passed), unless another run linked to it takes over. Deleting one of its other runs leaves the saved status as it is, so correct it by hand if needed.
+- If a linked note is deleted, its link is removed.
+
+### Status
+
+- A session becomes `done`, or `partial` when its runs together covered less than 80% of the target distance (or duration). A past session with no activity becomes `skipped`.
+- The status is worked out when a run is newly linked. After that, a `done` or `partial` status stays as it is, so you can correct it by hand. The one exception: a run that joins later can turn `partial` into `done`.
+- A status you set by hand on a session without an activity is kept, so you can mark a run you did without a watch as `done`.
+- When the main run's note is deleted, a `done` or `partial` session goes back to `planned` (or `skipped` once its date has passed), unless another run linked to it takes over. Deleting one of its other runs leaves the status as it is, so correct it by hand if needed.
 
 ## Daily notes and weekly reviews
 

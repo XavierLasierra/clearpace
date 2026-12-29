@@ -49,12 +49,41 @@ GitSync also has an iPhone app. We have not tried it with ClearPace.
 
 ## With Obsidian Sync
 
-> We have not tested this setup. The steps follow [Obsidian's help](https://obsidian.md/help/sync/settings).
+> We have not tested this setup. The steps follow Obsidian's own help for [setting up](https://obsidian.md/help/sync/setup) and [choosing what to sync](https://obsidian.md/help/sync/settings), read in December 2026. If something differs, trust the app, and [tell us](https://github.com/XavierLasierra/clearpace/issues).
 
-Set these on every device, under **Settings → Sync**, because Obsidian does not copy them between devices:
+You need an Obsidian account with a Sync plan. First stop any other tool that syncs this vault. Obsidian advises against using Sync together with iCloud, Dropbox, OneDrive or Google Drive, which on a Mac can include your Documents and Desktop folders.
 
-1. Turn on **Sync all other types**. Without it, the FIT files stay behind and runs have no charts on the other devices.
-2. Turn on **Active community plugin list** and **Installed community plugin list**, so that ClearPace and its settings arrive too.
+### On the device that has your vault
+
+1. Make a backup copy of the vault folder.
+2. Under **Settings → General**, log in to your account. Under **Settings → Core plugins**, turn on **Sync**.
+3. Under **Settings → Sync**, next to **Remote vault**, select **Choose**, then **Create new vault**. If you set an encryption password, keep it safe: the other devices ask for it.
+4. Select **Connect**, but do not start syncing yet.
+5. [Choose what to sync](#choose-what-to-sync), then close Obsidian completely and open it again.
+6. Back in **Settings → Sync**, select **Start syncing** or **Resume**. Wait for the green circle with a check mark: bottom right on a computer, in the right sidebar on a phone.
+
+### On each other device
+
+1. Start without a copy of the vault, so that two copies are not merged. On the screen where you pick a vault, choose **Open vault from Obsidian Sync** on a computer, or **Setup Obsidian Sync** on a phone. Log in and connect to the remote vault.
+2. Before you start syncing, close the window that opens and [choose what to sync](#choose-what-to-sync) here too.
+3. Close Obsidian completely, open it again and start syncing.
+4. When it has finished, restart Obsidian once more so that ClearPace loads. If Obsidian asks, allow community plugins.
+
+### Choose what to sync
+
+Obsidian does not copy these choices between devices, so set them on each one, under **Settings → Sync**:
+
+| Turn on                                                                  | Without it                                                                 |
+| :----------------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| **Sync all other types**                                                 | FIT and GPX files stay behind, so runs have no charts on the other devices |
+| **Active community plugin list** and **Installed community plugin list** | ClearPace has to be installed and set up by hand on each device            |
+
+### Good to know
+
+- Obsidian syncs only while it is open. After a run, open it on the device with Garmin connected and wait for the check mark.
+- The Standard plan allows files up to 5 MB each. The FIT file of a run is normally far smaller.
+- If two devices change the same note, Obsidian merges both versions. To get a second note instead, change **Conflict resolution**, on each device.
+- To get back an older version of a note, right-click it, or press and hold on a phone, and choose **Open version history**. For deleted notes, see **Deleted files** under **Settings → Sync**.
 
 ## When a sync at startup begins
 
@@ -62,7 +91,7 @@ With **Sync when Obsidian starts** on, ClearPace first gives your vault sync tim
 
 ## If something goes wrong
 
-**A run shows twice.** Your sync tool left a copy of the note. The training view names it: delete that one. ClearPace counts the run once either way.
+**A run shows twice.** Your sync tool left a copy of the note, for example with `Conflicted copy` in its name. The training view names it: delete that one. ClearPace counts the run once either way.
 
 **A note has lines with `<<<<<<<` and `>>>>>>>`.** Two devices changed it, and Git kept both versions. Between those lines, keep the text you want, and delete the rest and the marker lines.
 

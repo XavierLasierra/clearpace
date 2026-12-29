@@ -63,20 +63,30 @@ async function syncWindow(
   dates: { readonly startDate: string; readonly endDate: string },
   outcomes: ImportOutcome[]
 ): Promise<void> {
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const activities = await client.listActivities({
-      ...dates,
-      start: page * PAGE_SIZE,
-      limit: PAGE_SIZE,
-    });
-    for (const activity of activities.filter((a) => isImportedType(a.typeKey))) {
-      const zip = await client.downloadActivity(activity.id);
+  const downloads: { readonly id: string; readonly zip: Uint8Array }[] = [];
+  try {
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const activities = await client.listActivities({
+        ...dates,
+        start: page * PAGE_SIZE,
+        limit: PAGE_SIZE,
+      });
+      for (const { id } of activities.filter((a) => isImportedType(a.typeKey))) {
+        downloads.push({ id, zip: await client.downloadActivity(id) });
+      }
+      if (activities.length < PAGE_SIZE) break;
+    }
+  } finally {
+    // Also after an error: what arrived is imported, so one bad download does not hold back the
+    // rest. In upload order, because two equal runs on one day share a name and the second gets
+    // " 2": a device that syncs after each run and one that syncs both at once must agree on it.
+    downloads.sort((a, b) => Number(a.id) - Number(b.id));
+    for (const { id, zip } of downloads) {
       const imported = await importActivityFiles(context, [
-        { name: `garmin-${activity.id}.zip`, bytes: zip },
+        { name: `garmin-${id}.zip`, bytes: zip },
       ]);
       // An activity without a recording has nothing to import, and nothing the runner can fix.
       outcomes.push(...imported.filter((o) => o.status !== "empty"));
     }
-    if (activities.length < PAGE_SIZE) break;
   }
 }

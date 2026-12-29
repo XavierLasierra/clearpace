@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ImportContext } from "../activities/import";
 import { createTranslator } from "../i18n/translator";
 import { SourceError } from "../sources/source";
-import { garminRun } from "../testing/fit-fixture";
+import { encodeFit, garminRun, MANUFACTURER, SPORT } from "../testing/fit-fixture";
 import { MemoryStore } from "../testing/memory-store";
 import { NoteIndex } from "../vault/note-index";
 import type { GarminActivity, GarminClient } from "./client";
@@ -104,6 +104,54 @@ describe("syncGarmin", () => {
     const fake = fakeClient([page(1)]);
     fake.downloadActivity.mockResolvedValueOnce(zipSync({ "readme.txt": new Uint8Array([1]) }));
     expect((await syncGarmin(fake.client, context(), {}, NOW)).outcomes).toEqual([]);
+  });
+
+  /** Two runs of the same length on one day, so both want the same note name. */
+  const twins: Record<string, Uint8Array> = Object.fromEntries(
+    [
+      ["101", "2026-12-14T07:00:00Z"],
+      ["102", "2026-12-14T18:00:00Z"],
+    ].map(([id = "", start = ""]) => [
+      id,
+      zipSync({
+        "a.fit": encodeFit({
+          manufacturer: MANUFACTURER.garmin,
+          serial: 9,
+          sport: SPORT.running,
+          startUtc: new Date(start),
+          laps: [{ distance_m: 3000, duration_s: 900 }],
+        }),
+      }),
+    ])
+  );
+
+  function twinClient(ids: string[], broken?: string) {
+    return {
+      listActivities: () => Promise.resolve(ids.map((id) => ({ id, typeKey: "running" }))),
+      downloadActivity: (id: string) =>
+        id === broken
+          ? Promise.reject(new SourceError("server", "Garmin server error 500.", 500))
+          : Promise.resolve(twins[id]),
+    } as unknown as GarminClient;
+  }
+
+  it("names equal runs alike on a device that syncs after each and one that syncs both", async () => {
+    const each = context();
+    await syncGarmin(twinClient(["101"]), each, {}, NOW);
+    await each.index.rebuild();
+    await syncGarmin(twinClient(["102", "101"]), each, {}, NOW);
+    const both = context();
+    await syncGarmin(twinClient(["102", "101"]), both, {}, NOW);
+
+    const notes = (ctx: ImportContext) => (ctx.store as MemoryStore).notes;
+    expect(notes(both).size).toBe(2);
+    expect(notes(both)).toEqual(notes(each));
+  });
+
+  it("still imports newer runs when an older one cannot be downloaded", async () => {
+    const ctx = context();
+    await expect(syncGarmin(twinClient(["102", "101"], "101"), ctx, {}, NOW)).rejects.toThrow();
+    expect((ctx.store as MemoryStore).notes.size).toBe(1);
   });
 
   it("recognises Garmin's run and strength types", () => {

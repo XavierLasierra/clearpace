@@ -7,6 +7,8 @@
 
 A running planner inside [Obsidian](https://obsidian.md). ClearPace builds a plan for your road race, from 5K to the marathon, explains every session, and compares the plan with the runs you did. Everything stays in your vault as notes and files you can read without ClearPace.
 
+See it in pictures at [clearpace.lasierra.app](https://clearpace.lasierra.app), in English, Spanish and Catalan.
+
 > **Alpha.** ClearPace works end to end, but it has not been tested over a full training block yet. The note format may change before 1.0.
 
 ![The training view: a week of sessions, with the distance run against the distance planned](docs/images/week.png)

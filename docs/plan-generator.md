@@ -60,7 +60,7 @@ Strength goes on the chosen strength days. On a day that also has a run, it is s
 
 ## Method notes
 
-The first plan also copies seven notes into `<root>/Methods/`. They explain each method, its evidence and its limits, with sources. An existing note is never overwritten, so you can edit them.
+The first plan also copies seven notes into `<root>/Methods/`, in Obsidian's language. They explain each method, its evidence and its limits, with sources. An existing note is never overwritten, so you can edit them. If you change Obsidian's language, the next plan or recalculation adds the notes in the new one.
 
 ## Writing to the vault
 

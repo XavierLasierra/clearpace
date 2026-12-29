@@ -61,7 +61,7 @@ export class NewPlanService {
     }
     // The plan exists now: whatever happens next, the form closes. The method notes the
     // sessions link to are copied after it; ones already there (perhaps edited) are kept.
-    await writeMethodNotes(plugin.store, plugin.layout);
+    await writeMethodNotes(plugin.store, plugin.layout, t);
     const time_s = parseDuration(race.time);
     if (time_s !== undefined) {
       void plugin.profile.saveFirstRace({ distance: race.distance, time_s });

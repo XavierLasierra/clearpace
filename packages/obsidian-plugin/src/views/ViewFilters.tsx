@@ -1,6 +1,6 @@
 import type { CalendarPlan, CalendarShow, MessageKey } from "@clearpace/core";
 import { planColor } from "./rows";
-import { useView } from "@/react/view-context";
+import { useView } from "@/preact/view-context";
 import { SegmentedControl, ToggleChip } from "./controls";
 
 const SHOW_LABEL: Record<CalendarShow, MessageKey> = {

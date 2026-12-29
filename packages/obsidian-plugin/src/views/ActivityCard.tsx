@@ -1,5 +1,5 @@
 import type { ActivityCard as Card, LapChart, PaceVerdict, Translate } from "@clearpace/core";
-import { useState } from "react";
+import { useState } from "preact/compat";
 import { ProfileCharts } from "./ProfileCharts";
 import { StatusChip } from "./rows";
 

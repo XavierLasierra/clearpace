@@ -1,6 +1,6 @@
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import type ClearPacePlugin from "@/main";
-import { ReactMount } from "@/react/mount";
+import { PreactMount } from "@/preact/mount";
 import { hasRace, importFolder } from "@/settings/settings";
 import { TrainingPanel } from "./TrainingPanel";
 
@@ -8,7 +8,7 @@ export const VIEW_TYPE_TRAINING = "clearpace-training";
 export const VIEW_ICON = "footprints";
 
 export class TrainingView extends ItemView {
-  private readonly mount = new ReactMount(this.contentEl);
+  private readonly mount = new PreactMount(this.contentEl);
 
   constructor(
     leaf: WorkspaceLeaf,

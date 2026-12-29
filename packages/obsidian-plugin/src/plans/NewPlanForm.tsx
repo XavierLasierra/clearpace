@@ -17,7 +17,7 @@ import {
   type WeekPattern,
   parseKm,
 } from "@clearpace/core";
-import { type SyntheticEvent, useId, useMemo, useState } from "react";
+import { type SyntheticEvent, useEffect, useId, useMemo, useRef, useState } from "preact/compat";
 import { SegmentedControl } from "@/views/controls";
 import { PlanPreview, planSummary } from "./PlanPreview";
 import { WeekDaysPicker } from "./WeekDaysPicker";
@@ -70,6 +70,9 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const id = useId();
+  // Preact does not focus autoFocus elements.
+  const nameInput = useRef<HTMLInputElement>(null);
+  useEffect(() => nameInput.current?.focus(), []);
 
   const vdot = useMemo(() => {
     const time = parseDuration(recentTime);
@@ -129,9 +132,9 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
           <input
             id={field("name")}
             type="text"
-            autoFocus
+            ref={nameInput}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => setName(e.currentTarget.value)}
           />
           <span>{t("plan-new.distance")}</span>
           <SegmentedControl
@@ -146,7 +149,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
             type="date"
             className="clearpace-date"
             value={raceDate}
-            onChange={(e) => setRaceDate(e.target.value)}
+            onChange={(e) => setRaceDate(e.currentTarget.value)}
           />
           <label htmlFor={field("start-date")}>{t("plan-new.start-date")}</label>
           <input
@@ -154,7 +157,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
             type="date"
             className="clearpace-date"
             value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
+            onChange={(e) => setStartDate(e.currentTarget.value)}
           />
           <label htmlFor={field("goal")}>{t("plan-new.goal")}</label>
           <input
@@ -163,7 +166,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
             placeholder="1:45:00"
             aria-describedby={field("goal-desc")}
             value={goalTime}
-            onChange={(e) => setGoalTime(e.target.value)}
+            onChange={(e) => setGoalTime(e.currentTarget.value)}
           />
           <p id={field("goal-desc")} className="clearpace-new-plan__hint">
             {t("plan-new.goal-desc")}
@@ -188,7 +191,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
             placeholder="25:00"
             aria-describedby={field("vdot")}
             value={recentTime}
-            onChange={(e) => setRecentTime(e.target.value)}
+            onChange={(e) => setRecentTime(e.currentTarget.value)}
           />
           <p id={field("vdot")} className="clearpace-new-plan__hint">
             {Number.isFinite(vdot)
@@ -202,7 +205,7 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
             inputMode="decimal"
             placeholder="30"
             value={weeklyKm}
-            onChange={(e) => setWeeklyKm(e.target.value)}
+            onChange={(e) => setWeeklyKm(e.currentTarget.value)}
           />
         </div>
       </fieldset>

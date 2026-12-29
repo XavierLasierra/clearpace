@@ -18,8 +18,8 @@ import {
   type WorkoutItem,
   workoutView,
 } from "@clearpace/core";
-import { useState } from "react";
-import { useView } from "@/react/view-context";
+import { useState } from "preact/compat";
+import { useView } from "@/preact/view-context";
 import { WorkoutView } from "@/views/WorkoutView";
 import { Order, StepEditor } from "./StepEditor";
 
@@ -87,11 +87,11 @@ export function WorkoutBuilder({
         <div className="clearpace-builder__meta">
           <label>
             {t("workout-builder.name")}
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
+            <input type="text" value={name} onChange={(e) => setName(e.currentTarget.value)} />
           </label>
           <label>
             {t("workout-builder.type")}
-            <select value={type} onChange={(e) => setType(e.target.value as SessionType)}>
+            <select value={type} onChange={(e) => setType(e.currentTarget.value as SessionType)}>
               {SESSION_TYPES.filter((s) => s !== "strength").map((s) => (
                 <option key={s} value={s}>
                   {t(`session-type.${s}`)}
@@ -112,7 +112,7 @@ export function WorkoutBuilder({
           <select
             value=""
             onChange={(e) => {
-              const picked = library[Number(e.target.value)];
+              const picked = library[Number(e.currentTarget.value)];
               if (picked) setItems(toDrafts(picked.steps));
             }}
           >
@@ -141,7 +141,9 @@ export function WorkoutBuilder({
                     min={MIN_REPEAT}
                     max={MAX_REPEAT}
                     value={item.repeat}
-                    onChange={(e) => setItems(setRepeatCount(items, i, Number(e.target.value)))}
+                    onChange={(e) =>
+                      setItems(setRepeatCount(items, i, Number(e.currentTarget.value)))
+                    }
                   />
                 </label>
                 <Order
@@ -207,7 +209,7 @@ export function WorkoutBuilder({
             <input
               type="text"
               value={libraryName}
-              onChange={(e) => setLibraryName(e.target.value)}
+              onChange={(e) => setLibraryName(e.currentTarget.value)}
             />
           </label>
           <button

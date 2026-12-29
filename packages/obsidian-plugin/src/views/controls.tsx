@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, useRef } from "preact/compat";
 import { IconButton } from "./IconButton";
 
 interface Option<T extends string> {

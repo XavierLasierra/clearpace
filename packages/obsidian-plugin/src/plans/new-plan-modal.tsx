@@ -1,12 +1,12 @@
 import type { GeneratedPlan } from "@clearpace/core";
 import type { App } from "obsidian";
-import type { ReactNode } from "react";
+import type { ReactNode } from "preact/compat";
 import type ClearPacePlugin from "@/main";
-import { ReactModal } from "@/react/mount";
+import { PreactModal } from "@/preact/mount";
 import { type NewPlanDefaults, NewPlanForm, type RecentRace } from "./NewPlanForm";
 
-/** Hosts the React "New plan" form. */
-export class NewPlanModal extends ReactModal {
+/** Hosts the "New plan" form. */
+export class NewPlanModal extends PreactModal {
   constructor(
     app: App,
     private readonly plugin: ClearPacePlugin,

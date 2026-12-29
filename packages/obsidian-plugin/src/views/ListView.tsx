@@ -7,9 +7,9 @@ import {
   type PlanFinding,
   weekStart,
 } from "@clearpace/core";
-import { useId } from "react";
+import { useId } from "preact/compat";
 import { EntryList, FindingList, stripeClass, volumeText } from "./rows";
-import { useView } from "@/react/view-context";
+import { useView } from "@/preact/view-context";
 import { showDate } from "@/date-format";
 
 interface ListViewProps {

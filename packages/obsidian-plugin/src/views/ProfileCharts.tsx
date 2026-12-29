@@ -1,5 +1,5 @@
 import { type ActivityProfile, profileReadout, type Series, type Translate } from "@clearpace/core";
-import { type KeyboardEvent, type PointerEvent, type ReactNode, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useState } from "preact/compat";
 
 /** Drawing units: every chart along the run is this wide; lines keep 2px with any width. */
 const WIDTH = 100;

@@ -1,7 +1,7 @@
 import { type NoteIndex, workoutView } from "@clearpace/core";
-import type { ReactNode } from "react";
-import { IndexBlock } from "@/react/mount";
-import { useView } from "@/react/view-context";
+import type { ReactNode } from "preact/compat";
+import { IndexBlock } from "@/preact/mount";
+import { useView } from "@/preact/view-context";
 import { WorkoutView } from "./WorkoutView";
 
 /** Draws a library workout where its note has the `clearpace-workout` block. */

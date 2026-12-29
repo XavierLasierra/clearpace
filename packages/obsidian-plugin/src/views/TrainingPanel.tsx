@@ -1,6 +1,6 @@
 import { type CalendarShow, type Skipped, type Translate, visibleEntries } from "@clearpace/core";
-import { useId, useState, useSyncExternalStore } from "react";
-import { useView, type ViewActions, ViewProvider } from "@/react/view-context";
+import { useId, useState, useSyncExternalStore } from "preact/compat";
+import { useView, type ViewActions, ViewProvider } from "@/preact/view-context";
 import type { IndexSnapshot, IndexState } from "@/state/index-state";
 import { AlertCard } from "./AlertCard";
 import { Tabs, tabPanelProps } from "./controls";

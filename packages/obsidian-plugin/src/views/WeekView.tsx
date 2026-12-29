@@ -14,10 +14,10 @@ import {
   weekStart,
   DAYS_PER_WEEK,
 } from "@clearpace/core";
-import { useId, useState } from "react";
+import { useId, useState } from "preact/compat";
 import { PeriodNav } from "./controls";
 import { EntryList, FindingList, volumeText } from "./rows";
-import { useView } from "@/react/view-context";
+import { useView } from "@/preact/view-context";
 import { showDate } from "@/date-format";
 
 interface WeekViewProps {

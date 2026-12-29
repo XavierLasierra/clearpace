@@ -1,6 +1,6 @@
 import { type DoneRun, type SessionCard as Card, SLOT_LABEL } from "@clearpace/core";
 import { showDate } from "@/date-format";
-import { useView } from "@/react/view-context";
+import { useView } from "@/preact/view-context";
 import { IconButton } from "./IconButton";
 import { StatusChip } from "./rows";
 import { WorkoutView } from "./WorkoutView";

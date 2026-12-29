@@ -1,12 +1,12 @@
 import type { App } from "obsidian";
-import type { ReactNode } from "react";
+import type { ReactNode } from "preact/compat";
 import type ClearPacePlugin from "@/main";
-import { ReactModal } from "@/react/mount";
-import { ViewProvider } from "@/react/view-context";
+import { PreactModal } from "@/preact/mount";
+import { ViewProvider } from "@/preact/view-context";
 import { WorkoutBuilder, type WorkoutBuilderProps } from "./WorkoutBuilder";
 
 /** Hosts the workout builder; it closes once a save succeeds. */
-export class WorkoutBuilderModal extends ReactModal {
+export class WorkoutBuilderModal extends PreactModal {
   constructor(
     app: App,
     private readonly plugin: ClearPacePlugin,

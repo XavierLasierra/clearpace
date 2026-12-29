@@ -1,19 +1,19 @@
 import type { NoteIndex } from "@clearpace/core";
 import { type App, MarkdownRenderChild, Modal } from "obsidian";
-import { type ReactNode, StrictMode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { ReactNode } from "preact/compat";
+import { createRoot } from "preact/compat/client";
 import type ClearPacePlugin from "@/main";
 import { type ViewActions, ViewProvider } from "./view-context";
 
-/** A React root inside an Obsidian element, rendered in StrictMode. */
-export class ReactMount {
-  private root: Root | null = null;
+/** A Preact root inside an Obsidian element. */
+export class PreactMount {
+  private root: ReturnType<typeof createRoot> | null = null;
 
   constructor(private readonly el: HTMLElement) {}
 
   render(node: ReactNode): void {
     this.root ??= createRoot(this.el);
-    this.root.render(<StrictMode>{node}</StrictMode>);
+    this.root.render(node);
   }
 
   unmount(): void {
@@ -22,13 +22,13 @@ export class ReactMount {
   }
 }
 
-/** A modal whose content is React: rendered on open, unmounted on close. */
-export abstract class ReactModal extends Modal {
-  private readonly mount: ReactMount;
+/** A modal whose content is Preact: rendered on open, unmounted on close. */
+export abstract class PreactModal extends Modal {
+  private readonly mount: PreactMount;
 
   constructor(app: App) {
     super(app);
-    this.mount = new ReactMount(this.contentEl);
+    this.mount = new PreactMount(this.contentEl);
   }
 
   protected abstract content(): ReactNode;
@@ -48,7 +48,7 @@ export abstract class ReactModal extends Modal {
  * redraws whenever the index changes, so a link, edit or import shows at once.
  */
 export abstract class IndexBlock extends MarkdownRenderChild {
-  private readonly mount: ReactMount;
+  private readonly mount: PreactMount;
   private unsubscribe: () => void = () => undefined;
   private live = false;
   private readonly actions: ViewActions;
@@ -59,7 +59,7 @@ export abstract class IndexBlock extends MarkdownRenderChild {
     protected readonly notePath: string
   ) {
     super(containerEl);
-    this.mount = new ReactMount(containerEl);
+    this.mount = new PreactMount(containerEl);
     this.actions = plugin.viewActions(notePath);
   }
 

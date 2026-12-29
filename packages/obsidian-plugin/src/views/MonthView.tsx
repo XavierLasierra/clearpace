@@ -15,9 +15,9 @@ import {
   DAYS_PER_WEEK,
 } from "@clearpace/core";
 import { moment } from "obsidian";
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "preact/compat";
 import { activityAmount, EntryList, FindingList, stripeClass, unplannedName } from "./rows";
-import { useView } from "@/react/view-context";
+import { useView } from "@/preact/view-context";
 import { PeriodNav } from "./controls";
 import { showDate } from "@/date-format";
 

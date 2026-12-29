@@ -9,8 +9,8 @@ import {
   type StepDraft,
   updateStep,
 } from "@clearpace/core";
-import { useId } from "react";
-import { useView } from "@/react/view-context";
+import { useId } from "preact/compat";
+import { useView } from "@/preact/view-context";
 import { IconButton } from "@/views/IconButton";
 
 const LENGTH_LABEL: Record<StepDraft["length"], MessageKey> = {
@@ -57,7 +57,7 @@ export function StepEditor({
         <select
           aria-label={t("workout-builder.kind", { n })}
           value={draft.kind}
-          onChange={(e) => set({ kind: e.target.value as StepDraft["kind"] })}
+          onChange={(e) => set({ kind: e.currentTarget.value as StepDraft["kind"] })}
         >
           {STEP_KINDS.map((k) => (
             <option key={k} value={k}>
@@ -68,7 +68,9 @@ export function StepEditor({
         <select
           aria-label={t("workout-builder.length", { n })}
           value={draft.length}
-          onChange={(e) => set({ length: e.target.value as StepDraft["length"], lengthText: "" })}
+          onChange={(e) =>
+            set({ length: e.currentTarget.value as StepDraft["length"], lengthText: "" })
+          }
         >
           {(Object.keys(LENGTH_LABEL) as StepDraft["length"][]).map((k) => (
             <option key={k} value={k}>
@@ -85,13 +87,15 @@ export function StepEditor({
             value={draft.lengthText}
             aria-invalid={error === "workout.error.distance" || error === "workout.error.time"}
             aria-describedby={error ? id : undefined}
-            onChange={(e) => set({ lengthText: e.target.value })}
+            onChange={(e) => set({ lengthText: e.currentTarget.value })}
           />
         )}
         <select
           aria-label={t("workout-builder.target", { n })}
           value={draft.target}
-          onChange={(e) => set({ target: e.target.value as StepDraft["target"], targetText: "" })}
+          onChange={(e) =>
+            set({ target: e.currentTarget.value as StepDraft["target"], targetText: "" })
+          }
         >
           {(Object.keys(TARGET_LABEL) as StepDraft["target"][]).map((k) => (
             <option key={k} value={k}>
@@ -108,7 +112,7 @@ export function StepEditor({
             value={draft.targetText}
             aria-invalid={error === "workout.error.pace" || error === "workout.error.hr"}
             aria-describedby={error ? id : undefined}
-            onChange={(e) => set({ targetText: e.target.value })}
+            onChange={(e) => set({ targetText: e.currentTarget.value })}
           />
         )}
         <input
@@ -117,7 +121,7 @@ export function StepEditor({
           aria-label={t("workout-builder.note", { n })}
           placeholder={t("workout-builder.note-placeholder")}
           value={draft.note}
-          onChange={(e) => set({ note: e.target.value })}
+          onChange={(e) => set({ note: e.currentTarget.value })}
         />
       </div>
       <Order

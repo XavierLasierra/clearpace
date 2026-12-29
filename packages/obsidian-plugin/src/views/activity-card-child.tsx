@@ -1,7 +1,7 @@
 import { activityCard, linkReader, type NoteIndex, withoutTargets } from "@clearpace/core";
-import type { ReactNode } from "react";
+import type { ReactNode } from "preact/compat";
 import type { FitDetail } from "@/activities/fit-reader";
-import { IndexBlock } from "@/react/mount";
+import { IndexBlock } from "@/preact/mount";
 import { ActivityCard } from "./ActivityCard";
 
 /** Draws the card where an activity note has its `clearpace-activity` block. */

@@ -15,8 +15,12 @@ export class TrainingIndex {
     return this.index?.get(path);
   }
 
-  /** The index once its current rebuild has finished. */
+  /**
+   * The index once its current rebuild has finished. Waits for the layout: a card in a note that
+   * Obsidian reopens at start asks before the vault's files are loaded, and would get none.
+   */
   async ready(): Promise<NoteIndex> {
+    await new Promise<void>((resolve) => this.plugin.app.workspace.onLayoutReady(resolve));
     if (this.index && this.isReady) return this.index;
     if (this.build) return this.build;
     await this.rebuild();

@@ -17,7 +17,14 @@ import {
   type WeekPattern,
   parseKm,
 } from "@clearpace/core";
-import { type SyntheticEvent, useEffect, useId, useMemo, useRef, useState } from "preact/compat";
+import {
+  type SyntheticEvent,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/compat";
 import { SegmentedControl } from "@/views/controls";
 import { PlanPreview, planSummary } from "./PlanPreview";
 import { WeekDaysPicker } from "./WeekDaysPicker";
@@ -70,9 +77,10 @@ export function NewPlanForm({ defaults, t, onCreate }: NewPlanFormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const id = useId();
-  // Preact does not focus autoFocus elements.
+  // Preact does not focus autoFocus elements. A layout effect runs before the phone's sheet slides
+  // in; any later, and focusing scrolls the form away from its top.
   const nameInput = useRef<HTMLInputElement>(null);
-  useEffect(() => nameInput.current?.focus(), []);
+  useLayoutEffect(() => nameInput.current?.focus(), []);
 
   const vdot = useMemo(() => {
     const time = parseDuration(recentTime);

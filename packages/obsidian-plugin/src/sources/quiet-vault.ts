@@ -2,7 +2,8 @@ import type { Vault } from "obsidian";
 
 /**
  * Longer than a pull stays silent: it connects and downloads before it changes the first file.
- * Estimates, not yet measured on a phone.
+ * GitSync on a Pixel 9a changed its first file 3.6 s after Obsidian opened and was done at 5.7 s; the
+ * rest is margin for slow networks and large pulls.
  */
 export const QUIET_MS = 30_000;
 /** Someone writing, or a long sync, must not hold the run back for good. */

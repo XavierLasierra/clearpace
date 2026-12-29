@@ -1,12 +1,11 @@
 import type { Translate } from "../i18n/translator";
 import type { RunnerProfile } from "../paces/load";
 import type { NoteIndex } from "../vault/note-index";
-import { type VaultLayout, activityNotePath } from "../vault/paths";
+import { type VaultLayout, activityNotePath, wikiLink } from "../vault/paths";
 import type { ActivityNote } from "../vault/schema";
-import { wikiLink } from "../vault/paths";
 import { createNote, type Store } from "../vault/store";
 import { type OffsetAt, runtimeOffset } from "./activity";
-import { type ActivityFile, activityFormat, decodeText, expandArchives } from "./archive";
+import { type ActivityFile, activityFormat, decodeText, expandArchive } from "./archive";
 import { parseFitActivity } from "./fit";
 import { parseGpxActivity } from "./gpx";
 import { loadFor } from "./load";
@@ -17,7 +16,10 @@ export type ImportOutcome =
   | { status: "imported"; file: string; path: string }
   | { status: "duplicate"; file: string; path: string }
   | { status: "not-running"; file: string; sport: string }
-  | { status: "failed"; file: string; reason: string };
+  /** A ZIP without FIT or GPX files. */
+  | { status: "empty"; file: string }
+  /** `archive` is the ZIP the file came in. */
+  | { status: "failed"; file: string; reason: string; archive?: string };
 
 export interface ImportContext {
   readonly store: Store;
@@ -34,8 +36,9 @@ export interface ImportContext {
 }
 
 /**
- * Imports activity files (FIT, GPX, or ZIPs of them) as activity notes. Each file gets one
- * outcome; a file already imported, here or in this batch, is reported as a duplicate.
+ * Imports activity files (FIT, GPX, or ZIPs of them) as activity notes. Each file, or each one
+ * inside a ZIP, gets one outcome; a file already imported, here or in this batch, is reported as
+ * a duplicate.
  */
 export async function importActivityFiles(
   context: ImportContext,
@@ -43,20 +46,35 @@ export async function importActivityFiles(
 ): Promise<ImportOutcome[]> {
   const seenInBatch = new Map<string, string>();
   const outcomes: ImportOutcome[] = [];
-  let expanded: ActivityFile[];
-  try {
-    expanded = expandArchives(files);
-  } catch (error) {
-    return files.map((file) => ({
-      status: "failed",
-      file: file.name,
-      reason: errorMessage(error),
-    }));
-  }
-  for (const file of expanded) {
-    outcomes.push(await importOne(context, file, seenInBatch));
+  for (const file of files) {
+    let entries: ActivityFile[] | undefined;
+    try {
+      entries = expandArchive(file);
+    } catch (error) {
+      outcomes.push({ status: "failed", file: file.name, reason: errorMessage(error) });
+      continue;
+    }
+    if (entries === undefined) {
+      outcomes.push(await importOne(context, file, seenInBatch));
+      continue;
+    }
+    if (entries.length === 0) outcomes.push({ status: "empty", file: file.name });
+    for (const entry of entries) {
+      const outcome = await importOne(context, entry, seenInBatch);
+      outcomes.push(outcome.status === "failed" ? { ...outcome, archive: file.name } : outcome);
+    }
   }
   return outcomes;
+}
+
+/** Names of the given files that were not fully imported, so the originals must be kept. */
+export function unfinishedFiles(outcomes: readonly ImportOutcome[]): Set<string> {
+  return new Set(
+    outcomes.flatMap((o) => {
+      if (o.status === "failed") return [o.archive ?? o.file];
+      return o.status === "empty" ? [o.file] : [];
+    })
+  );
 }
 
 async function importOne(
@@ -94,7 +112,13 @@ async function importOne(
       // createNote may have added a suffix; keep the original beside the note it ended up as.
       const finalStem = path.slice(0, -".md".length);
       const finalName = `${finalStem.split("/").pop() ?? finalStem}.${format}`;
-      await store.writeBinary(`${finalStem}.${format}`, file.bytes);
+      try {
+        await store.writeBinary(`${finalStem}.${format}`, file.bytes);
+      } catch (error) {
+        // Left behind, the note would make a retry a duplicate, and the original would be lost.
+        await store.trash(path);
+        throw error;
+      }
       if (finalName !== originalName) {
         await store.updateFrontmatter(path, (fm) => {
           fm.source_file = finalName;

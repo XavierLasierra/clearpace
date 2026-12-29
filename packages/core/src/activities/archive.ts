@@ -24,18 +24,16 @@ export function activityFormat(file: ActivityFile): ActivityFormat | undefined {
   return undefined;
 }
 
-/** Unpacks ZIP archives (Garmin downloads, exports) into the FIT and GPX files they hold. */
-export function expandArchives(files: readonly ActivityFile[]): ActivityFile[] {
-  return files.flatMap((file) => {
-    if (!isZip(file.bytes)) return [file];
-    const entries = unzipSync(file.bytes, {
-      filter: (entry) => /\.(fit|gpx)$/i.test(entry.name) && !entry.name.startsWith("__MACOSX/"),
-    });
-    return Object.entries(entries).map(([name, bytes]) => ({
-      name: name.split("/").pop() ?? name,
-      bytes,
-    }));
+/** The FIT and GPX files in a ZIP (Garmin downloads, exports); undefined when it is not a ZIP. */
+export function expandArchive(file: ActivityFile): ActivityFile[] | undefined {
+  if (!isZip(file.bytes)) return undefined;
+  const entries = unzipSync(file.bytes, {
+    filter: (entry) => /\.(fit|gpx)$/i.test(entry.name) && !entry.name.startsWith("__MACOSX/"),
   });
+  return Object.entries(entries).map(([name, bytes]) => ({
+    name: name.split("/").pop() ?? name,
+    bytes,
+  }));
 }
 
 export const decodeText = (bytes: Uint8Array): string => strFromU8(bytes);

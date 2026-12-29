@@ -3,6 +3,7 @@ import {
   errorMessage,
   importActivityFiles,
   type ImportOutcome,
+  unfinishedFiles,
 } from "@clearpace/core";
 import { debounce, Platform, type TAbstractFile, TFile } from "obsidian";
 import { dailyNoteOption } from "@/daily-notes";
@@ -80,9 +81,9 @@ export class ImportService {
     );
     const outcomes = await this.run(read);
     // Failed files stay in the Import folder so the user can see them; the rest are done.
-    const failed = new Set(outcomes.filter((o) => o.status === "failed").map((o) => o.file));
+    const unfinished = unfinishedFiles(outcomes);
     for (const file of files) {
-      if (!failed.has(file.name)) await fileManager.trashFile(file);
+      if (!unfinished.has(file.name)) await fileManager.trashFile(file);
     }
   }
 
@@ -121,11 +122,13 @@ export class ImportService {
         imported: count("imported"),
         duplicates: count("duplicate"),
         skipped: count("not-running"),
-        failed: count("failed"),
+        failed: count("failed") + count("empty"),
       }),
-      ...outcomes.flatMap((o) =>
-        o.status === "failed" ? [t("import.failed-file", { file: o.file, reason: o.reason })] : []
-      ),
+      ...outcomes.flatMap((o) => {
+        if (o.status !== "failed" && o.status !== "empty") return [];
+        const reason = o.status === "failed" ? o.reason : t("import.empty-archive");
+        return [t("import.failed-file", { file: o.file, reason })];
+      }),
     ];
     this.plugin.notify(lines.join("\n"), "long");
   }

@@ -1,11 +1,11 @@
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createTranslator } from "../i18n/translator";
 import { encodeFit, garminRun, garminStrength, MANUFACTURER, SPORT } from "../testing/fit-fixture";
 import { MemoryStore } from "../testing/memory-store";
 import { NoteIndex } from "../vault/note-index";
 import { parseFrontmatter } from "../vault/frontmatter";
-import { importActivityFiles, type ImportContext } from "./import";
+import { importActivityFiles, type ImportContext, unfinishedFiles } from "./import";
 
 const ROOT = "CP";
 const t = createTranslator();
@@ -158,6 +158,52 @@ describe("importActivityFiles", () => {
     const outcomes = await importActivityFiles(context(), [{ name: "123456.zip", bytes: zip }]);
     expect(outcomes).toEqual([
       expect.objectContaining({ status: "imported", file: "123456_ACTIVITY.fit" }),
+    ]);
+  });
+
+  it("fails only the ZIP that cannot be read, not the files beside it", async () => {
+    const zip = zipSync({ "a.fit": garminRun() });
+    const outcomes = await importActivityFiles(context(), [
+      { name: "broken.zip", bytes: zip.slice(0, 40) },
+      { name: "run.fit", bytes: garminRun() },
+    ]);
+    expect(outcomes).toEqual([
+      expect.objectContaining({ status: "failed", file: "broken.zip" }),
+      expect.objectContaining({ status: "imported", file: "run.fit" }),
+    ]);
+    expect(unfinishedFiles(outcomes)).toEqual(new Set(["broken.zip"]));
+  });
+
+  it("keeps a ZIP when a file inside it failed or it holds no activity", async () => {
+    const outcomes = await importActivityFiles(context(), [
+      {
+        name: "mixed.zip",
+        bytes: zipSync({ "a.fit": garminRun(), "bad.fit": new Uint8Array([1, 2, 3, 4]) }),
+      },
+      { name: "photos.zip", bytes: zipSync({ "readme.txt": strToU8("x") }) },
+      { name: "good.zip", bytes: zipSync({ "again.fit": garminRun() }) },
+    ]);
+    expect(outcomes).toEqual([
+      expect.objectContaining({ status: "imported", file: "a.fit" }),
+      expect.objectContaining({ status: "failed", file: "bad.fit", archive: "mixed.zip" }),
+      { status: "empty", file: "photos.zip" },
+      expect.objectContaining({ status: "duplicate", file: "again.fit" }),
+    ]);
+    expect(unfinishedFiles(outcomes)).toEqual(new Set(["mixed.zip", "photos.zip"]));
+  });
+
+  it("leaves no note when the original cannot be saved, so a retry imports the run", async () => {
+    const ctx = context();
+    const file = { name: "run.fit", bytes: garminRun() };
+    vi.spyOn(ctx.store, "writeBinary").mockRejectedValueOnce(new Error("disk full"));
+
+    expect(await importActivityFiles(ctx, [file])).toEqual([
+      { status: "failed", file: "run.fit", reason: "disk full" },
+    ]);
+    expect(ctx.store.notes.size).toBe(0);
+    await ctx.index.rebuild();
+    expect(await importActivityFiles(ctx, [file])).toEqual([
+      expect.objectContaining({ status: "imported" }),
     ]);
   });
 });

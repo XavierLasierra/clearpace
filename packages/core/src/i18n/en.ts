@@ -404,6 +404,7 @@ export const en = {
   "export.failed": "The workouts could not be exported: {reason}",
   "command.import-activities": "Import runs",
   "import.unknown-format": "Not a FIT, GPX or ZIP file.",
+  "import.empty-archive": "The ZIP holds no FIT or GPX files.",
   "import.summary":
     "Import finished: {imported} added, {duplicates} already in your vault, {skipped} other sports skipped, {failed} failed.",
   "import.failed": "Import stopped: {reason}",

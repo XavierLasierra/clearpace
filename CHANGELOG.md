@@ -36,6 +36,7 @@ The first public version. It needs Obsidian 1.13.0 or later and works on desktop
 
 ### Known limits
 
-- Kilometres and English only.
+- Distances are in kilometres only.
+- ClearPace is in English, Spanish and Catalan, following Obsidian's language. The guides and the notes on training methods are in English.
 - Garmin is the only service that syncs, and workouts export to Garmin watches only. Runs from other watches can be imported by hand.
 - Plans are for healthy runners who already run. They do not cover trail races, ultras, or coming back from an injury.

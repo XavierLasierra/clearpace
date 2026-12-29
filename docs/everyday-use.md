@@ -14,7 +14,18 @@ Select any row to open its note.
 
 ## Runs and sessions
 
-A **session** is what the plan asks for. A **run** is what you did. ClearPace pairs each run with the session planned for that day. A session is **done** once you cover 80% of its distance or time, and **partial** below that. A past session without a run is **missed**; one you chose to skip is **skipped**. An easy session run clearly too fast, or at threshold heart rate, shows as **harder than planned**; this needs a recent race or a threshold heart rate in settings. Runs within an hour of each other, such as a warm-up and a race, count together.
+A **session** is what the plan asks for. A **run** is what you did. ClearPace pairs each run with the session planned for that day. Runs within an hour of each other, such as a warm-up and a race, count together.
+
+| Status              | Meaning                                                          |
+| :------------------ | :--------------------------------------------------------------- |
+| Planned             | Still to come                                                    |
+| Done                | You covered at least 80% of its distance or time                 |
+| Partial             | You covered less than 80%                                        |
+| Missed              | Its day has passed without a run                                 |
+| Skipped             | You chose to skip it                                             |
+| Harder than planned | An easy session run clearly too fast, or at threshold heart rate |
+
+**Harder than planned** needs a recent race or a threshold heart rate in settings.
 
 If a pairing is wrong, open the run's note:
 

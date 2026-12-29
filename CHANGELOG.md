@@ -2,8 +2,9 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, the note format may change between versions.
 
-## 0.1.1 (2026-12-29)
+## 0.1.2 (2026-12-29)
 
+- A run left open when Obsidian closes shows its charts again when it reopens.
 - The views are now drawn with Preact instead of React. Obsidian's plugin review rejected code inside React that ClearPace never used. Nothing changes in how the plugin works, and it is smaller.
 
 ## 0.1.0 (2026-12-29)

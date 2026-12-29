@@ -11,7 +11,7 @@ export type IndexSnapshot =
   | { status: "error"; message: string }
   | ({ status: "ready" } & TrainingState);
 
-/** Observable summary of the note index for React's useSyncExternalStore. */
+/** Observable summary of the note index for useSyncExternalStore. */
 export class IndexState {
   private snapshot: IndexSnapshot = { status: "loading" };
   private index: NoteIndex | null = null;

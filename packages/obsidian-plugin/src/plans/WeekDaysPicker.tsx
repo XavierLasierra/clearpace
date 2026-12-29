@@ -8,7 +8,7 @@ import {
   WEEKDAYS,
   type WeekPattern,
 } from "@clearpace/core";
-import { type KeyboardEvent, useId, useRef } from "react";
+import { type KeyboardEvent, useId, useRef } from "preact/compat";
 
 interface WeekDaysPickerProps {
   value: WeekPattern;

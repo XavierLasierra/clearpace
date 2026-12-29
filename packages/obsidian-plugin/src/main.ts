@@ -22,7 +22,7 @@ import { NewPlanService } from "@/plans/new-plan-service";
 import { RecalculateService } from "@/plans/recalculate-service";
 import { SessionEditService } from "@/plans/session-edit-service";
 import { WorkoutService } from "@/plans/workout-service";
-import type { ViewActions } from "@/react/view-context";
+import type { ViewActions } from "@/preact/view-context";
 import { ClearPaceSettingTab } from "@/settings/setting-tab";
 import { ConnectModal } from "@/sources/connect-modal";
 import { SourceService } from "@/sources/source-service";

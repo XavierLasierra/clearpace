@@ -7,8 +7,8 @@ ClearPace is an Obsidian community plugin, for desktop and mobile, that plans ro
 ## Tech stack
 
 - **Workspace:** pnpm, with packages under `packages/`.
-- **`packages/core`** (`@clearpace/core`): domain logic in pure TypeScript, with zod/mini schemas and Vitest tests. It has no Obsidian, DOM, React or Node imports, and ESLint enforces that. It is consumed as source, so it has no build step. Inside core, import with relative paths. The package's public API is `src/index.ts`.
-- **`packages/obsidian-plugin`**: a thin adapter. It provides the views (React 19 in an `ItemView`), commands, settings, and a `Store` implementation over the Vault API. esbuild bundles it to `dist/`. Imports use `@/*` → `src/*`.
+- **`packages/core`** (`@clearpace/core`): domain logic in pure TypeScript, with zod/mini schemas and Vitest tests. It has no Obsidian, DOM, Preact or Node imports, and ESLint enforces that. It is consumed as source, so it has no build step. Inside core, import with relative paths. The package's public API is `src/index.ts`.
+- **`packages/obsidian-plugin`**: a thin adapter. It provides the views (Preact in an `ItemView`, imported from `preact/compat`), commands, settings, and a `Store` implementation over the Vault API. esbuild bundles it to `dist/`. Imports use `@/*` → `src/*`.
 - **`packages/claude-desktop`**: the `.mcpb` extension for Claude Desktop, a dependency-free Node script that passes MCP messages from stdio to the plugin's local server.
 - **Repo root:** `manifest.json` and `versions.json` are the plugin's release metadata. The build copies them into `dist/`.
 - **Language:** every UI string goes through `t()` (`core/src/i18n`). Values are stored in SI units (metres, seconds) and shown in km.
@@ -32,6 +32,7 @@ Follow Obsidian's [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing
 - Write UI text in sentence case. Style with Obsidian CSS variables only.
 - Secrets go in `app.secretStorage`.
 - Real vaults hold ClearPace notes. Every breaking change to the note schema (a renamed, removed or newly required key, or a changed meaning) bumps `SCHEMA_VERSION` and ships with a migration that upgrades notes by their `clearpace` version. A new optional key needs neither.
+- Do not add `react-dom`: it creates script elements, which Obsidian's automated review rejects. The production build fails if `main.js` can create one.
 - Every dependency must allow distribution under AGPL-3.0. Garmin's FIT SDK (`@garmin/fitsdk`) does not, so never add it. Use `fit-file-parser` instead.
 - Only `src/mcp` may use Node: it loads `node:http` with a dynamic `import()`, on desktop, when the runner turns on AI apps. Nothing else may need Node at runtime. The production build fails if `main.js` requires anything other than `obsidian`, `@codemirror/*`, `@lezer/*` or `node:http`.
 - What an AI app reads is built field by field in core's `assistant/share.ts`. Never pass a note, a path or an error message to it from anywhere else.

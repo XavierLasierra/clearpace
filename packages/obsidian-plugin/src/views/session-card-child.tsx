@@ -6,8 +6,8 @@ import {
   type NoteIndex,
   sessionCard,
 } from "@clearpace/core";
-import type { ReactNode } from "react";
-import { IndexBlock } from "@/react/mount";
+import type { ReactNode } from "preact/compat";
+import { IndexBlock } from "@/preact/mount";
 import { SessionCard } from "./SessionCard";
 
 /** Draws the card where a session note has its `clearpace-session` block. */

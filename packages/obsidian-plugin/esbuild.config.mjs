@@ -29,6 +29,15 @@ async function assertMobileSafe() {
   }
 }
 
+/** Fails the build if main.js can create script elements: Obsidian's plugin review rejects it. */
+async function assertNoScriptElements() {
+  const code = await readFile(`${outdir}/main.js`, "utf8");
+  if (/createElement(NS)?\([^)]*["'`]script["'`]/.test(code)) {
+    console.error("main.js creates script elements, which Obsidian's plugin review rejects.");
+    process.exit(1);
+  }
+}
+
 /**
  * Puts the licence of every bundled package at the top of main.js: they ask for it, and Obsidian
  * installs no other file that could hold them. Fails the build if a package has no licence file.
@@ -66,6 +75,7 @@ const context = await esbuild.context({
   supported: { "dynamic-import": false },
   platform: "browser",
   jsx: "automatic",
+  jsxImportSource: "preact/compat",
   logLevel: "info",
   sourcemap: production ? false : "inline",
   minify: production,
@@ -80,6 +90,7 @@ if (production) {
   const { metafile } = await context.rebuild();
   await context.dispose();
   await assertMobileSafe();
+  await assertNoScriptElements();
   await addLicences(metafile);
 } else {
   await context.watch();

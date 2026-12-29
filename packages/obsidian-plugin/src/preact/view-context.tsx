@@ -1,5 +1,5 @@
 import type { Translate } from "@clearpace/core";
-import { createContext, useContext } from "react";
+import { createContext, useContext } from "preact/compat";
 
 /** What every ClearPace view needs from the plugin: strings, and opening or editing a note. */
 export interface ViewActions {

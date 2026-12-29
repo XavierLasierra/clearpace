@@ -1,5 +1,5 @@
-import { useId } from "react";
-import { useView } from "@/react/view-context";
+import { useId } from "preact/compat";
+import { useView } from "@/preact/view-context";
 
 interface GetStartedProps {
   runs: number;

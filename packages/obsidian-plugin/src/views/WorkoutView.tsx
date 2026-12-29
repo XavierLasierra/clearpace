@@ -1,5 +1,5 @@
 import type { SessionCard, StepLine } from "@clearpace/core";
-import { useView } from "@/react/view-context";
+import { useView } from "@/preact/view-context";
 
 /** Chart drawing units: bars fill the width; heights are relative to the fastest step. */
 const CHART_WIDTH = 100;

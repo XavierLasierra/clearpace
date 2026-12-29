@@ -1,5 +1,5 @@
 import { setIcon } from "obsidian";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from "preact/compat";
 
 interface IconButtonProps {
   /** A Lucide icon name, as Obsidian's setIcon takes it. */

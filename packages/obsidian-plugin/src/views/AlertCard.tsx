@@ -1,6 +1,6 @@
 import type { AlertLevel, MessageKey, WeekAlert } from "@clearpace/core";
-import { useId } from "react";
-import { useView } from "@/react/view-context";
+import { useId } from "preact/compat";
+import { useView } from "@/preact/view-context";
 import { showDate } from "@/date-format";
 
 const TITLE: Record<AlertLevel, MessageKey> = {

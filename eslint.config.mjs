@@ -65,7 +65,7 @@ export default defineConfig([
           patterns: [
             { group: ["obsidian"], message: "Core must not depend on Obsidian." },
             {
-              group: ["react", "react-dom", "react/*", "react-dom/*"],
+              group: ["preact", "preact/*", "react", "react-dom", "react/*", "react-dom/*"],
               message: "Core has no UI.",
             },
             {

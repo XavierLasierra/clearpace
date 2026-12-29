@@ -1,7 +1,7 @@
 import { daysBetween, isIsoDate } from "../tracking/dates";
 import { SOURCES } from "./registry";
 
-/** What ClearPace keeps per connected service; the key itself stays in secret storage. */
+/** What a device keeps per connected service; the key itself stays in secret storage. */
 export interface SourceSettings {
   /** Id of the Obsidian secret holding the key. */
   readonly secretId: string;

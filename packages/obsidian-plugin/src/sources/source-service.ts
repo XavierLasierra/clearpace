@@ -77,7 +77,7 @@ export class SourceService {
     plugin.rerenderViews();
     plugin.notify(plugin.t("connect.done", { service: plugin.t(source.name) }), "long");
     // The form closes now; the first sync reports through its own notices.
-    void this.sync(source);
+    void this.syncAll();
   }
 
   /** The first sync's suggested start, or undefined when the service has synced before. */

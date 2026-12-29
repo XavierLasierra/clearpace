@@ -3,9 +3,10 @@ import type { Vault } from "obsidian";
 /**
  * Longer than a pull stays silent: it connects and downloads before it changes the first file.
  * GitSync on a Pixel 9a changed its first file 3.6 s after Obsidian opened and was done at 5.7 s; the
- * rest is margin for slow networks and large pulls.
+ * rest is margin for slow networks. Not longer: a phone pauses Obsidian once the user leaves it, and
+ * starting too early is harmless, because both devices write the same files.
  */
-export const QUIET_MS = 30_000;
+export const QUIET_MS = 15_000;
 /** Someone writing, or a long sync, must not hold the run back for good. */
 export const MAX_WAIT_MS = 120_000;
 

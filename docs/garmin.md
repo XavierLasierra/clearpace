@@ -17,7 +17,7 @@ You need a Personal API key, which Garmin offers for personal use.
 4. In Obsidian, run **Connect a service** and choose Garmin.
 5. Paste the key, choose how long it lasts and the date to import runs from (up to a year back), then press **Connect and sync**.
 
-After that, press **Sync** in the training view to get new runs and strength workouts. To do it automatically, turn on **Sync when Obsidian starts**. It begins about half a minute after Obsidian opens, so that your vault sync can bring new files first.
+After that, press **Sync** in the training view to get new runs and strength workouts. To do it automatically, turn on **Sync when Obsidian starts**. It begins about 15 seconds after Obsidian opens, so that your vault sync can bring new files first.
 
 ### Several devices
 

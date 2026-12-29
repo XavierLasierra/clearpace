@@ -87,7 +87,7 @@ Obsidian does not copy these choices between devices, so set them on each one, u
 
 ## When a sync at startup begins
 
-With **Sync when Obsidian starts** on, ClearPace first gives your vault sync time to bring new files. It starts once no file has changed for 30 seconds, and after two minutes at the latest. **Sync** in the training view starts at once.
+With **Sync when Obsidian starts** on, ClearPace first gives your vault sync time to bring new files. It starts once no file has changed for 15 seconds, and after two minutes at the latest. **Sync** in the training view starts at once.
 
 ## If something goes wrong
 

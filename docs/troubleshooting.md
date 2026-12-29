@@ -30,7 +30,7 @@
 
 **My other device says Garmin is not connected.** The key stays on the device where you entered it. Let your [vault sync bring the runs](several-devices.md), or connect Garmin there too.
 
-**Nothing happens when Obsidian starts.** With **Sync when Obsidian starts** on, ClearPace waits until your vault has been quiet for 30 seconds, two minutes at most. Press **Sync** to start at once. The switch belongs to each device, so turn it on where you connected Garmin.
+**Nothing happens when Obsidian starts.** With **Sync when Obsidian starts** on, ClearPace waits until your vault has been quiet for 15 seconds, two minutes at most. Press **Sync** to start at once. The switch belongs to each device, so turn it on where you connected Garmin.
 
 **Disconnecting in one vault on my phone disconnected another.** Before version 1.16.2, Obsidian could share secrets between vaults on the same phone. Update Obsidian, then connect again.
 

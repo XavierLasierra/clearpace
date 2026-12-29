@@ -27,7 +27,7 @@ function setup(shared: SourceSettings) {
     app: {
       loadLocalStorage: (key: string) => storage.get(key) ?? null,
       saveLocalStorage: (key: string, value: unknown) => storage.set(key, value),
-      secretStorage: { getSecret: () => "key" },
+      secretStorage: { getSecret: () => "key", setSecret: vi.fn() },
       vault: { on: () => ({}), offref: () => undefined },
     },
     settings: { sources: { garmin: shared }, raceTime: "", raceDistance: "" },
@@ -35,6 +35,7 @@ function setup(shared: SourceSettings) {
     readyIndex: () => Promise.resolve({}),
     importer: { report: vi.fn() },
     notify: vi.fn(),
+    rerenderViews: vi.fn(),
     updateSettings,
   } as unknown as ClearPacePlugin;
   const service = new SourceService(plugin);
@@ -74,6 +75,16 @@ describe("SourceService", () => {
     expect(sync).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(MAX_WAIT_MS);
     expect(sync).toHaveBeenCalledTimes(1);
+  });
+
+  it("syncs once when a key is replaced during the wait", async () => {
+    const { service } = setup(CONNECTED);
+    vi.spyOn(garmin, "verify").mockResolvedValue(undefined);
+    service.syncOnStartup();
+    await service.connect("garmin", "new key", undefined, true, undefined);
+    await vi.advanceTimersByTimeAsync(MAX_WAIT_MS);
+    expect(sync).toHaveBeenCalledTimes(1);
+    expect(service.settingsFor("garmin")?.syncedThrough).toBe("2026-12-29");
   });
 
   it("does not sync at startup when the switch is off, even if turned off while waiting", async () => {

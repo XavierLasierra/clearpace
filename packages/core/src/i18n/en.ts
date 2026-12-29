@@ -482,7 +482,7 @@ export const en = {
   "connect.expiry-year": "1 year",
   "connect.startup": "Sync when Obsidian starts",
   "connect.startup-desc":
-    "Only on this device. Starts about half a minute after opening, so your vault can sync first.",
+    "Only on this device. Starts about 15 seconds after opening, so your vault can sync first.",
   "connect.from": "Import runs since",
   "connect.from-desc":
     "Starts with your earliest active plan, or 30 days ago. You can go back to {date}; more runs take longer.",

@@ -7,6 +7,7 @@ import {
   entrySlot,
   intensitySplit,
   isSession,
+  type PlanFinding,
   SESSION_SLOTS,
   SLOT_LABEL,
   splitText,
@@ -15,7 +16,6 @@ import {
 } from "@clearpace/core";
 import { useId, useState } from "react";
 import { PeriodNav } from "./controls";
-import type { PlanFinding } from "@clearpace/core";
 import { EntryList, FindingList, volumeText } from "./rows";
 import { useView } from "@/react/view-context";
 import { showDate } from "@/date-format";

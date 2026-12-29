@@ -1,3 +1,4 @@
+import { mean } from "../numbers";
 import type { RoutePoint } from "./streams";
 
 /** Points of the run this close together are the same spot, allowing for GPS error. */
@@ -20,9 +21,6 @@ const GPS_ALTITUDE_WINDOW_M = 500;
 export const MIN_CLIMB_M = { gps: 3, barometer: 2 } as const;
 
 type Altitudes = ReadonlyArray<number | undefined>;
-
-const mean = (values: readonly number[]): number =>
-  values.reduce((sum, v) => sum + v, 0) / values.length;
 
 const median = (values: readonly number[]): number => {
   const sorted = [...values].sort((a, b) => a - b);

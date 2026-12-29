@@ -4,10 +4,10 @@ import {
   type CalendarPlan,
   calendarWeeks,
   isSession,
+  type PlanFinding,
   weekStart,
 } from "@clearpace/core";
 import { useId } from "react";
-import type { PlanFinding } from "@clearpace/core";
 import { EntryList, FindingList, stripeClass, volumeText } from "./rows";
 import { useView } from "@/react/view-context";
 import { showDate } from "@/date-format";

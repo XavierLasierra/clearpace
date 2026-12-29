@@ -1,10 +1,4 @@
-import {
-  addDays,
-  editSession,
-  errorMessage,
-  type SessionNote,
-  swapSessions,
-} from "@clearpace/core";
+import { addDays, editSession, errorMessage, swapSessions } from "@clearpace/core";
 import type ClearPacePlugin from "@/main";
 import { type SessionEditResult, SessionEditModal } from "./session-edit-modal";
 import { showDate } from "@/date-format";
@@ -33,7 +27,7 @@ export class SessionEditService {
       plugin,
       note,
       options,
-      (result) => this.save(path, note, result),
+      (result) => this.save(path, result),
       () => void plugin.workouts.editSession(path)
     ).open();
   }
@@ -41,7 +35,6 @@ export class SessionEditService {
   /** Writes the change from the notes as they are now; a failure closes the form with a notice. */
   private async save(
     path: string,
-    _opened: SessionNote,
     { changes, swapWith }: SessionEditResult
   ): Promise<string | undefined> {
     const { plugin } = this;

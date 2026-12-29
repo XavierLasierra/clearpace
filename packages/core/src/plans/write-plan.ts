@@ -185,7 +185,7 @@ function fingerprintBody(body: string): string {
     .trim();
 }
 
-/** Links to the notes of the plan's methods ("block, polarized, vdot"), in that order. */
+/** Links to the notes of the plan's methods ("block, polarized, fitness-score"), in that order. */
 function methodLinks(method: string): string[] {
   const ids = method.split(",").map((id) => id.trim());
   return ids

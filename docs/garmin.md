@@ -17,11 +17,11 @@ You need a Personal API key, which Garmin offers for personal use.
 4. In Obsidian, run **Connect a service** and choose Garmin.
 5. Paste the key, choose how long it lasts and the date to import runs from (up to a year back), then press **Connect and sync**.
 
-After that, press **Sync** in the training view to get new runs and strength workouts. To do it automatically, turn on **Sync when Obsidian starts**.
+After that, press **Sync** in the training view to get new runs and strength workouts. To do it automatically, turn on **Sync when Obsidian starts**. It begins about half a minute after Obsidian opens, so that your vault sync can bring new files first.
 
 ### Several devices
 
-The key stays on the device where you entered it. Connect Garmin on each device you want to sync on. The others still get your runs if you sync your vault between them.
+The key stays on the device where you entered it. The simplest setup is to connect Garmin on one device and let your vault sync bring the runs to the others. [Several devices](several-devices.md) explains how to sync a vault.
 
 ### Replace or remove the key
 

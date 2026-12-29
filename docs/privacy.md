@@ -39,4 +39,4 @@ The AI app you connect does: what it reads from ClearPace goes to the company be
 - Other plugins you install can read Obsidian's secret storage, so install only plugins you trust.
 - **Disconnect** removes the key from that device. To make it useless everywhere, delete it in Garmin Connect.
 
-The date the key expires and the date of the last sync are in the plugin's settings file, so they can sync with your vault.
+The date the key expires and the date of the last sync also stay on that device. Versions up to 0.1.2 kept them in the plugin's settings file, which can sync with your vault. The old dates stay in that file, without the key.

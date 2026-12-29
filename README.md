@@ -19,11 +19,13 @@ See it in pictures at [clearpace.lasierra.app](https://clearpace.lasierra.app), 
 
 You need Obsidian 1.13.0 or later, on a computer or phone. ClearPace follows Obsidian's language: English, Spanish or Catalan. These guides are in English.
 
+ClearPace is in [Obsidian's plugin directory](https://community.obsidian.md/plugins/clearpace). To install it from the app:
+
 1. In Obsidian, open **Settings → Community plugins**. Turn community plugins on if they are off.
 2. Select **Browse**, search for **ClearPace**, install it and enable it.
 
 <details>
-<summary>ClearPace is not in the list yet? Install it by hand.</summary>
+<summary>Prefer to install it by hand?</summary>
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/XavierLasierra/clearpace/releases).
 2. Put them in `.obsidian/plugins/clearpace/` inside your vault. Create the folder if it does not exist; `.obsidian` is hidden on most systems.

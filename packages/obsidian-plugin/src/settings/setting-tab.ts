@@ -304,6 +304,7 @@ export class ClearPaceSettingTab extends PluginSettingTab {
       },
       {
         name: t("connect.startup"),
+        desc: t("connect.startup-desc"),
         control: {
           type: "toggle",
           key: `${STARTUP_PREFIX}${source.id}`,

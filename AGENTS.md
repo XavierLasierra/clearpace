@@ -31,6 +31,7 @@ Follow Obsidian's [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing
 - Keep no references to views. Clean up through `register*`.
 - Write UI text in sentence case. Style with Obsidian CSS variables only.
 - Secrets go in `app.secretStorage`.
+- `data.json` syncs with the vault, so it holds only what every device shares. What belongs to one device, such as its last sync, goes in `app.saveLocalStorage`.
 - Real vaults hold ClearPace notes. Every breaking change to the note schema (a renamed, removed or newly required key, or a changed meaning) bumps `SCHEMA_VERSION` and ships with a migration that upgrades notes by their `clearpace` version. A new optional key needs neither.
 - Do not add `react-dom`: it creates script elements, which Obsidian's automated review rejects. The production build fails if `main.js` can create one.
 - Every dependency must allow distribution under AGPL-3.0. Garmin's FIT SDK (`@garmin/fitsdk`) does not, so never add it. Use `fit-file-parser` instead.

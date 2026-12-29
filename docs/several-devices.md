@@ -95,6 +95,6 @@ With **Sync when Obsidian starts** on, ClearPace first gives your vault sync tim
 
 **A note has lines with `<<<<<<<` and `>>>>>>>`.** Two devices changed it, and Git kept both versions. Between those lines, keep the text you want, and delete the rest and the marker lines.
 
-**GitSync asks for a force pull.** A force pull replaces what is on the phone with what is in the repository. **Changes you have not pushed from that phone are lost.** Copy any note you wrote there first. A run that disappears comes back the next time you sync with Garmin, if it is from the last few days.
+**GitSync asks for a force pull.** A force pull replaces what is on the phone with what is in the repository. **Changes you have not pushed from that phone are lost.** Copy any note you wrote there first. A run that disappears comes back the next time a device with Garmin connected syncs, if it is from the last few days.
 
 **A force push** does the opposite: it replaces the repository with what is on that device, and discards what others pushed. Avoid it.

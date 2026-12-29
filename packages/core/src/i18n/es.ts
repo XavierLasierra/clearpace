@@ -506,6 +506,8 @@ export const es = {
   "connect.expiry-days": "{days} días",
   "connect.expiry-year": "1 año",
   "connect.startup": "Sincronizar al abrir Obsidian",
+  "connect.startup-desc":
+    "Solo en este dispositivo. Empieza cerca de medio minuto después de abrirlo, para que antes se sincronice tu bóveda.",
   "connect.from": "Importar actividades desde el",
   "connect.from-desc":
     "Empieza con tu plan activo más antiguo, o hace 30 días. Puedes ir hasta el {date}; cuantas más actividades, más tarda.",

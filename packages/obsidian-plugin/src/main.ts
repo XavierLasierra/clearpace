@@ -119,7 +119,6 @@ export default class ClearPacePlugin extends Plugin {
   /** Vault sync changed data.json: without this, the next save would undo the other device's edits. */
   async onExternalSettingsChange(): Promise<void> {
     await this.applySettings(readSettings(await this.loadData()));
-    this.sources.adoptShared();
   }
 
   private async applySettings(settings: ClearPaceSettings): Promise<void> {

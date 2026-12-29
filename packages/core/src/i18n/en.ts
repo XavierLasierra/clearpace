@@ -66,7 +66,7 @@ export const en = {
   "alert.title.medium": "Medium alert, week of {week}",
   "alert.title.high": "High alert, week of {week}",
   "alert.acwr":
-    "Load ratio, last 7 days against the last 28: {acwr}. For information only; it does not predict injury.",
+    "Load ratio, last 7 days against the 21 days before: {acwr}. For information only; it does not predict injury.",
   "alert.recalculate": "Recalculate remaining weeks",
   "recalc.not-generated":
     "Only plans made with New plan can be recalculated. Edit the sessions of this plan by hand.",

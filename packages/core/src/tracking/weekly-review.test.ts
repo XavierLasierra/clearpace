@@ -108,7 +108,7 @@ describe("weeklyReviewBody", () => {
     const body = weeklyReviewBody(week, alert, t);
     expect(body).toContain("Low alert, week of 2026-12-14");
     expect(body).toContain("- Runs outside the plan this week: 2.");
-    expect(body).toContain("Load ratio, last 7 days against the last 28: 1.4.");
+    expect(body).toContain("Load ratio, last 7 days against the 21 days before: 1.4.");
     expect(body).not.toContain("{");
   });
 });

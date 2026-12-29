@@ -1,3 +1,4 @@
+import { localTime, runtimeOffset } from "../activities/activity";
 import { importActivityFiles, type ImportContext, type ImportOutcome } from "../activities/import";
 import { FIRST_SYNC_DAYS } from "../sources/first-sync";
 import type { SourceSyncResult, SyncSince } from "../sources/source";
@@ -14,8 +15,6 @@ const MAX_PAGES = 50;
 const OVERLAP_DAYS = 7;
 /** A long sync goes month by month, oldest first, so one that is cut short resumes near there. */
 const WINDOW_DAYS = 30;
-
-const isoDate = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 
 /**
  * Garmin type keys ClearPace imports: runs (running, trail_running, treadmill_running…) and
@@ -34,7 +33,8 @@ export async function syncGarmin(
   since: SyncSince = {},
   nowMs: number = Date.now()
 ): Promise<SourceSyncResult> {
-  const today = isoDate(nowMs);
+  // Garmin dates activities by local time, so a UTC date would miss the morning's run in Asia.
+  const today = localTime(nowMs, (context.offsetAt ?? runtimeOffset)(nowMs)).date;
   let startDate =
     since.lastSync === undefined
       ? (since.from ?? addDays(today, -FIRST_SYNC_DAYS))

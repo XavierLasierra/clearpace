@@ -19,6 +19,7 @@ function context(): ImportContext {
     index: new NoteIndex(store, "CP"),
     t: createTranslator(),
     keepOriginal: false,
+    offsetAt: () => 0,
   };
 }
 
@@ -56,6 +57,15 @@ describe("syncGarmin", () => {
     expect(fake.downloadActivity).toHaveBeenCalledTimes(1);
     expect(result.outcomes.map((o) => o.status)).toEqual(["imported"]);
     expect(result.syncedThrough).toBe("2026-12-15");
+  });
+
+  it("ends on the runner's own date, ahead of UTC", async () => {
+    const fake = fakeClient([[]]);
+    const sydney = { ...context(), offsetAt: () => 11 * 60 };
+    const lateUtc = Date.parse("2026-12-15T20:00:00Z");
+    const result = await syncGarmin(fake.client, sydney, {}, lateUtc);
+    expect(fake.listActivities.mock.calls[0]?.[0]).toMatchObject({ endDate: "2026-12-16" });
+    expect(result.syncedThrough).toBe("2026-12-16");
   });
 
   it("overlaps the last sync by a week and pages until a short page", async () => {

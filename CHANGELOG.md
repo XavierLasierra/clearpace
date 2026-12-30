@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, the note format may change between versions.
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-30)
 
 - **Plan card.** A plan's note opens with a card that keeps itself up to date: the race, your goal, a predicted time, this week, the next session, and distance run and planned for every week. It replaces the fixed list of weeks in new plans, which also get a Notes section. **Add the card to older notes** adds it to existing plan notes.
 - **Overview tab.** The training view opens on it. It shows this week, your last 12 weeks, your longest recent run, your share of easy running, a race prediction and a fitness trend.

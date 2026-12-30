@@ -1,7 +1,9 @@
 import { errorMessage } from "../errors";
 import { type NotePatch, patchNote, type Store } from "../vault/store";
-import { linkReader, noteLink } from "./links";
+import type { PlanNote } from "../vault/schema";
+import { type Entry, linkReader, linkTarget, noteLink } from "./links";
 import type { MatchInput, MatchResult } from "./match";
+import { planLinks } from "./plan-links";
 
 export interface MatchPatch<K extends "session" | "activity"> {
   readonly path: string;
@@ -12,19 +14,31 @@ export interface MatchPatch<K extends "session" | "activity"> {
 export type AnyMatchPatch = MatchPatch<"session"> | MatchPatch<"activity">;
 
 /**
- * Frontmatter changes that bring notes in line with a match: session status and both links.
+ * Frontmatter changes that bring notes in line with a match: session status, the links between
+ * session and activity, and the links to the plan note.
  * A link is written only where none is, and removed only when its note is gone.
  */
-export function matchPatches(input: MatchInput, result: MatchResult): AnyMatchPatch[] {
+export function matchPatches(
+  input: MatchInput,
+  result: MatchResult,
+  plans: readonly Entry<PlanNote>[]
+): AnyMatchPatch[] {
   const links = linkReader(input);
+  const toPlan = planLinks(input, result, plans);
   const pairedSession = new Map<string, string>();
   const patches: AnyMatchPatch[] = [];
 
   for (const match of result.sessions) {
     const { session } = match;
     const link = links.activity(session.activity);
-    const changes: NotePatch<"session"> = {};
+    const changes: NotePatch<"session"> = toPlan.session(session);
     if (match.status !== session.status) changes.status = match.status;
+    if (
+      session.workout !== undefined &&
+      input.noteExists?.(linkTarget(session.workout)) === false
+    ) {
+      changes.workout = undefined;
+    }
     if (match.activity !== undefined && !pairedSession.has(match.activity)) {
       pairedSession.set(match.activity, match.path);
     }
@@ -42,11 +56,13 @@ export function matchPatches(input: MatchInput, result: MatchResult): AnyMatchPa
   for (const [path, activity] of input.activities) {
     const wanted = pairedSession.get(path);
     const link = links.session(activity.session);
+    const changes: NotePatch<"activity"> = toPlan.activity(path, activity);
     if (wanted !== undefined && (link.kind === "none" || link.kind === "gone")) {
-      patches.push({ path, kind: "activity", changes: { session: noteLink(wanted) } });
+      changes.session = noteLink(wanted);
     } else if (wanted === undefined && link.kind === "gone") {
-      patches.push({ path, kind: "activity", changes: { session: undefined } });
+      changes.session = undefined;
     }
+    if (Object.keys(changes).length > 0) patches.push({ path, kind: "activity", changes });
   }
   return patches;
 }

@@ -1,4 +1,5 @@
 import { addDays, daysBetween, DAYS_PER_WEEK, weekStart } from "../tracking/dates";
+import { noteLink } from "../tracking/links";
 import { sessionNotePath, type VaultLayout } from "../vault/paths";
 import { isStrength, type PlanNote, type SessionNote, type SessionSlot } from "../vault/schema";
 import { parseFrontmatter } from "../vault/frontmatter";
@@ -18,6 +19,8 @@ export interface SessionChanges {
   readonly slot?: SessionSlot | null;
   /** The workout's steps, or null to clear them. */
   readonly steps?: readonly WorkoutItem[] | null;
+  /** Path of the library workout with these steps; new steps without it drop the link. */
+  readonly workoutPath?: string | undefined;
 }
 
 /** Which parts of a session can be edited; the form and the AI tools follow the same limits. */
@@ -83,6 +86,7 @@ function patchFor({
   status,
   slot,
   steps,
+  workoutPath,
   ...rest
 }: SessionChanges): NotePatch<"session"> {
   return {
@@ -92,6 +96,9 @@ function patchFor({
       : steps === null
         ? { steps: undefined }
         : { steps: [...steps], ...targetFrom(steps) }),
+    ...(steps === undefined
+      ? {}
+      : { workout: workoutPath === undefined ? undefined : noteLink(workoutPath) }),
     ...(slot === undefined ? {} : { slot: slot ?? undefined }),
     ...(pace === undefined
       ? {}

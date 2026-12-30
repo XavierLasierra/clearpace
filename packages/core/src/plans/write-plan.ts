@@ -5,6 +5,7 @@ import { planNotePath, sessionNotePath, type VaultLayout, wikiLink } from "../va
 import type { PlanNote, SessionNote } from "../vault/schema";
 import { createNote, type Store } from "../vault/store";
 import { hash53 } from "../activities/activity";
+import { noteLink } from "../tracking/links";
 import { withoutCardSection } from "../vault/card-block";
 import { SESSION_CARD, sessionCardSection } from "./session-card";
 import type { GeneratedPlan, GeneratedSession, GeneratedWeek } from "./generate";
@@ -80,7 +81,7 @@ export async function writeGeneratedPlan(
   ].join("\n");
   // Sessions first and the plan note last: if a write fails, no plan note claims the id, so
   // generating again is not blocked.
-  const created = await writeSessions(store, layout, plan, plan.weeks, t, dailyNote);
+  const created = await writeSessions(store, layout, plan, wanted, plan.weeks, t, dailyNote);
   const planPath = await createNote(store, wanted, note, body);
   return { planPath, created };
 }
@@ -93,6 +94,8 @@ export async function writeSessions(
   store: Store,
   layout: VaultLayout,
   plan: GeneratedPlan,
+  /** The plan note, which every session links to. */
+  planPath: string | undefined,
   weeks: readonly GeneratedWeek[],
   t: Translate,
   dailyNote?: (date: string) => string | undefined,
@@ -108,6 +111,7 @@ export async function writeSessions(
         clearpace: 1,
         kind: "session",
         plan: plan.id,
+        ...(planPath === undefined ? {} : { plan_note: noteLink(planPath) }),
         date: s.date,
         type: s.type,
         title,

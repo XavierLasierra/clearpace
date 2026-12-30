@@ -102,6 +102,7 @@ describe("what AI apps can read", () => {
         load: 88.8,
         source_id: "SECRET-SOURCE",
         source_file: "[[SECRET-FILE.fit]]",
+        plan_note: "[[SECRET-PLAN-LINK]]",
         home: "SECRET-USER-KEY",
       },
       "SECRET-RUN-BODY"
@@ -113,6 +114,8 @@ describe("what AI apps can read", () => {
       {
         ...note?.frontmatter,
         steps: [{ kind: "run", duration_s: 1800, hr_min_bpm: 131, hr_max_bpm: 149 }],
+        plan_note: "[[SECRET-PLAN-LINK]]",
+        workout: "[[SECRET-WORKOUT-LINK]]",
         diary: "SECRET-USER-KEY",
       },
       "SECRET-NOTES"

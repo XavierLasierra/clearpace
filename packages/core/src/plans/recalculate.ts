@@ -143,6 +143,7 @@ export async function applyRecalculation(
   layout: VaultLayout,
   recalc: Recalculation,
   checked: { readonly replace: readonly string[]; readonly kept: readonly Entry<SessionNote>[] },
+  planPath: string | undefined,
   t: Translate,
   dailyNote?: (date: string) => string | undefined
 ): Promise<{ removed: number; created: number }> {
@@ -156,6 +157,7 @@ export async function applyRecalculation(
     store,
     layout,
     generated,
+    planPath,
     generated.weeks,
     t,
     dailyNote,

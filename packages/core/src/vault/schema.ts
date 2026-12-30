@@ -67,6 +67,8 @@ export const sessionSchema = z
     ...base,
     kind: z.literal("session"),
     plan: slug,
+    /** Link to the plan's note, for the graph and backlinks; `plan` says which plan it is. */
+    plan_note: z.optional(text),
     date: isoDate,
     type: z.enum(SESSION_TYPES),
     title: text,
@@ -78,6 +80,8 @@ export const sessionSchema = z
     target_pace_max_s_per_km: z.optional(nonNegative),
     /** The workout as a watch runs it; absent runs the targets above as one effort. */
     steps: z.optional(stepsSchema),
+    /** Link to the library workout the steps came from; dropped when they change. */
+    workout: z.optional(text),
     authored: z.enum(AUTHORS),
     status: z.enum(SESSION_STATUSES),
     /** Set when the user skipped the session on purpose, as opposed to missing it. */
@@ -116,6 +120,8 @@ export const activitySchema = z.object({
   source_id: text,
   source_file: z.optional(text),
   session: z.optional(text),
+  /** Link to the note of the plan it was done during, when no session claimed it. */
+  plan_note: z.optional(text),
   /** Set when the user unlinked the activity: matching then leaves it out of the plan. */
   unplanned_by: z.optional(z.literal("user")),
 });

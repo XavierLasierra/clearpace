@@ -90,7 +90,7 @@ describe("unlinkPatches", () => {
       {
         path: "CP/Activities/run.md",
         kind: "activity",
-        changes: { session: undefined, unplanned_by: "user" },
+        changes: { session: undefined, plan_note: undefined, unplanned_by: "user" },
       },
     ]);
   });

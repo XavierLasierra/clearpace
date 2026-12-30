@@ -12,6 +12,7 @@ import type { Entry } from "../tracking/links";
 
 const ROOT = "CP";
 const TODAY = "2027-02-17";
+const PLAN_PATH = "CP/Plans/spring-10k/Spring 10K.md";
 const t = createTranslator();
 
 async function setup(strengthPerWeek = 0) {
@@ -194,7 +195,7 @@ describe("checkFingerprints and applyRecalculation", () => {
       });
       if (!result.ok) throw new Error("no recalculation");
       const checked = await checkFingerprints(store, result.value);
-      await applyRecalculation(store, { root: ROOT }, result.value, checked, t);
+      await applyRecalculation(store, { root: ROOT }, result.value, checked, PLAN_PATH, t);
       await index.rebuild();
       const day = index.sessions(plan.id).filter(([, s]) => s.date === date);
       expect(day.map(([, s]) => s.type === "strength").sort()).toEqual([false, true]);
@@ -239,7 +240,14 @@ describe("checkFingerprints and applyRecalculation", () => {
     expect(keptPaths).toEqual([edited[0], run[0], user[0]].sort());
 
     const before = store.notes.size;
-    const done = await applyRecalculation(store, { root: ROOT }, result.value, checked, t);
+    const done = await applyRecalculation(
+      store,
+      { root: ROOT },
+      result.value,
+      checked,
+      PLAN_PATH,
+      t
+    );
     expect(done.removed).toBe(checked.replace.length);
     expect(store.notes.size).toBe(before - done.removed + done.created);
     for (const [path] of checked.kept) expect(store.notes.has(path)).toBe(true);
@@ -252,6 +260,11 @@ describe("checkFingerprints and applyRecalculation", () => {
       }
     }
     expect([...byDate.values()].every((count) => count === 1)).toBe(true);
+    // Written with the link to the plan, which is not part of the fingerprint.
+    const written = index.sessions(plan.id);
+    expect(new Set(written.map(([, s]) => s.plan_note))).toEqual(
+      new Set(["[[CP/Plans/spring-10k/Spring 10K]]"])
+    );
     for (const [path, note] of store.notes)
       expect(parseFrontmatter(note.frontmatter).ok, path).toBe(true);
   });

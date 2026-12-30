@@ -5,6 +5,8 @@ import {
   type SessionNote,
   updateWorkoutSteps,
   type WorkoutItem,
+  linkSessionToWorkout,
+  workoutWithSteps,
 } from "@clearpace/core";
 import type ClearPacePlugin from "@/main";
 import type { LibraryWorkout } from "./WorkoutBuilder";
@@ -28,7 +30,7 @@ export class WorkoutService {
         library: await this.library(),
         sessionType: note.type,
         onSave: (steps) => this.saveSession(path, steps),
-        onSaveToLibrary: (name, steps) => this.addToLibrary(name, note.type, steps),
+        onSaveToLibrary: (name, steps) => this.addToLibrary(path, name, note.type, steps),
       }
     ).open();
   }
@@ -88,7 +90,9 @@ export class WorkoutService {
   private async saveSession(path: string, steps: WorkoutItem[]): Promise<string | undefined> {
     const { plugin } = this;
     try {
-      await editSession(plugin.store, plugin.layout, path, { steps });
+      const workouts = (await plugin.readyIndex()).workouts();
+      const workoutPath = workoutWithSteps(workouts, steps);
+      await editSession(plugin.store, plugin.layout, path, { steps, workoutPath });
       plugin.notify(plugin.t("session-edit.saved"));
       return undefined;
     } catch (error) {
@@ -97,13 +101,16 @@ export class WorkoutService {
   }
 
   private async addToLibrary(
+    sessionPath: string,
     name: string,
     type: SessionNote["type"],
     steps: WorkoutItem[]
   ): Promise<void> {
     const { plugin } = this;
     try {
-      await createWorkoutNote(plugin.store, plugin.layout, { name, type, steps }, plugin.t);
+      const { store, layout, t } = plugin;
+      const path = await createWorkoutNote(store, layout, { name, type, steps }, t);
+      await linkSessionToWorkout(store, sessionPath, path, steps);
       plugin.notify(plugin.t("workout-builder.saved-to-library", { name }));
     } catch (error) {
       plugin.notify(this.failed(error), "long");

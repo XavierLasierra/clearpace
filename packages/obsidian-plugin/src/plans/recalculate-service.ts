@@ -4,6 +4,7 @@ import {
   errorMessage,
   formatKm,
   metres,
+  planPaths,
   planRecalculation,
   writeMethodNotes,
 } from "@clearpace/core";
@@ -59,6 +60,7 @@ export class RecalculateService {
           plugin.layout,
           recalc,
           checked,
+          planPaths(index.plans()).get(planId),
           t,
           dailyNoteLinker(plugin.app)
         );

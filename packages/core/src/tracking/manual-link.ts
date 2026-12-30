@@ -40,7 +40,7 @@ export function linkPatches(
 }
 
 /**
- * Unlinks an activity from its session and keeps it out of matching (`unplanned_by: user`). A
+ * Unlinks an activity from its session and plan, and keeps it out of matching (`unplanned_by: user`). A
  * session it counted for goes back to `planned`; the next match works out its status from the
  * runs left, or marks it skipped if past.
  */
@@ -50,7 +50,7 @@ export function unlinkPatches(input: LinkInput, activityPath: string): AnyMatchP
     {
       path: activityPath,
       kind: "activity",
-      changes: { session: undefined, unplanned_by: "user" },
+      changes: { session: undefined, plan_note: undefined, unplanned_by: "user" },
     },
   ];
 }

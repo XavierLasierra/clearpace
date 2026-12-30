@@ -32,6 +32,7 @@ export * from "./sources/first-sync";
 export * from "./tracking/links";
 export * from "./tracking/match";
 export * from "./tracking/apply-match";
+export * from "./tracking/plan-links";
 export * from "./tracking/session-runs";
 export * from "./tracking/manual-link";
 export * from "./tracking/weekly";

@@ -28,6 +28,7 @@ import {
 import { PlanExistsError, writeGeneratedPlan } from "../plans/write-plan";
 import { isIsoDate } from "../tracking/dates";
 import type { Entry } from "../tracking/links";
+import { planPaths } from "../tracking/plan-links";
 import { METRES_PER_KM } from "../units/units";
 import type { PlanNote, SessionNote } from "../vault/schema";
 import type { WorkoutItem } from "../workouts/workout";
@@ -368,8 +369,9 @@ export async function applyChange(
     case "recalculation": {
       const { recalc, checked, basis } = await recalculate(context, change.planId);
       if (basis !== change.basis) throw new AssistantError(STALE);
-      const { store, layout, t, dailyNote } = context;
-      const done = await applyRecalculation(store, layout, recalc, checked, t, dailyNote);
+      const { store, layout, index, t, dailyNote } = context;
+      const planPath = planPaths(index.plans()).get(change.planId);
+      const done = await applyRecalculation(store, layout, recalc, checked, planPath, t, dailyNote);
       return { kind: "recalculation", ...done };
     }
   }

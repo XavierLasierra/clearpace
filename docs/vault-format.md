@@ -58,7 +58,7 @@ The schemas are the source of truth: `packages/core/src/vault/schema.ts`.
 
 ## Cards
 
-Three code blocks draw a card in Obsidian: `clearpace-activity`, `clearpace-session` and `clearpace-workout`. They hold no data. Everything they show comes from the note's frontmatter and the FIT file next to it, and is never saved in the note. Without the plugin they are plain code blocks. You can move or delete them, and **Add the card to older runs and sessions** adds them where they are missing.
+Four code blocks draw a card in Obsidian: `clearpace-plan`, `clearpace-activity`, `clearpace-session` and `clearpace-workout`. They hold no data. Everything they show comes from the note's frontmatter and the FIT file next to it, and is never saved in the note. The plan card also reads the plan's sessions, your runs and the recent race in settings. Without the plugin they are plain code blocks. You can move or delete them, and **Add the card to older notes** adds them where they are missing.
 
 On the activity card, the climb is the watch's own total when the file lists a barometer. Otherwise altitude comes from GPS, which drifts by 10 m or more, so spots the run passes more than once get one altitude, it is smoothed over 500 m, and only climbs of at least 3 m count; short hills can be missed. Heart-rate zones are Joe Friel's: below 85%, 85–89%, 90–94%, 95–99% and from 100% of threshold.
 
@@ -84,7 +84,7 @@ A session copies the steps of a library workout, so changing the library note ne
 
 New plans write sessions with `authored: generated` and a `fingerprint`: a hash of the session's date, type, title, targets, steps and body, leaving out the card and an empty Notes section. Editing a session with ClearPace sets `authored: user`.
 
-Recalculating replaces a session only when it was generated, is still `planned`, has no activity, was not skipped, and still matches its fingerprint. Any edit, in the frontmatter or the text, changes the hash, so the session is kept. The plan note's week-by-week overview is not rewritten; the sessions are the plan.
+Recalculating replaces a session only when it was generated, is still `planned`, has no activity, was not skipped, and still matches its fingerprint. Any edit, in the frontmatter or the text, changes the hash, so the session is kept. The plan note is not rewritten; its card reads the sessions, so it shows the new weeks.
 
 Skipping a session sets `skipped_by: user`, and matching then leaves it out.
 

@@ -2,8 +2,9 @@
 
 ## Follow your training
 
-The training view has three tabs:
+The training view has four tabs:
 
+- **Overview** shows how your running is going, with or without a plan: this week, your weekly distance, your [fitness trend](#fitness-trend) and a few key numbers.
 - **Week** shows one week, day by day, split into morning and afternoon, with the share of easy running and any warnings for that week.
 - **List** shows every week of your active plans, with the distance run and planned, and any warnings.
 - **Month** is a calendar, past plans included. Tap a day to see its sessions and runs. The marks mean: ○ planned, ✓ done, ◐ partial, ✕ missed or skipped, • unplanned run, ⚑ race.
@@ -11,6 +12,20 @@ The training view has three tabs:
 List and Month can show everything, only sessions or only what you did. With several plans, each gets a colour and a button to hide it. Filters never change the week totals.
 
 Select any row to open its note.
+
+### The plan card
+
+A plan's note opens with a card that always shows the plan as it stands: the race and your goal, the time your recent race predicts, this week, the next session, and the distance run and planned in every week. Tap a week to read it. The text below the card and the **Notes** section are yours to change.
+
+For a plan note made before 0.2.0, or written by hand, run **Add the card to older notes**.
+
+### Fitness trend
+
+The fitness trend is your average training load over about six weeks. It shows how much you have trained, not how fast you are, so follow its direction rather than the number.
+
+- It needs six weeks of runs. Until then it shows how far along you are. Importing older runs fills it in sooner.
+- Between six and twelve weeks it is marked as an early estimate.
+- It needs the training load of your runs, which comes from [your profile](getting-started.md#2-fill-in-your-profile). If more than one in five recent runs has none, ClearPace says so instead of drawing a misleading line.
 
 ## Runs and sessions
 

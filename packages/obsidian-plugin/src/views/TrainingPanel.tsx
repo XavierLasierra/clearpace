@@ -1,4 +1,10 @@
-import { type CalendarShow, type Skipped, type Translate, visibleEntries } from "@clearpace/core";
+import {
+  type CalendarShow,
+  type ProfileRace,
+  type Skipped,
+  type Translate,
+  visibleEntries,
+} from "@clearpace/core";
 import { useId, useState, useSyncExternalStore } from "preact/compat";
 import { useView, type ViewActions, ViewProvider } from "@/preact/view-context";
 import type { IndexSnapshot, IndexState } from "@/state/index-state";
@@ -8,11 +14,13 @@ import { GetStarted } from "./GetStarted";
 import { IconButton } from "./IconButton";
 import { ListView } from "./ListView";
 import { MonthView } from "./MonthView";
+import { OverviewView } from "./OverviewView";
 import { ViewFilters } from "./ViewFilters";
 import { WeekView } from "./WeekView";
 
-type Mode = "week" | "list" | "month";
+type Mode = "overview" | "week" | "list" | "month";
 const MODE_LABEL = {
+  overview: "plan-view.mode.overview",
   week: "plan-view.mode.week",
   list: "plan-view.mode.list",
   month: "plan-view.mode.month",
@@ -35,8 +43,8 @@ interface TrainingPanelProps {
   onSync: () => void;
   onRecalculate: (planId: string) => void;
   onNewPlan: () => void;
-  /** True once the profile has a recent race. */
-  hasRace: boolean;
+  /** The recent race in the profile. */
+  race: ProfileRace | undefined;
   onFillProfile: () => void;
   /** Reads the notes again after that failed. */
   onRetry: () => void;
@@ -54,13 +62,13 @@ export function TrainingPanel({
   onKeep,
   onRecalculate,
   onNewPlan,
-  hasRace,
+  race,
   onFillProfile,
   onRetry,
 }: TrainingPanelProps) {
   const { t } = actions;
   const snapshot = useSyncExternalStore(state.subscribe, state.getSnapshot);
-  const [mode, setMode] = useState<Mode>("week");
+  const [mode, setMode] = useState<Mode>("overview");
   const panelId = useId();
   const [show, setShow] = useState<CalendarShow>("all");
   const [month, setMonth] = useState<string | undefined>(undefined);
@@ -124,7 +132,7 @@ export function TrainingPanel({
             {snapshot.plans === 0 && (
               <GetStarted
                 runs={snapshot.activities}
-                hasRace={hasRace}
+                hasRace={race !== undefined}
                 hasSources={hasSources}
                 importFolder={importFolder}
                 onImport={onImport}
@@ -154,7 +162,12 @@ export function TrainingPanel({
                   onChange={setMode}
                 />
                 <div className="clearpace-panel__body" {...tabPanelProps(panelId, mode)}>
-                  {mode === "week" ? (
+                  {mode === "overview" ? (
+                    <>
+                      <OverviewView snapshot={snapshot} race={race} />
+                      {noActivePlan && <NoPlan onNewPlan={onNewPlan} />}
+                    </>
+                  ) : mode === "week" ? (
                     <>
                       <WeekView
                         plans={snapshot.calendarPlans}

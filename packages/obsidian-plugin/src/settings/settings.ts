@@ -6,6 +6,7 @@ import {
   formatDuration,
   parseDuration,
   type ProfileEstimate,
+  type ProfileRace,
   RACE_DISTANCES,
   readSourceSettings,
   ROUTE_SHAPES,
@@ -181,14 +182,20 @@ export function emptyFieldEstimates(
   };
 }
 
+/** The recent race in the profile; undefined until both its distance and time are set. */
+export function profileRace(settings: ClearPaceSettings): ProfileRace | undefined {
+  const { raceDistance, raceTime, raceDate } = settings;
+  const time_s = parseDuration(raceTime);
+  if (raceDistance === "" || time_s === undefined) return undefined;
+  return { distance: raceDistance, time_s, ...(raceDate === "" ? {} : { date: raceDate }) };
+}
+
 /** The runner profile the core uses for load and paces. */
 export function profileFrom(settings: ClearPaceSettings): RunnerProfile {
-  const time_s = parseDuration(settings.raceTime);
+  const race = profileRace(settings);
   return runnerProfile({
     hr_rest_bpm: settings.hrRestBpm,
     hr_threshold_bpm: settings.hrThresholdBpm,
-    ...(settings.raceDistance !== "" && time_s !== undefined
-      ? { race: { distance: settings.raceDistance, time_s } }
-      : {}),
+    ...(race ? { race } : {}),
   });
 }

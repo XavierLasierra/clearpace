@@ -1,6 +1,6 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/XavierLasierra/clearpace/HEAD/docs/images/logo-dark.svg" />
     <img src="docs/images/logo-light.svg" alt="ClearPace" width="320" />
   </picture>
 </h1>

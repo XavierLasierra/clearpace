@@ -68,6 +68,22 @@ An easy, recovery or long session that meets the "intensity above plan" test sho
 
 **ACWR** (acute:chronic workload ratio: the last 7 days' load against the weekly average of the 21 days before them) is shown as information only. It never raises an alert by itself and is never presented as injury risk. Impellizzeri et al. (2020, 2021) showed the ratio is statistically fragile and does not predict injury reliably. Frandsen et al. (2025) even found ACWR spikes associated with lower risk.
 
+## Fitness trend
+
+The Overview tab shows an exponentially weighted average of daily training load with a 42-day time constant, the same idea as "chronic training load" (CTL) in other apps. It is information only: no rule or alert uses it.
+
+- **It starts from the mean daily load of the first 42 days, and is shown from day 42.** Starting from zero would draw a climb for every runner whose history begins when they install ClearPace, whatever they did before. TrainingPeaks also says a fresh start takes 42 days.
+- **It is an early estimate until day 84.** At day 42 the starting value still weighs 36%, at day 84 it weighs 13%.
+- **The line needs two weeks of points.** Until then only the number shows.
+- **It is hidden when more than 20% of the runs of the last 84 days have no load.** This share is a heuristic.
+- **There is no fatigue, form or readiness score.** Marchal et al. (2025) found that the fatigue part of the fitness-fatigue model adds little to its predictions and that its parameters are poorly identified.
+
+The constants are in `FITNESS_TREND` (`packages/core/src/tracking/fitness-trend.ts`). "Up to … stays within 10%", next to the longest run of the last 30 days, is the single-run spike threshold above.
+
+## Race prediction
+
+The plan card and the Overview tab predict the race from the recent race in the runner profile, with the Daniels and Gilbert equations. Vickers and Vertosick (2016) tested a similar formula (Riegel's) on 2,303 recreational runners: it was well calibrated up to the half marathon, but at least 10 minutes too fast for half of the marathon runners. So a marathon predicted from a shorter race comes with a warning. The code is `packages/core/src/paces/prediction.ts`.
+
 ## References
 
 - Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc. 2007;39(8):1358–65. https://pubmed.ncbi.nlm.nih.gov/17762369/
@@ -77,7 +93,9 @@ An easy, recovery or long session that meets the "intensity above plan" test sho
 - Frandsen JSB, Hulme A, Parner ET, et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med. 2025;59(17):1203–10. https://doi.org/10.1136/bjsports-2024-109380
 - Impellizzeri FM, Tenan MS, Kempton T, et al. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform. 2020;15(6):907–13.
 - Impellizzeri FM, Woodcock S, Coutts AJ, et al. What role do chronic workloads play in the acute to chronic workload ratio? Time to dismiss ACWR and its underlying theory. Sports Med. 2021;51(3):581–92.
+- Marchal A, Benazieb O, Weldegebriel Y, Méline T, Imbach F. Statistical flaws of the fitness-fatigue sports performance prediction model. Sci Rep. 2025;15. https://doi.org/10.1038/s41598-025-88153-7
 - Nielsen RØ, Parner ET, Nohr EA, et al. Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury. J Orthop Sports Phys Ther. 2014;44(10):739–47.
 - Seiler S. What is best practice for training intensity and duration distribution in endurance athletes? Int J Sports Physiol Perform. 2010;5(3):276–91.
 - Stöggl T, Sperlich B. Polarized training has greater impact on key endurance variables than threshold, high intensity, or high volume training. Front Physiol. 2014;5:33.
+- Vickers AJ, Vertosick EA. An empirical study of race times in recreational endurance runners. BMC Sports Sci Med Rehabil. 2016;8:26. https://doi.org/10.1186/s13102-016-0052-y
 - Wang Z, Wang YT, Gao W, Zhong Y. Effects of tapering on performance in endurance athletes: a systematic review and meta-analysis. PLoS One. 2023;18(5):e0282838. https://pubmed.ncbi.nlm.nih.gov/37163550/

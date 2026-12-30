@@ -38,7 +38,9 @@ describe("writeGeneratedPlan", () => {
         authored: "generated",
       },
     });
-    expect(store.notes.get(planPath)?.body).toContain("- Week 1, Base: ");
+    expect(store.notes.get(planPath)?.body).toMatch(
+      /^## Overview\n\n```clearpace-plan\n[^\n]+\n```\n\nMade by ClearPace\.[^]+\n\n## Notes\n\n$/
+    );
 
     for (const [path, note] of store.notes) {
       const parsed = parseFrontmatter(note.frontmatter);

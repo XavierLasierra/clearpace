@@ -1,0 +1,139 @@
+.clearpace-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-6);
+}
+
+.clearpace-overview section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.clearpace-overview h3 {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+
+.clearpace-overview p,
+.clearpace-card > p {
+  margin: 0;
+}
+
+.clearpace-overview__trend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--size-4-2);
+}
+
+.clearpace-overview__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+  margin: 0;
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.clearpace-overview__facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-4-2);
+}
+
+.clearpace-overview__facts dt {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+
+.clearpace-overview__facts dd {
+  margin: 0;
+}
+
+.clearpace-weeks {
+  margin: 0;
+}
+
+.clearpace-weeks svg {
+  display: block;
+  width: 100%;
+  height: 6em;
+}
+
+.clearpace-weeks__track {
+  border-radius: var(--radius-s);
+  touch-action: pan-y;
+}
+
+.clearpace-weeks__track:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.clearpace-weeks__slot {
+  fill: transparent;
+}
+
+.clearpace-weeks__slot--shown {
+  fill: var(--background-modifier-hover);
+}
+
+.clearpace-weeks__planned {
+  fill: var(--text-faint);
+  opacity: 0.65;
+}
+
+.clearpace-weeks__race {
+  fill: var(--color-orange);
+}
+
+.clearpace-weeks__run {
+  fill: var(--interactive-accent);
+}
+
+.clearpace-weeks__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: var(--size-2-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+/* `ul.` outranks the list styles of notes. */
+ul.clearpace-weeks__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-4-3);
+  margin: var(--size-2-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+ul.clearpace-weeks__legend > li {
+  margin: 0;
+  padding: 0;
+}
+
+.clearpace-weeks__key {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-end: var(--size-2-2);
+  border-radius: 2px;
+}
+
+.clearpace-weeks__key--run {
+  background: var(--interactive-accent);
+}
+
+.clearpace-weeks__key--planned {
+  background: var(--text-faint);
+  opacity: 0.65;
+}
+
+.clearpace-weeks__key--race {
+  background: var(--color-orange);
+}

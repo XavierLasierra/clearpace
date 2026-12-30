@@ -1,11 +1,11 @@
-import { type Translate, withActivityCard, withSessionCard } from "@clearpace/core";
+import { type Translate, withActivityCard, withPlanCard, withSessionCard } from "@clearpace/core";
 import { getFrontMatterInfo } from "obsidian";
 import type ClearPacePlugin from "@/main";
 
 type AddCard = (body: string, t: Translate) => string | undefined;
 
 /**
- * Adds the card to activity and session notes written before it existed. Only the body
+ * Adds the card to activity, session and plan notes written before it existed. Only the body
  * changes; the frontmatter is kept byte for byte, and notes that already have the card are left
  * alone.
  */
@@ -16,6 +16,7 @@ export async function addMissingCards(plugin: ClearPacePlugin): Promise<void> {
   const notes: Array<[string, AddCard]> = [
     ...index.activities().map(([path]): [string, AddCard] => [path, withActivityCard]),
     ...index.sessions().map(([path]): [string, AddCard] => [path, withSessionCard]),
+    ...index.plans().map(([path]): [string, AddCard] => [path, withPlanCard]),
   ];
   for (const [path, addCard] of notes) {
     const file = plugin.app.vault.getFileByPath(path);

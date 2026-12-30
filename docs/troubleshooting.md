@@ -10,7 +10,7 @@
 
 **A run's card has no charts.** Charts need the original FIT file next to the note. Runs imported from GPX, or with **Keep original files** off, don't have one.
 
-**An old note has no card.** Run **Add the card to older runs and sessions**. It never changes your text.
+**An old note has no card.** Run **Add the card to older notes**. It never changes your text.
 
 ## Notes
 

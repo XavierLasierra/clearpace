@@ -4,6 +4,7 @@ import {
   dictionaryFor,
   joinPath,
   type NoteIndex,
+  PLAN_CARD,
   SESSION_CARD,
   WORKOUT_CARD,
   sourceById,
@@ -34,6 +35,7 @@ import { LinkService } from "@/tracking/link-service";
 import { MatchService } from "@/tracking/match-service";
 import { WeeklyReviewService } from "@/tracking/weekly-review-service";
 import { ActivityCardChild } from "@/views/activity-card-child";
+import { PlanCardChild } from "@/views/plan-card-child";
 import { SessionCardChild } from "@/views/session-card-child";
 import { WorkoutCardChild } from "@/views/workout-card-child";
 import { TrainingView, VIEW_ICON, VIEW_TYPE_TRAINING } from "@/views/training-view";
@@ -81,6 +83,9 @@ export default class ClearPacePlugin extends Plugin {
     });
     this.registerMarkdownCodeBlockProcessor(WORKOUT_CARD.name, (_source, el, ctx) => {
       ctx.addChild(new WorkoutCardChild(el, this, ctx.sourcePath));
+    });
+    this.registerMarkdownCodeBlockProcessor(PLAN_CARD.name, (_source, el, ctx) => {
+      ctx.addChild(new PlanCardChild(el, this, ctx.sourcePath));
     });
     this.addRibbonIcon(VIEW_ICON, this.t("command.open-view"), () => void this.openView());
     registerCommands(this);

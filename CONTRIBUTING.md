@@ -42,18 +42,18 @@ Open `dev-vault/` in Obsidian as a vault and trust the plugin. It has sample run
 
 `packages/core` holds every decision and is tested without Obsidian. `packages/obsidian-plugin` reads and writes the vault, and draws the result. When you add logic to the plugin, check first whether it belongs in core.
 
-| Folder in `packages/core/src` | What it does                                                                  |
-| :---------------------------- | :---------------------------------------------------------------------------- |
-| `vault`                       | Note schema, frontmatter, paths, the note index and the `Store` interface     |
-| `activities`                  | Reads FIT, GPX and ZIP files and turns runs into activity notes               |
-| `sources`, `garmin`           | Services that runs are downloaded from                                        |
-| `paces`                       | Fitness score, training paces and training load                               |
-| `plans`                       | Plan input, generator, training methods, safety rules, recalculation, editing |
-| `workouts`                    | Workout steps, the library and export for the watch                           |
-| `tracking`                    | Links and matches runs to sessions, weekly totals, alerts, weekly review      |
-| `assistant`                   | The tools AI apps use, their previews, and the filter on what they can read   |
-| `i18n`                        | Every text the user reads                                                     |
-| `testing`                     | Fixtures and the in-memory `Store` that tests share                           |
+| Folder in `packages/core/src` | What it does                                                                       |
+| :---------------------------- | :--------------------------------------------------------------------------------- |
+| `vault`                       | Note schema, frontmatter, paths, the note index and the `Store` interface          |
+| `activities`                  | Reads FIT, GPX and ZIP files and turns runs into activity notes                    |
+| `sources`, `garmin`           | Services that runs are downloaded from                                             |
+| `paces`                       | Fitness score, training paces, race prediction and training load                   |
+| `plans`                       | Plan input, generator, training methods, safety rules, recalculation, editing      |
+| `workouts`                    | Workout steps, the library and export for the watch                                |
+| `tracking`                    | Links and matches runs to sessions, weekly totals, alerts, overview, weekly review |
+| `assistant`                   | The tools AI apps use, their previews, and the filter on what they can read        |
+| `i18n`                        | Every text the user reads                                                          |
+| `testing`                     | Fixtures and the in-memory `Store` that tests share                                |
 
 In the plugin, a `*-service.ts` file does the work behind a command, `views/` has the training view and the cards inside notes, `styles/` has one stylesheet per part of the UI, and `mcp/` is the local server for AI apps, the only code that uses Node. `main.ts` connects them. `packages/claude-desktop` is the extension that connects Claude Desktop to that server.
 

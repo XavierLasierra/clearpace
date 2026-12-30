@@ -22,8 +22,8 @@ Run these manual tests:
 0. First run: before importing, the training view shows "Get started" with three steps; they tick off as runs and a recent race are added, and the list goes away once there is a plan.
 1. Import: run "Import runs" and check one activity note per file, no duplicates on a second run.
 2. Match: run "Match runs to plan"; sessions get \`status\` and a \`activity\` link, runs get \`session\`.
-3. Training view: "Week" shows the week; "List" weeks open and close; "Month" moves with ‹ › and the arrow keys, a tapped day lists its rows; "Show" and plan buttons filter both; rows open their notes.
-4. New plan: on desktop and phone, date pickers, preview table and "Create plan" work.
+3. Training view: "Week" shows the week; "Overview" shows this week, the weeks chart (tap a bar, or use the arrow keys) and the fitness trend; "List" weeks open and close; "Month" moves with ‹ › and the arrow keys, a tapped day lists its rows; "Show" and plan buttons filter both; rows open their notes.
+4. New plan: on desktop and phone, date pickers, preview table and "Create plan" work; the plan note opens with its card.
 5. Profile and alerts: set resting, threshold and max heart rate and a recent race; read the alert cards.
 6. Edit sessions: move one onto the day after a hard session, skip one, swap two; note renamed, warnings clear, a run on a skipped day is outside the plan.
 7. Daily notes and weekly review: activity notes end with \`Day: [[...]]\`; "Create weekly review" table and sections.

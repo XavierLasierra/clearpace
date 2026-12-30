@@ -1,5 +1,4 @@
 import type { Translate } from "../i18n/translator";
-import { formatKm, metres } from "../units/units";
 import type { NoteIndex } from "../vault/note-index";
 import { planNotePath, sessionNotePath, type VaultLayout, wikiLink } from "../vault/paths";
 import type { PlanNote, SessionNote } from "../vault/schema";
@@ -10,20 +9,13 @@ import { withoutCardSection } from "../vault/card-block";
 import { SESSION_CARD, sessionCardSection } from "./session-card";
 import type { GeneratedPlan, GeneratedSession, GeneratedWeek } from "./generate";
 import { METHOD_NOTE_IDS, type MethodNoteId, methodNoteLink } from "./method-notes";
-import type { Phase } from "./methods";
+import { planCardSection } from "./plan-card";
 
 export class PlanExistsError extends Error {
   constructor(readonly planId: string) {
     super(`A plan with id "${planId}" already exists.`);
   }
 }
-
-const PHASE_NAME = {
-  base: "plan.phase.base",
-  build: "plan.phase.build",
-  specific: "plan.phase.specific",
-  taper: "plan.phase.taper",
-} as const satisfies Record<Phase, string>;
 
 /**
  * Writes a generated plan as a plan note and one session note per session, marked generated.
@@ -61,22 +53,19 @@ export async function writeGeneratedPlan(
     hard_days: [...plan.week.hard],
     strength_days: [...plan.week.strength],
   };
-  const overview = plan.weeks.map((week, i) =>
-    t("plan.body.week", {
-      week: i + 1,
-      phase: t(PHASE_NAME[week.phase]),
-      distance: formatKm(metres(week.distance_m)),
-    })
-  );
-  const methods = methodLinks(plan.method, t);
+  const links = [
+    ...methodLinks(plan.method, t),
+    methodNoteLink("safety", t),
+    methodNoteLink("disclaimer", t),
+  ];
   const body = [
+    ...planCardSection(t),
     t("plan.body.intro"),
     "",
-    ...overview,
+    t("plan.body.methods", { links: links.join(" · ") }),
     "",
-    t("plan.body.methods", {
-      links: [...methods, methodNoteLink("safety", t), methodNoteLink("disclaimer", t)].join(" · "),
-    }),
+    `## ${t("session.notes")}`,
+    "",
     "",
   ].join("\n");
   // Sessions first and the plan note last: if a write fails, no plan note claims the id, so

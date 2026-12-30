@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, the note format may change between versions.
 
+## 0.1.4 (2026-12-30)
+
+- Sessions link to the note of their plan, and so do runs and strength workouts done during a plan that match no session. The plan is now the centre of its notes in Obsidian's graph, and its backlinks list them. The next match adds the link to the notes of active plans, once.
+- A session whose steps come from the workout library, or are saved to it, links to that workout.
+
 ## 0.1.3 (2026-12-29)
 
 - ClearPace works better on several devices that share a vault. Each device keeps its own last sync and its own **Sync when Obsidian starts**, and your current settings move over by themselves.

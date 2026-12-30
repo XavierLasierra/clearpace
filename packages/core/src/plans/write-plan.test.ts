@@ -46,7 +46,11 @@ describe("writeGeneratedPlan", () => {
     }
     const race = [...store.notes.entries()].find(([, n]) => n.frontmatter?.type === "race");
     expect(race?.[0]).toBe("CP/Plans/spring-10k/2027-04-11 Race 10.0 km.md");
-    expect(race?.[1].frontmatter).toMatchObject({ authored: "generated", status: "planned" });
+    expect(race?.[1].frontmatter).toMatchObject({
+      authored: "generated",
+      status: "planned",
+      plan_note: "[[CP/Plans/spring-10k/Spring 10K]]",
+    });
     expect(race?.[1].body).toMatch(
       /^## Workout\n\n```clearpace-session\n[^\n]*\n```\n\nRace day\. The predicted pace is \d:\d\d \/km/
     );

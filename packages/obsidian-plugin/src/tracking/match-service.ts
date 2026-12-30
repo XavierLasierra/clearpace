@@ -45,12 +45,13 @@ export class MatchService {
     try {
       const index = await plugin.readyIndex();
       const today = localToday();
+      const plans = index.plans();
       const { metadataCache } = plugin.app;
       const input: MatchInput = {
         sessions: index.sessions(),
         activities: index.activities(),
         planIds: activePlanIds(
-          index.plans().map(([, plan]) => plan),
+          plans.map(([, plan]) => plan),
           today
         ),
         today,
@@ -61,7 +62,7 @@ export class MatchService {
         return;
       }
       const result = matchActivities(input);
-      const applied = await applyMatchPatches(plugin.store, matchPatches(input, result));
+      const applied = await applyMatchPatches(plugin.store, matchPatches(input, result, plans));
       if (notify || applied.updated > 0 || applied.failed.length > 0) {
         const lines = [
           plugin.t("match.done", {

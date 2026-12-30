@@ -62,6 +62,18 @@ describe("editSession", () => {
     expect(note(store, path).steps).toBeUndefined();
   });
 
+  it("links the library workout the steps came from, until the steps change", async () => {
+    const { store, sessions } = await setup();
+    const [path] = sessions[0] as [string, SessionNote];
+    const steps = [{ kind: "run" as const, duration_s: 1200 }];
+    await editSession(store, layout, path, { steps, workoutPath: "CP/Workouts/Tempo.md" });
+    expect(note(store, path).workout).toBe("[[CP/Workouts/Tempo]]");
+    await editSession(store, layout, path, { slot: "morning" });
+    expect(note(store, path).workout).toBe("[[CP/Workouts/Tempo]]");
+    await editSession(store, layout, path, { steps: [{ kind: "run", duration_s: 1500 }] });
+    expect(note(store, path).workout).toBeUndefined();
+  });
+
   it("leaves the target alone when the steps do not measure it exactly", async () => {
     const { store, sessions } = await setup();
     const [path, session] = sessions[0] as [string, SessionNote];

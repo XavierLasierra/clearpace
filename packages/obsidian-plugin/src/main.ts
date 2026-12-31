@@ -51,6 +51,7 @@ export default class ClearPacePlugin extends Plugin {
     profile: profileFrom(this.settings),
     ...(this.settings.hrThresholdBpm > 0 ? { hrThresholdBpm: this.settings.hrThresholdBpm } : {}),
     kept: this.settings.keptAlerts,
+    ...(this.settings.lastExport ? { exported: this.settings.lastExport } : {}),
   }));
   /** The core Store over this vault; stateless, so one serves every caller. */
   readonly store = new VaultStore(this.app);

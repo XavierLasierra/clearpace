@@ -1,5 +1,8 @@
 import {
   DEFAULT_ROOT,
+  EXPORT_RANGES,
+  type ExportRange,
+  type ExportRecord,
   type MessageKey,
   isIsoDate,
   joinPath,
@@ -8,6 +11,7 @@ import {
   type ProfileEstimate,
   type ProfileRace,
   RACE_DISTANCES,
+  readExportRecord,
   readSourceSettings,
   ROUTE_SHAPES,
   type RouteShape,
@@ -59,6 +63,10 @@ export interface ClearPaceSettings {
   raceDate: string;
   /** Alerts the user chose "keep plan" for, as "<plan>:<week>:<level>" ids. */
   keptAlerts: string[];
+  /** How far ahead the last export for the watch reached, offered again next time. */
+  exportRange: ExportRange;
+  /** What that export held, to remind when it is out of date; null for no reminder. */
+  lastExport: ExportRecord | null;
   /** AI apps: what they may do and see, and the local port they connect to. */
   aiEditPlans: boolean;
   aiShareHeartRate: boolean;
@@ -79,6 +87,8 @@ export const DEFAULT_SETTINGS: ClearPaceSettings = {
   raceTime: "",
   raceDate: "",
   keptAlerts: [],
+  exportRange: "two-weeks",
+  lastExport: null,
   aiEditPlans: true,
   aiShareHeartRate: true,
   aiShareRuns: true,
@@ -147,6 +157,9 @@ export function readSettings(data: unknown): ClearPaceSettings {
           -MAX_KEPT_ALERTS
         )
       : [],
+    exportRange:
+      EXPORT_RANGES.find((range) => range === raw.exportRange) ?? DEFAULT_SETTINGS.exportRange,
+    lastExport: readExportRecord(raw.lastExport),
     aiEditPlans: flag(raw.aiEditPlans, DEFAULT_SETTINGS.aiEditPlans),
     aiShareHeartRate: flag(raw.aiShareHeartRate, DEFAULT_SETTINGS.aiShareHeartRate),
     aiShareRuns: flag(raw.aiShareRuns, DEFAULT_SETTINGS.aiShareRuns),

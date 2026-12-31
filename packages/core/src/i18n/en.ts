@@ -387,8 +387,7 @@ export const en = {
   "notice.index-rebuilt": "Training index rebuilt: {count} notes.",
   "command.export-workouts": "Export workouts for Garmin watch",
   "export.title": "Copy workouts to your Garmin watch",
-  "export.done":
-    "Planned runs exported for the next two weeks: {count}. The files are in {folder}.",
+  "export.done": "Planned runs exported, up to {date}: {count}. The files are in {folder}.",
   "export.garmin-only":
     "Only Garmin watches are supported for now, and only by USB cable: Garmin does not let apps send workouts to Garmin Connect without its approval.",
   "export.step.connect": "Connect the watch to a computer with its USB cable.",
@@ -401,9 +400,25 @@ export const en = {
     "Changed your plan? Export and copy again. Edited workouts are replaced, and so is the whole calendar on the watch.",
   "export.no-drive":
     "If the watch does not appear as a drive, set System > USB mode to mass storage on the watch.",
-  "export.none": "No planned runs to export in the next two weeks.",
+  "export.none": "No planned runs to export.",
   "export.skipped": "Left out, because they have no steps, distance or time: {titles}",
   "export.failed": "The workouts could not be exported: {reason}",
+  "export.range": "How far ahead",
+  "export.range.two-weeks": "Next 2 weeks",
+  "export.range.four-weeks": "Next 4 weeks",
+  "export.range.plan": "Rest of the plan",
+  "export.count": "Planned runs: {count}, up to {date}.",
+  "export.count.none": "No planned runs in this time.",
+  "export.submit": "Export",
+  "export.many":
+    "Some watches limit how many workouts they hold. After copying, check that the run on {date} is on the watch.",
+  "export.reminder.title": "Workouts on your watch",
+  "export.reminder.changed":
+    "Your plan changed after you exported it. Export the workouts and copy them again.",
+  "export.reminder.ending": "The exported workouts end on {date}. Export and copy the next ones.",
+  "export.reminder.ended": "The exported workouts ended on {date}. Export and copy the next ones.",
+  "export.reminder.export": "Export workouts",
+  "export.reminder.dismiss": "Dismiss until the next export",
   "command.import-activities": "Import runs",
   "import.unknown-format": "Not a FIT, GPX or ZIP file.",
   "import.empty-archive": "The ZIP holds no FIT or GPX files.",

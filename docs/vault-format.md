@@ -130,4 +130,4 @@ A weekly review is a plain note without frontmatter. ClearPace never overwrites 
 
 ## Watch files
 
-`<root>/Watch/` holds one FIT workout per planned run of the next 14 days, and `schedule.fit`, which puts each on its day in the watch's calendar. A session's `steps` become the watch's steps; a session without steps becomes one step with its target distance or time and pace; a session with none of these is left out. Each export moves the files of the previous one to the trash and leaves other files alone. The watch recognises an edited workout by the identity inside the file, not by its name.
+`<root>/Watch/` holds one FIT workout per planned run in the time you chose to export, and `schedule.fit`, which puts each on its day in the watch's calendar. A session's `steps` become the watch's steps; a session without steps becomes one step with its target distance or time and pace; a session with none of these is left out. Each export moves the files of the previous one to the trash and leaves other files alone. The watch recognises an edited workout by the identity inside the file, not by its name.

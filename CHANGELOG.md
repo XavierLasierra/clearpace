@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, the note format may change between versions.
 
+## 0.3.0 (2026-12-31)
+
+- **Export more of your plan to your watch.** Choose the next 2 weeks, the next 4 weeks or the rest of the plan. ClearPace remembers your choice.
+- **Reminder to export again.** The training view tells you when your plan has changed since the last export, and when the exported workouts are about to end. You can dismiss it until the next export.
+
 ## 0.2.0 (2026-12-30)
 
 - **Plan card.** A plan's note opens with a card that keeps itself up to date: the race, your goal, a predicted time, this week, the next session, and distance run and planned for every week. It replaces the fixed list of weeks in new plans, which also get a Notes section. **Add the card to older notes** adds it to existing plan notes.

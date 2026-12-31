@@ -408,8 +408,7 @@ export const es = {
   "notice.index-rebuilt": "Índice de entrenamiento rehecho. Notas: {count}.",
   "command.export-workouts": "Exportar entrenamientos para un reloj Garmin",
   "export.title": "Copia los entrenamientos a tu reloj Garmin",
-  "export.done":
-    "Sesiones de las próximas dos semanas exportadas: {count}. Los archivos están en {folder}.",
+  "export.done": "Sesiones exportadas, hasta el {date}: {count}. Los archivos están en {folder}.",
   "export.garmin-only":
     "Por ahora solo funciona con relojes Garmin y por cable USB: Garmin no deja que las apps envíen entrenamientos a Garmin Connect sin su aprobación.",
   "export.step.connect": "Conecta el reloj a un ordenador con su cable USB.",
@@ -422,9 +421,27 @@ export const es = {
     "¿Has cambiado el plan? Exporta y copia otra vez. Se sustituyen los entrenamientos editados y también todo el calendario del reloj.",
   "export.no-drive":
     "Si el reloj no aparece como una unidad, busca el modo USB en los ajustes del sistema del reloj y elige almacenamiento masivo.",
-  "export.none": "No hay sesiones de correr que exportar en las próximas dos semanas.",
+  "export.none": "No hay sesiones de correr que exportar.",
   "export.skipped": "No se han incluido, porque no tienen pasos, distancia ni tiempo: {titles}",
   "export.failed": "No se han podido exportar los entrenamientos: {reason}",
+  "export.range": "Hasta cuándo",
+  "export.range.two-weeks": "Próximas 2 semanas",
+  "export.range.four-weeks": "Próximas 4 semanas",
+  "export.range.plan": "El resto del plan",
+  "export.count": "Sesiones de correr: {count}, hasta el {date}.",
+  "export.count.none": "No hay sesiones de correr en este periodo.",
+  "export.submit": "Exportar",
+  "export.many":
+    "Algunos relojes limitan los entrenamientos que guardan. Después de copiarlos, comprueba que la sesión del {date} esté en el reloj.",
+  "export.reminder.title": "Entrenamientos en tu reloj",
+  "export.reminder.changed":
+    "Tu plan ha cambiado después de exportarlo. Exporta los entrenamientos y cópialos otra vez.",
+  "export.reminder.ending":
+    "Los entrenamientos exportados terminan el {date}. Exporta y copia los siguientes.",
+  "export.reminder.ended":
+    "Los entrenamientos exportados terminaron el {date}. Exporta y copia los siguientes.",
+  "export.reminder.export": "Exportar entrenamientos",
+  "export.reminder.dismiss": "Descartar hasta la próxima exportación",
   "command.import-activities": "Importar actividades",
   "import.unknown-format": "No es un archivo FIT, GPX ni ZIP.",
   "import.empty-archive": "El ZIP no contiene archivos FIT ni GPX.",

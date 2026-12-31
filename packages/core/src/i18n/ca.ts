@@ -411,8 +411,7 @@ export const ca = {
   "notice.index-rebuilt": "Índex d'entrenament refet. Notes: {count}.",
   "command.export-workouts": "Exporta entrenaments per a un rellotge Garmin",
   "export.title": "Copia els entrenaments al teu rellotge Garmin",
-  "export.done":
-    "Sessions de les pròximes dues setmanes exportades: {count}. Els fitxers són a {folder}.",
+  "export.done": "Sessions exportades, fins al {date}: {count}. Els fitxers són a {folder}.",
   "export.garmin-only":
     "De moment només funciona amb rellotges Garmin i per cable USB: Garmin no deixa que les apps enviïn entrenaments a Garmin Connect sense la seva aprovació.",
   "export.step.connect": "Connecta el rellotge a un ordinador amb el seu cable USB.",
@@ -425,9 +424,27 @@ export const ca = {
     "Has canviat el pla? Exporta i copia una altra vegada. Se substitueixen els entrenaments editats i també tot el calendari del rellotge.",
   "export.no-drive":
     "Si el rellotge no apareix com una unitat, busca el mode USB a la configuració del sistema del rellotge i tria emmagatzematge massiu.",
-  "export.none": "No hi ha sessions de córrer per exportar en les pròximes dues setmanes.",
+  "export.none": "No hi ha sessions de córrer per exportar.",
   "export.skipped": "No s'han inclòs, perquè no tenen passos, distància ni temps: {titles}",
   "export.failed": "No s'han pogut exportar els entrenaments: {reason}",
+  "export.range": "Fins quan",
+  "export.range.two-weeks": "Pròximes 2 setmanes",
+  "export.range.four-weeks": "Pròximes 4 setmanes",
+  "export.range.plan": "La resta del pla",
+  "export.count": "Sessions de córrer: {count}, fins al {date}.",
+  "export.count.none": "No hi ha sessions de córrer en aquest període.",
+  "export.submit": "Exporta",
+  "export.many":
+    "Alguns rellotges limiten els entrenaments que desen. Després de copiar-los, comprova que la sessió del {date} sigui al rellotge.",
+  "export.reminder.title": "Entrenaments al teu rellotge",
+  "export.reminder.changed":
+    "El teu pla ha canviat després d'exportar-lo. Exporta els entrenaments i copia'ls una altra vegada.",
+  "export.reminder.ending":
+    "Els entrenaments exportats acaben el {date}. Exporta i copia els següents.",
+  "export.reminder.ended":
+    "Els entrenaments exportats van acabar el {date}. Exporta i copia els següents.",
+  "export.reminder.export": "Exporta els entrenaments",
+  "export.reminder.dismiss": "Descarta fins a la pròxima exportació",
   "command.import-activities": "Importa activitats",
   "import.unknown-format": "No és un fitxer FIT, GPX ni ZIP.",
   "import.empty-archive": "El ZIP no conté fitxers FIT ni GPX.",

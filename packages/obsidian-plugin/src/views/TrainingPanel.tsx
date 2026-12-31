@@ -10,6 +10,7 @@ import { useView, type ViewActions, ViewProvider } from "@/preact/view-context";
 import type { IndexSnapshot, IndexState } from "@/state/index-state";
 import { AlertCard } from "./AlertCard";
 import { Tabs, tabPanelProps } from "./controls";
+import { ExportReminderCard } from "./ExportReminderCard";
 import { GetStarted } from "./GetStarted";
 import { IconButton } from "./IconButton";
 import { ListView } from "./ListView";
@@ -37,6 +38,8 @@ interface TrainingPanelProps {
   onImport: () => void;
   /** Writes the coming workouts as files for a watch. */
   onExport: () => void;
+  /** Stops reminding about the last export. */
+  onDismissExport: () => void;
   /** True once a service such as Garmin is connected. */
   hasSources: boolean;
   onConnect: () => void;
@@ -56,6 +59,7 @@ export function TrainingPanel({
   importFolder,
   onImport,
   onExport,
+  onDismissExport,
   hasSources,
   onConnect,
   onSync,
@@ -139,6 +143,13 @@ export function TrainingPanel({
                 onConnect={onConnect}
                 onFillProfile={onFillProfile}
                 onNewPlan={onNewPlan}
+              />
+            )}
+            {snapshot.exportReminder && (
+              <ExportReminderCard
+                reminder={snapshot.exportReminder}
+                onExport={onExport}
+                onDismiss={onDismissExport}
               />
             )}
             {snapshot.alerts.map((alert) => (

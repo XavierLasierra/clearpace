@@ -33,13 +33,17 @@ ClearPace reminds you a week before the key expires. Create a new one in Garmin 
 
 Garmin does not let apps send workouts to Garmin Connect without its approval, so this works by USB cable. Other brands are not supported yet.
 
-1. Press **Export workouts for Garmin watch** in the training view, or run it from the command palette. The next two weeks of planned runs go to `ClearPace/Watch`.
+1. Press **Export workouts for Garmin watch** in the training view, or run it from the command palette. Choose how far ahead to export: the next 2 weeks, the next 4 weeks or the rest of the plan. The files go to `ClearPace/Watch`.
 2. Connect the watch to a computer with its USB cable.
 3. Copy every file in `ClearPace/Watch`, `schedule.fit` included, to `GARMIN/NewFiles` on the watch.
 4. Eject the watch, unplug it and wait a moment.
 5. On the watch, press **START**, choose **Run**, hold **UP**, then open **Training** and the training calendar. Each workout is on its day.
 
 When your plan changes, export and copy again. Edited workouts replace the old ones.
+
+A short export suits a plan that still changes; a long one saves trips to the cable. Garmin does not say how many scheduled workouts a watch holds, so after a long export, check that the last run is on the watch.
+
+The training view reminds you to export again when your plan has changed since the last export, and when its workouts end within 3 days and more runs are planned. ClearPace knows what it exported, not whether you copied it. **Dismiss until the next export** hides the reminder.
 
 > **This replaces the whole calendar on the watch,** including one synced from Garmin Connect. Workouts you saved on the watch in other ways stay.
 

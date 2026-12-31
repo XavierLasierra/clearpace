@@ -69,14 +69,17 @@ function truncateUtf8(value: string, maxBytes: number): string {
   return result;
 }
 
-/** FNV-1a, never 0: FIT reads a zero serial number as missing. */
-function serialFrom(id: string): number {
+/** FNV-1a: tells apart the few workouts of a plan. Not for security. */
+export function hash32(bytes: Uint8Array): number {
   let hash = 0x811c9dc5;
-  for (const byte of strToU8(id)) {
+  for (const byte of bytes) {
     hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
   }
-  return hash === 0 ? 1 : hash;
+  return hash;
 }
+
+/** The number a watch knows a session by; never 0, which FIT reads as missing. */
+export const serialFrom = (id: string): number => hash32(strToU8(id)) || 1;
 
 /** Midnight of the date, in FIT seconds. */
 const createdAt = (date: string): number =>

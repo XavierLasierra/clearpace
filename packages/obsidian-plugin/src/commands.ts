@@ -36,7 +36,7 @@ export function registerCommands(plugin: ClearPacePlugin): void {
   addForNote("edit-session", "session", (path) => plugin.editSession(path));
   add("rebuild-index", () => plugin.index.rebuild(true));
   add("import-activities", () => plugin.importer.pickFiles());
-  add("export-workouts", () => plugin.exporter.run());
+  add("export-workouts", () => plugin.exporter.open());
   add("match-activities", () => plugin.matcher.run(true));
   addForNote("link-activity", "activity", (path) => plugin.links.chooseSession(path));
   addForNote("unlink-activity", "activity", (path) => plugin.links.unlink(path));

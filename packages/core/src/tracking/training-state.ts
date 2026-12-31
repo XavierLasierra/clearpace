@@ -4,6 +4,8 @@ import { checkPlanNotes } from "../plans/edit-session";
 import type { RuleFinding } from "../plans/rules";
 import type { NoteIndex, Skipped } from "../vault/note-index";
 import type { ActivityNote } from "../vault/schema";
+import { type ExportReminder, exportReminder } from "../workouts/export-reminder";
+import type { ExportRecord } from "../workouts/export-workouts";
 import { ALERT_LEVELS, type AlertLevel, weekAlert, type WeekAlert } from "./alerts";
 import { type CalendarEntry, calendarEntries, type CalendarPlan, calendarPlans } from "./calendar";
 import { type CurrentWeek, currentWeek } from "./current-week";
@@ -34,6 +36,8 @@ export interface TrainingState {
   readonly today: string;
   /** Last week's and this week's alerts that fired and were not kept, newest first. */
   readonly alerts: readonly ShownAlert[];
+  /** Set when the workouts exported for the watch are out of date. */
+  readonly exportReminder: ExportReminder | undefined;
 }
 
 export interface TrainingContext {
@@ -41,6 +45,8 @@ export interface TrainingContext {
   readonly hrThresholdBpm?: number;
   /** Ids of alerts the user chose to keep the plan for. */
   readonly kept: readonly string[];
+  /** The last export for the watch, when there is one to remind about. */
+  readonly exported?: ExportRecord;
 }
 
 /** Reads the state from the index; matching here only reads, so it may be ahead of the notes. */
@@ -50,13 +56,11 @@ export function trainingState(
   context: TrainingContext
 ): TrainingState {
   const plans = index.plans();
+  const planNotes = plans.map(([, plan]) => plan);
   const input: MatchInput = {
     sessions: index.sessions(),
     activities: index.activities(),
-    planIds: activePlanIds(
-      plans.map(([, plan]) => plan),
-      today
-    ),
+    planIds: activePlanIds(planNotes, today),
     today,
   };
   const match = matchActivities(input);
@@ -81,6 +85,8 @@ export function trainingState(
     entries: calendarEntries(input, match, limits),
     runs: input.activities.map(([, a]) => a),
     today,
+    exportReminder:
+      context.exported && exportReminder(context.exported, planNotes, input.sessions, today),
   };
 }
 
